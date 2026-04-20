@@ -1,0 +1,67 @@
+{
+  "expo": {
+    "name": "AgroGranja",
+    "slug": "agrogranja",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/logo.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0D3320"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.agrogranja.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "AgroGranja necesita acceso a la c\u00e1mara para tomar fotos de cultivos, animales y cosechas.",
+        "NSPhotoLibraryUsageDescription": "AgroGranja necesita acceso a la galer\u00eda para seleccionar fotos.",
+        "NSPhotoLibraryAddUsageDescription": "AgroGranja guarda fotos de la finca en tu galer\u00eda.",
+        "NSLocationWhenInUseUsageDescription": "AgroGranja usa tu ubicaci\u00f3n para registrar coordenadas GPS de la finca."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/logo.png",
+        "backgroundColor": "#0D3320"
+      },
+      "package": "com.agrogranja.app",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.INTERNET"
+      ],
+      "newArchEnabled": false
+    },
+    "plugins": [
+      "expo-sqlite",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "AgroGranja necesita acceso a la c\u00e1mara."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "AgroGranja necesita acceso a la galer\u00eda de fotos."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "AgroGranja accede a fotos de la finca.",
+          "savePhotosPermission": "AgroGranja guarda fotos de la finca.",
+          "isAccessMediaLocationEnabled": true
+        }
+      ]
+    ],
+    "newArchEnabled": false
+  }
+}
