@@ -72,7 +72,6 @@ export default function GastoFormScreen({ navigation, route }) {
       };
       if (gasto?.id) await updateRecord('gastos', gasto.id, data);
       else await insertRecord('gastos', { ...data, usuario_id: usuario.id, creado_en: nowISO() });
-      await updatePendingCount();
       navigation.goBack();
     } catch { Alert.alert('Error', 'No se pudo guardar.'); }
     finally { setSaving(false); }

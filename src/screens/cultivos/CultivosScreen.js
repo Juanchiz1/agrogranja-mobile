@@ -1,7 +1,7 @@
 // src/screens/cultivos/CultivosScreen.js
 import React, { useState, useCallback } from 'react';
 import {
-  View, Text, FlatList, StyleSheet, TouchableOpacity,
+  View, Text, FlatList, StyleSheet, TouchableOpacity, Image,
   TextInput, Alert,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -43,7 +43,6 @@ export default function CultivosScreen({ navigation }) {
       {
         text: 'Eliminar', style: 'destructive', onPress: async () => {
           await dbRun('DELETE FROM cultivos WHERE id=?', [id]);
-          await updatePendingCount();
           loadCultivos();
         },
       },
@@ -178,6 +177,7 @@ const styles = StyleSheet.create({
   filtroText: { fontSize: 13, color: Colors.textSecondary, fontWeight: '600' },
   filtroTextActive: { color: Colors.white },
   list: { paddingHorizontal: Spacing.base, paddingBottom: 100 },
+  cardFoto: { width: 6, borderRadius: 0 },
   card: {
     flexDirection: 'row', alignItems: 'stretch',
     backgroundColor: Colors.surface,

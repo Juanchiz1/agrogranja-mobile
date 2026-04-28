@@ -67,7 +67,6 @@ export default function CosechaFormScreen({ navigation, route }) {
       };
       if (cosecha?.id) await updateRecord('cosechas', cosecha.id, { ...data, actualizado_en: nowISO() });
       else await insertRecord('cosechas', { ...data, usuario_id: usuario.id, creado_en: nowISO(), actualizado_en: nowISO() });
-      await updatePendingCount();
       navigation.goBack();
     } catch { Alert.alert('Error', 'No se pudo guardar.'); }
     finally { setSaving(false); }

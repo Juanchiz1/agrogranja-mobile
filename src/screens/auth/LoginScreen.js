@@ -3,10 +3,13 @@ import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, Image, TouchableOpacity,
   KeyboardAvoidingView, ScrollView, Platform, Alert,
+  Dimensions, StatusBar,
 } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button } from '../../components/common';
 import { Colors, Spacing, BorderRadius } from '../../utils/theme';
+
+const { width, height } = Dimensions.get('window');
 
 export default function LoginScreen({ navigation }) {
   const { login } = useAuth();
@@ -31,40 +34,50 @@ export default function LoginScreen({ navigation }) {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <ScrollView
-        contentContainerStyle={styles.scroll}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Header verde */}
-        <View style={styles.header}>
-          <View style={styles.logoWrap}>
-            <Image
-              source={require('../../../assets/logo.png')}
-              style={styles.logo}
-              resizeMode="contain"
-            />
-          </View>
-          <Text style={styles.appName}>AgroGranja</Text>
-          <Text style={styles.tagline}>Gestión inteligente de tu finca</Text>
-        </View>
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
 
-        {/* Formulario */}
-        <View style={styles.form}>
-          <Text style={styles.formTitle}>Iniciar sesión</Text>
+      {/* Collage de fotos de fondo */}
+      <View style={styles.bgContainer}>
+        <View style={styles.bgGrid}>
+          <Image source={require('../../../assets/finca.jpg')} style={styles.bgImg} resizeMode="cover" />
+          <Image source={require('../../../assets/farmer.jpg')} style={styles.bgImg} resizeMode="cover" />
+          <Image source={require('../../../assets/gallina.jpg')} style={styles.bgImg} resizeMode="cover" />
+          <Image source={require('../../../assets/vaca.jpg')} style={styles.bgImg} resizeMode="cover" />
+        </View>
+        <View style={styles.bgOverlay} />
+      </View>
+
+      {/* Tagline sobre las fotos */}
+      <View style={styles.taglineWrap}>
+        <Text style={styles.taglineSmall}>PARA PEQUEÑOS PRODUCTORES</Text>
+        <Text style={styles.tagline}>Gestiona tu finca{'\n'}como nunca antes</Text>
+        <View style={styles.chips}>
+          {['🌱 Cultivos','🐾 Animales','💰 Finanzas','📋 Tareas'].map(c => (
+            <View key={c} style={styles.chip}><Text style={styles.chipText}>{c}</Text></View>
+          ))}
+        </View>
+      </View>
+
+      {/* Card de login */}
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.cardWrap}>
+        <ScrollView contentContainerStyle={styles.card} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          {/* Logo + nombre */}
+          <View style={styles.logoRow}>
+            <Image source={require('../../../assets/logo.png')} style={styles.logo} resizeMode="contain" />
+            <Text style={styles.appName}>AgroGranja</Text>
+          </View>
+
+          <Text style={styles.cardTitle}>Iniciar sesión</Text>
+          <Text style={styles.cardSub}>Accede a tu cuenta</Text>
 
           <Input
             label="Correo electrónico"
             value={email}
             onChangeText={setEmail}
-            placeholder="correo@ejemplo.com"
+            placeholder="tu@correo.com"
             keyboardType="email-address"
           />
-
           <Input
             label="Contraseña"
             value={password}
@@ -75,90 +88,58 @@ export default function LoginScreen({ navigation }) {
             onRightIconPress={() => setShowPass(!showPass)}
           />
 
-          <Button
-            title="Ingresar"
-            onPress={handleLogin}
-            loading={loading}
-            icon="log-in-outline"
-            style={styles.loginBtn}
-          />
+          <Button title="Ingresar" onPress={handleLogin} loading={loading} style={styles.btn} />
 
           <View style={styles.divider}>
-            <View style={styles.dividerLine} />
+            <View style={styles.line} />
             <Text style={styles.dividerText}>¿No tienes cuenta?</Text>
-            <View style={styles.dividerLine} />
+            <View style={styles.line} />
           </View>
 
-          <Button
-            title="Crear cuenta nueva"
-            onPress={() => navigation.navigate('Register')}
-            variant="outline"
-            icon="person-add-outline"
-          />
-
-          <Text style={styles.offlineNote}>
-            💾 Funciona 100% sin internet. Sincroniza cuando tengas señal.
-          </Text>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+          <TouchableOpacity onPress={() => navigation.navigate('Register')} style={styles.registerLink}>
+            <Text style={styles.registerText}>Regístrate</Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
-  scroll: { flexGrow: 1 },
-  header: {
-    backgroundColor: Colors.primary,
-    alignItems: 'center',
-    paddingTop: 70,
-    paddingBottom: 40,
-    paddingHorizontal: Spacing.xl,
-  },
-  logoWrap: {
-    width: 90,
-    height: 90,
-    borderRadius: 22,
-    overflow: 'hidden',
-    marginBottom: 14,
-  },
-  logo: { width: '100%', height: '100%' },
-  appName: {
-    fontSize: 30,
-    fontWeight: '800',
-    color: Colors.white,
-    letterSpacing: 0.5,
-  },
-  tagline: {
-    fontSize: 14,
-    color: Colors.secondaryLight,
-    marginTop: 4,
-  },
-  form: {
-    flex: 1,
+  container: { flex: 1, backgroundColor: Colors.primary },
+
+  // Fondo collage
+  bgContainer: { position: 'absolute', top: 0, left: 0, right: 0, height: height * 0.52 },
+  bgGrid: { flex: 1, flexDirection: 'row', flexWrap: 'wrap' },
+  bgImg: { width: width / 2, height: height * 0.26 },
+  bgOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(13,51,32,0.55)' },
+
+  // Tagline
+  taglineWrap: { paddingTop: 56, paddingHorizontal: Spacing.base, paddingBottom: Spacing.lg },
+  taglineSmall: { fontSize: 11, color: Colors.secondaryLight, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 8 },
+  tagline: { fontSize: 26, fontWeight: '800', color: Colors.white, lineHeight: 32, marginBottom: 14 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  chip: { backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: BorderRadius.full, paddingHorizontal: 10, paddingVertical: 4 },
+  chipText: { color: Colors.white, fontSize: 12, fontWeight: '600' },
+
+  // Card
+  cardWrap: { flex: 1 },
+  card: {
+    backgroundColor: Colors.white,
+    borderTopLeftRadius: 24, borderTopRightRadius: 24,
     padding: Spacing.xl,
-    paddingTop: Spacing.xxl,
+    paddingBottom: 40,
+    minHeight: height * 0.55,
   },
-  formTitle: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: Colors.textPrimary,
-    marginBottom: Spacing.xl,
-  },
-  loginBtn: { marginTop: Spacing.sm },
-  divider: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: Spacing.lg,
-    gap: 10,
-  },
-  dividerLine: { flex: 1, height: 1, backgroundColor: Colors.border },
+  logoRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: Spacing.lg },
+  logo: { width: 32, height: 32 },
+  appName: { fontSize: 18, fontWeight: '800', color: Colors.primary },
+  cardTitle: { fontSize: 22, fontWeight: '800', color: Colors.textPrimary, marginBottom: 4 },
+  cardSub: { fontSize: 14, color: Colors.textMuted, marginBottom: Spacing.lg },
+  btn: { marginTop: Spacing.sm },
+  divider: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: Spacing.lg },
+  line: { flex: 1, height: 1, backgroundColor: Colors.border },
   dividerText: { fontSize: 13, color: Colors.textMuted },
-  offlineNote: {
-    marginTop: Spacing.xl,
-    textAlign: 'center',
-    fontSize: 13,
-    color: Colors.textMuted,
-    lineHeight: 19,
-  },
+  registerLink: { alignItems: 'center' },
+  registerText: { fontSize: 15, color: Colors.secondary, fontWeight: '700' },
 });

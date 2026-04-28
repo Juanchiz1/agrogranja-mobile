@@ -1,6 +1,6 @@
 // src/screens/personas/PersonaDetailScreen.js
 import React, { useState, useCallback } from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Alert, Linking } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Alert, Linking, Image } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { dbGet, dbQuery, dbRun, insertRecord } from '../../database/db';
@@ -70,9 +70,13 @@ export default function PersonaDetailScreen({ navigation, route }) {
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <View style={[styles.header, { backgroundColor: Colors.personas }]}>
-        <View style={styles.headerAvatar}>
-          <Text style={styles.headerEmoji}>👤</Text>
-        </View>
+        {persona.foto ? (
+          <Image source={{ uri: persona.foto }} style={styles.headerFoto} />
+        ) : (
+          <View style={styles.headerAvatar}>
+            <Text style={styles.headerEmoji}>👤</Text>
+          </View>
+        )}
         <Text style={styles.headerNombre}>{persona.nombre}</Text>
         <Text style={styles.headerTipo}>{tipoPersonaLabel[persona.tipo] || persona.tipo}</Text>
         {persona.telefono && (
@@ -166,6 +170,7 @@ export default function PersonaDetailScreen({ navigation, route }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
+  headerFoto: { width: 80, height: 80, borderRadius: 40, borderWidth: 3, borderColor: 'rgba(255,255,255,0.5)', marginBottom: 8 },
   header: { paddingTop: 40, paddingBottom: 28, alignItems: 'center', gap: 6 },
   headerAvatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: 'rgba(255,255,255,0.25)', alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
   headerEmoji: { fontSize: 36 },

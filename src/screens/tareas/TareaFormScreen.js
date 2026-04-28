@@ -68,7 +68,6 @@ export default function TareaFormScreen({ navigation, route }) {
       };
       if (tarea?.id) await updateRecord('tareas', tarea.id, data);
       else await insertRecord('tareas', { ...data, usuario_id: usuario.id, completada: 0, creado_en: nowISO() });
-      await updatePendingCount();
       navigation.goBack();
     } catch { Alert.alert('Error', 'No se pudo guardar.'); }
     finally { setSaving(false); }

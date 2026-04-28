@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "AgroGranja",
-    "slug": "agrogranja",
+    "slug": "agrogranja-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/logo.png",
@@ -18,10 +18,9 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.agrogranja.app",
       "infoPlist": {
-        "NSCameraUsageDescription": "AgroGranja necesita acceso a la c\u00e1mara para tomar fotos de cultivos, animales y cosechas.",
-        "NSPhotoLibraryUsageDescription": "AgroGranja necesita acceso a la galer\u00eda para seleccionar fotos.",
-        "NSPhotoLibraryAddUsageDescription": "AgroGranja guarda fotos de la finca en tu galer\u00eda.",
-        "NSLocationWhenInUseUsageDescription": "AgroGranja usa tu ubicaci\u00f3n para registrar coordenadas GPS de la finca."
+        "NSCameraUsageDescription": "AgroGranja necesita la cámara para fotos de cultivos y animales.",
+        "NSPhotoLibraryUsageDescription": "AgroGranja necesita acceso a la galería de fotos.",
+        "NSPhotoLibraryAddUsageDescription": "AgroGranja guarda fotos en tu galería."
       }
     },
     "android": {
@@ -34,34 +33,22 @@
         "android.permission.CAMERA",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.ACCESS_FINE_LOCATION",
-        "android.permission.INTERNET"
-      ],
-      "newArchEnabled": false
+        "android.permission.INTERNET",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "plugins": [
-      "expo-sqlite",
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "AgroGranja necesita acceso a la c\u00e1mara."
-        }
-      ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "AgroGranja necesita acceso a la galer\u00eda de fotos."
-        }
-      ],
-      [
-        "expo-media-library",
-        {
-          "photosPermission": "AgroGranja accede a fotos de la finca.",
-          "savePhotosPermission": "AgroGranja guarda fotos de la finca.",
-          "isAccessMediaLocationEnabled": true
+          "photosPermission": "AgroGranja necesita acceso a tus fotos."
         }
       ]
     ],
-    "newArchEnabled": false
+    "extra": {
+      "eas": {
+        "projectId": "f0409547-b39c-4800-94ec-3b300b2250fc"
+      }
+    }
   }
 }

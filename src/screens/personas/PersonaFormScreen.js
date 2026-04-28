@@ -65,7 +65,6 @@ export default function PersonaFormScreen({ navigation, route }) {
       };
       if (editId) await updateRecord('personas', editId, data);
       else await insertRecord('personas', { ...data, usuario_id: usuario.id, creado_en: nowISO() });
-      await updatePendingCount();
       navigation.goBack();
     } catch { Alert.alert('Error', 'No se pudo guardar.'); }
     finally { setSaving(false); }

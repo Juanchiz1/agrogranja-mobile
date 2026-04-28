@@ -84,7 +84,6 @@ export default function CultivoFormScreen({ navigation, route }) {
       } else {
         await insertRecord('cultivos', { ...data, usuario_id: usuario.id, creado_en: nowISO() });
       }
-      await updatePendingCount();
       navigation.goBack();
     } catch (err) {
       Alert.alert('Error', 'No se pudo guardar el cultivo.');

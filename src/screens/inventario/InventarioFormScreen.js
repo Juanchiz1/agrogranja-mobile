@@ -56,7 +56,6 @@ export default function InventarioFormScreen({ navigation, route }) {
       };
       if (editId) await updateRecord('inventario', editId, data);
       else await insertRecord('inventario', { ...data, usuario_id: usuario.id, creado_en: nowISO() });
-      await updatePendingCount();
       navigation.goBack();
     } catch { Alert.alert('Error', 'No se pudo guardar.'); }
     finally { setSaving(false); }

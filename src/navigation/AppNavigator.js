@@ -1,11 +1,9 @@
 // src/navigation/AppNavigator.js
 import React from 'react';
-import { createStackNavigator } from '@react-navigation/stack';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Typography } from '../utils/theme';
-import { useSync } from '../context/SyncContext';
+import { Colors } from '../utils/theme';
 
 // Screens
 import DashboardScreen from '../screens/dashboard/DashboardScreen';
@@ -32,200 +30,120 @@ import PersonaFormScreen from '../screens/personas/PersonaFormScreen';
 import ReportesScreen from '../screens/reportes/ReportesScreen';
 import PerfilScreen from '../screens/perfil/PerfilScreen';
 import MasScreen from '../screens/MasScreen';
+import EncuestaScreen from '../screens/encuesta/EncuestaScreen';
 
-const Stack = createStackNavigator();
+const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-// ─── Header estilo AgroGranja ──────────────────────────────
-const screenOptions = (title) => ({
-  headerStyle: { backgroundColor: Colors.primary, elevation: 0, shadowOpacity: 0 },
+const H = (title) => ({
+  title,
+  headerStyle: { backgroundColor: Colors.primary },
   headerTintColor: Colors.white,
-  headerTitleStyle: { fontWeight: '700', fontSize: 17 },
-  headerTitle: title,
-  headerBackTitleVisible: false,
+  headerTitleStyle: { fontWeight: '700', fontSize: 16 },
 });
 
-// ─── Stacks individuales ──────────────────────────────────
-const DashboardStack = () => (
-  <Stack.Navigator screenOptions={{ headerShown: false }}>
-    <Stack.Screen name="DashboardHome" component={DashboardScreen} />
+// ─── Tab stacks ───────────────────────────────────────────
+const InicioStack = () => (
+  <Stack.Navigator>
+    <Stack.Screen name="DashboardHome" component={DashboardScreen} options={{ headerShown: false }} />
   </Stack.Navigator>
 );
 
 const CultivosStack = () => (
   <Stack.Navigator>
-    <Stack.Screen name="CultivosList" component={CultivosScreen}
-      options={screenOptions('🌱 Cultivos')} />
-    <Stack.Screen name="CultivoDetail" component={CultivoDetailScreen}
-      options={screenOptions('Detalle')} />
+    <Stack.Screen name="CultivosList" component={CultivosScreen} options={H('🌱 Cultivos')} />
+    <Stack.Screen name="CultivoDetail" component={CultivoDetailScreen} options={H('Detalle cultivo')} />
     <Stack.Screen name="CultivoForm" component={CultivoFormScreen}
-      options={({ route }) => screenOptions(route.params?.cultivo ? 'Editar Cultivo' : 'Nuevo Cultivo')} />
+      options={({ route }) => H(route.params?.id ? 'Editar cultivo' : 'Nuevo cultivo')} />
   </Stack.Navigator>
 );
 
 const AnimalesStack = () => (
   <Stack.Navigator>
-    <Stack.Screen name="AnimalesList" component={AnimalesScreen}
-      options={screenOptions('🐾 Animales')} />
-    <Stack.Screen name="AnimalDetail" component={AnimalDetailScreen}
-      options={screenOptions('Detalle')} />
+    <Stack.Screen name="AnimalesList" component={AnimalesScreen} options={H('🐾 Animales')} />
+    <Stack.Screen name="AnimalDetail" component={AnimalDetailScreen} options={H('Detalle animal')} />
     <Stack.Screen name="AnimalForm" component={AnimalFormScreen}
-      options={({ route }) => screenOptions(route.params?.animal ? 'Editar Animal' : 'Nuevo Animal')} />
+      options={({ route }) => H(route.params?.id ? 'Editar animal' : 'Nuevo animal')} />
   </Stack.Navigator>
 );
 
 const FinanzasStack = () => (
   <Stack.Navigator>
-    <Stack.Screen name="Gastos" component={GastosScreen}
-      options={screenOptions('💸 Gastos')} />
+    <Stack.Screen name="Gastos" component={GastosScreen} options={H('💸 Gastos')} />
     <Stack.Screen name="GastoForm" component={GastoFormScreen}
-      options={({ route }) => screenOptions(route.params?.gasto ? 'Editar Gasto' : 'Nuevo Gasto')} />
-    <Stack.Screen name="Ingresos" component={IngresosScreen}
-      options={screenOptions('💰 Ingresos')} />
+      options={({ route }) => H(route.params?.gasto ? 'Editar gasto' : 'Nuevo gasto')} />
+    <Stack.Screen name="Ingresos" component={IngresosScreen} options={H('💰 Ingresos')} />
     <Stack.Screen name="IngresoForm" component={IngresoFormScreen}
-      options={({ route }) => screenOptions(route.params?.ingreso ? 'Editar Ingreso' : 'Nuevo Ingreso')} />
-    <Stack.Screen name="Cosechas" component={CosechasScreen}
-      options={screenOptions('🌾 Cosechas')} />
+      options={({ route }) => H(route.params?.ingreso ? 'Editar ingreso' : 'Nuevo ingreso')} />
+    <Stack.Screen name="Cosechas" component={CosechasScreen} options={H('🌾 Cosechas')} />
     <Stack.Screen name="CosechaForm" component={CosechaFormScreen}
-      options={({ route }) => screenOptions(route.params?.cosecha ? 'Editar Cosecha' : 'Nueva Cosecha')} />
-    <Stack.Screen name="Reportes" component={ReportesScreen}
-      options={screenOptions('📊 Reportes')} />
+      options={({ route }) => H(route.params?.cosecha ? 'Editar cosecha' : 'Nueva cosecha')} />
+    <Stack.Screen name="Reportes" component={ReportesScreen} options={H('📊 Reportes')} />
   </Stack.Navigator>
 );
 
+// MasStack incluye TODOS los módulos secundarios + duplica Cosechas/Ingresos/Reportes
 const MasStack = () => (
   <Stack.Navigator>
-    <Stack.Screen name="MasMenu" component={MasScreen}
-      options={screenOptions('Más')} />
-    <Stack.Screen name="Inventario" component={InventarioScreen}
-      options={screenOptions('📦 Inventario')} />
-    <Stack.Screen name="InventarioDetail" component={InventarioDetailScreen}
-      options={screenOptions('Detalle')} />
+    <Stack.Screen name="MasMenu" component={MasScreen} options={H('Más módulos')} />
+    {/* Módulos accesibles desde Más */}
+    <Stack.Screen name="Inventario" component={InventarioScreen} options={H('📦 Inventario')} />
+    <Stack.Screen name="InventarioDetail" component={InventarioDetailScreen} options={H('Detalle producto')} />
     <Stack.Screen name="InventarioForm" component={InventarioFormScreen}
-      options={({ route }) => screenOptions(route.params?.item ? 'Editar Producto' : 'Nuevo Producto')} />
-    <Stack.Screen name="Tareas" component={TareasScreen}
-      options={screenOptions('📋 Tareas')} />
+      options={({ route }) => H(route.params?.id ? 'Editar producto' : 'Nuevo producto')} />
+    <Stack.Screen name="Tareas" component={TareasScreen} options={H('📋 Tareas')} />
     <Stack.Screen name="TareaForm" component={TareaFormScreen}
-      options={({ route }) => screenOptions(route.params?.tarea ? 'Editar Tarea' : 'Nueva Tarea')} />
-    <Stack.Screen name="Personas" component={PersonasScreen}
-      options={screenOptions('👥 Personas')} />
-    <Stack.Screen name="PersonaDetail" component={PersonaDetailScreen}
-      options={screenOptions('Perfil')} />
+      options={({ route }) => H(route.params?.tarea ? 'Editar tarea' : 'Nueva tarea')} />
+    <Stack.Screen name="Personas" component={PersonasScreen} options={H('👥 Personas')} />
+    <Stack.Screen name="PersonaDetail" component={PersonaDetailScreen} options={H('Perfil persona')} />
     <Stack.Screen name="PersonaForm" component={PersonaFormScreen}
-      options={({ route }) => screenOptions(route.params?.persona ? 'Editar Persona' : 'Nueva Persona')} />
-    <Stack.Screen name="Perfil" component={PerfilScreen}
-      options={screenOptions('Mi Perfil')} />
+      options={({ route }) => H(route.params?.id ? 'Editar persona' : 'Nueva persona')} />
+    {/* Duplicados para acceso desde Más */}
+    <Stack.Screen name="CosechasMas" component={CosechasScreen} options={H('🌾 Cosechas')} />
+    <Stack.Screen name="CosechaFormMas" component={CosechaFormScreen}
+      options={({ route }) => H(route.params?.cosecha ? 'Editar cosecha' : 'Nueva cosecha')} />
+    <Stack.Screen name="IngresosMas" component={IngresosScreen} options={H('💰 Ingresos')} />
+    <Stack.Screen name="IngresoFormMas" component={IngresoFormScreen}
+      options={({ route }) => H(route.params?.ingreso ? 'Editar ingreso' : 'Nuevo ingreso')} />
+    <Stack.Screen name="ReportesMas" component={ReportesScreen} options={H('📊 Reportes')} />
+    <Stack.Screen name="Perfil" component={PerfilScreen} options={H('Mi perfil')} />
+    <Stack.Screen name="Encuesta" component={EncuestaScreen} options={H('📋 Encuesta de impacto')} />
   </Stack.Navigator>
 );
 
-// ─── Tab Icon con badge de sync ───────────────────────────
-const TabIcon = ({ name, focused, color, badge }) => (
-  <View>
-    <Ionicons name={focused ? name : `${name}-outline`} size={24} color={color} />
-    {badge > 0 && (
-      <View style={styles.tabBadge}>
-        <Text style={styles.tabBadgeText}>{badge > 99 ? '99+' : badge}</Text>
-      </View>
-    )}
-  </View>
+export const AppNavigator = () => (
+  <Tab.Navigator
+    screenOptions={{
+      headerShown: false,
+      tabBarStyle: {
+        backgroundColor: Colors.white,
+        borderTopColor: Colors.borderLight,
+        height: 58,
+        paddingBottom: 8,
+        paddingTop: 4,
+      },
+      tabBarActiveTintColor: Colors.secondary,
+      tabBarInactiveTintColor: Colors.textMuted,
+      tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+    }}
+  >
+    <Tab.Screen name="Inicio" component={InicioStack}
+      options={{ tabBarIcon: ({ focused, color }) =>
+        <Ionicons name={focused ? 'home' : 'home-outline'} size={24} color={color} /> }} />
+    <Tab.Screen name="Cultivos" component={CultivosStack}
+      options={{ tabBarIcon: ({ focused, color }) =>
+        <Ionicons name={focused ? 'leaf' : 'leaf-outline'} size={24} color={color} /> }} />
+    <Tab.Screen name="Animales" component={AnimalesStack}
+      options={{ tabBarIcon: ({ focused, color }) =>
+        <Ionicons name={focused ? 'paw' : 'paw-outline'} size={24} color={color} /> }} />
+    <Tab.Screen name="Finanzas" component={FinanzasStack}
+      options={{ tabBarIcon: ({ focused, color }) =>
+        <Ionicons name={focused ? 'wallet' : 'wallet-outline'} size={24} color={color} /> }} />
+    <Tab.Screen name="Mas" component={MasStack}
+      options={{
+        tabBarLabel: 'Más',
+        tabBarIcon: ({ focused, color }) =>
+          <Ionicons name={focused ? 'grid' : 'grid-outline'} size={24} color={color} />,
+      }} />
+  </Tab.Navigator>
 );
-
-// ─── Bottom Tabs ──────────────────────────────────────────
-export const AppNavigator = () => {
-  const { pendingCount } = useSync();
-
-  return (
-    <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarStyle: styles.tabBar,
-        tabBarActiveTintColor: Colors.secondary,
-        tabBarInactiveTintColor: Colors.textMuted,
-        tabBarLabelStyle: styles.tabLabel,
-      }}
-    >
-      <Tab.Screen
-        name="Dashboard"
-        component={DashboardStack}
-        options={{
-          tabBarLabel: 'Inicio',
-          tabBarIcon: ({ focused, color }) => (
-            <TabIcon name="home" focused={focused} color={color} />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="Cultivos"
-        component={CultivosStack}
-        options={{
-          tabBarLabel: 'Cultivos',
-          tabBarIcon: ({ focused, color }) => (
-            <TabIcon name="leaf" focused={focused} color={color} />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="AnimalesTab"
-        component={AnimalesStack}
-        options={{
-          tabBarLabel: 'Animales',
-          tabBarIcon: ({ focused, color }) => (
-            <TabIcon name="paw" focused={focused} color={color} />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="Finanzas"
-        component={FinanzasStack}
-        options={{
-          tabBarLabel: 'Finanzas',
-          tabBarIcon: ({ focused, color }) => (
-            <TabIcon name="wallet" focused={focused} color={color} />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="Mas"
-        component={MasStack}
-        options={{
-          tabBarLabel: 'Más',
-          tabBarIcon: ({ focused, color }) => (
-            <TabIcon name="grid" focused={focused} color={color} badge={pendingCount} />
-          ),
-        }}
-      />
-    </Tab.Navigator>
-  );
-};
-
-const styles = StyleSheet.create({
-  tabBar: {
-    backgroundColor: Colors.white,
-    borderTopColor: Colors.borderLight,
-    borderTopWidth: 1,
-    height: 60,
-    paddingBottom: 8,
-    paddingTop: 4,
-  },
-  tabLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  tabBadge: {
-    position: 'absolute',
-    top: -4,
-    right: -8,
-    backgroundColor: Colors.pendingSync,
-    borderRadius: 8,
-    minWidth: 16,
-    height: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 3,
-  },
-  tabBadgeText: {
-    color: Colors.white,
-    fontSize: 9,
-    fontWeight: '700',
-  },
-});

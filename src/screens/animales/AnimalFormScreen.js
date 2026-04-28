@@ -66,7 +66,6 @@ export default function AnimalFormScreen({ navigation, route }) {
       };
       if (editId) await updateRecord('animales', editId, data);
       else await insertRecord('animales', { ...data, usuario_id: usuario.id, creado_en: nowISO() });
-      await updatePendingCount();
       navigation.goBack();
     } catch (e) {
       Alert.alert('Error', 'No se pudo guardar.');

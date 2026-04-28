@@ -51,7 +51,6 @@ export default function IngresoFormScreen({ navigation, route }) {
       };
       if (ingreso?.id) await updateRecord('ingresos', ingreso.id, data);
       else await insertRecord('ingresos', { ...data, usuario_id: usuario.id, creado_en: nowISO() });
-      await updatePendingCount();
       navigation.goBack();
     } catch { Alert.alert('Error', 'No se pudo guardar.'); }
     finally { setSaving(false); }
