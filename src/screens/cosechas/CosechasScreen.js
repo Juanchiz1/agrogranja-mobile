@@ -37,7 +37,7 @@ export default function CosechasScreen({ navigation }) {
         <View style={styles.body}>
           <Text style={styles.producto} numberOfLines={1}>{item.producto}</Text>
           <Text style={styles.meta}>{formatNumber(item.cantidad)} {item.unidad} · {formatDate(item.fecha_cosecha)}</Text>
-          {(item.destino || item.comprador) ? <Text style={styles.sub}>{item.destino ? item.destino.replace('_',' ') : ''}{item.destino && item.comprador ? ' --> ' : ''}{item.comprador || ''}</Text> : null}
+          {(item.destino || item.comprador) ? <Text style={styles.sub}>{item.destino ? item.destino.replace('_',' ') : ''}{item.destino && item.comprador ? ' → ' : ''}{item.comprador || ''}</Text> : null}
           {item.valor_estimado ? <Text style={styles.valor}>{formatCurrency(item.valor_estimado)}</Text> : null}
         </View>
         <View style={styles.right}>

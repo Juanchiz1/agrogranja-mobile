@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { View, ActivityIndicator, Alert } from 'react-native';
+import { View, ActivityIndicator } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { SyncProvider } from './src/context/SyncContext';
 import { AuthNavigator } from './src/navigation/AuthNavigator';
 import { AppNavigator } from './src/navigation/AppNavigator';
-import { initDatabase, seedDemoData } from './src/database/db';
+import { initDatabase, initDatabaseV2, seedDemoData } from './src/database/db';
+import OnboardingScreen from './src/screens/onboarding/OnboardingScreen';
+import DiagnosticoScreen from './src/screens/onboarding/DiagnosticoScreen';
 
 const Spinner = () => (
   <View style={{ flex: 1, backgroundColor: '#0D3320', alignItems: 'center', justifyContent: 'center' }}>
@@ -15,9 +17,58 @@ const Spinner = () => (
 );
 
 function RootNavigator() {
-  const { usuario, loading } = useAuth();
+  const { usuario, loading, updateProfile } = useAuth();
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [showDiagnostico, setShowDiagnostico] = useState(false);
+
+  useEffect(() => {
+    if (!loading && usuario) {
+      const needsOnboarding = !usuario.onboarding_completado;
+      const needsDiagnostico = usuario.onboarding_completado && !usuario.diagnostico_completado;
+      setShowOnboarding(needsOnboarding);
+      setShowDiagnostico(needsDiagnostico);
+    }
+  }, [loading, usuario?.id, usuario?.onboarding_completado, usuario?.diagnostico_completado]);
+
   if (loading) return <Spinner />;
-  return usuario ? <AppNavigator /> : <AuthNavigator />;
+  if (!usuario) return <AuthNavigator />;
+
+  if (showOnboarding) {
+    return (
+      <OnboardingScreen
+        onComplete={async () => {
+          await updateProfile({ onboarding_completado: 1 });
+          setShowOnboarding(false);
+          setShowDiagnostico(true);
+        }}
+        onSkip={async () => {
+          await updateProfile({ onboarding_completado: 1, diagnostico_completado: 1 });
+          setShowOnboarding(false);
+        }}
+      />
+    );
+  }
+
+  if (showDiagnostico) {
+    return (
+      <DiagnosticoScreen
+        onComplete={async () => {
+          await updateProfile({ diagnostico_completado: 1 });
+          setShowDiagnostico(false);
+        }}
+        onSkip={async () => {
+          await updateProfile({ diagnostico_completado: 1 });
+          setShowDiagnostico(false);
+        }}
+      />
+    );
+  }
+
+  return (
+    <SyncProvider>
+      <AppNavigator />
+    </SyncProvider>
+  );
 }
 
 export default function App() {
@@ -26,12 +77,12 @@ export default function App() {
   useEffect(() => {
     const setup = async () => {
       try {
-        await initDatabase();   // Crear tablas
-        await seedDemoData();   // Insertar datos demo si no existen
-        setDbReady(true);
-      } catch (err) {
-        console.error('[App] Error BD:', err);
-        Alert.alert('Error', err.message);
+        await initDatabase();
+        await initDatabaseV2();
+        await seedDemoData();
+      } catch (e) {
+        console.error('[App setup]', e.message);
+      } finally {
         setDbReady(true);
       }
     };
@@ -42,12 +93,10 @@ export default function App() {
 
   return (
     <AuthProvider>
-      <SyncProvider>
-        <NavigationContainer>
-          <StatusBar style="light" />
-          <RootNavigator />
-        </NavigationContainer>
-      </SyncProvider>
+      <NavigationContainer>
+        <StatusBar style="light" />
+        <RootNavigator />
+      </NavigationContainer>
     </AuthProvider>
   );
 }

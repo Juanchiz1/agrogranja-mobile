@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, TextInput, Alert, ActivityIndicator, StatusBar } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
+import { useAuth } from '../../context/AuthContext';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 
 const SUPABASE_URL = 'https://ksepwyzjlqwvwwbmfmzh.supabase.co';
@@ -58,6 +59,7 @@ const Stars = ({ val, onChange }) => (
 export default function EncuestaScreen({ navigation }) {
   const [sending, setSending] = useState(false);
   const [enviada, setEnviada] = useState(false);
+  const { usuario } = useAuth();
   const [r, setR] = useState({
     p1:null,p2:null,p3:null,p4:null,p5:null,p6:[],p7:null,
     p8:null,p9:null,p10:null,p11:null,p12:null,p13:null,
@@ -87,6 +89,7 @@ export default function EncuestaScreen({ navigation }) {
         p17:r.p17||null, p18:r.p18||null,
         p19:String(r.p19), p20:r.p20||null,
         instancia:'mobile',
+        usuario_id: usuario?.id ? String(usuario.id) : null,
       },{
         headers:{
           apikey:SUPABASE_KEY,

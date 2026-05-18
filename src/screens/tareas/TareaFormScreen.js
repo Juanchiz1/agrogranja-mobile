@@ -3,7 +3,6 @@ import React, { useState, useEffect } from 'react';
 import { Alert, ScrollView, View, KeyboardAvoidingView, Platform } from 'react-native';
 import { dbQuery, insertRecord, updateRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
-import { useSync } from '../../context/SyncContext';
 import { Input, Button, SelectField } from '../../components/common';
 import { Colors, Spacing } from '../../utils/theme';
 import { todayISO, nowISO } from '../../utils/helpers';
@@ -21,7 +20,7 @@ const PRIORIDADES = [
 
 export default function TareaFormScreen({ navigation, route }) {
   const { usuario } = useAuth();
-  const { updatePendingCount } = useSync();
+  
   const tarea = route.params?.tarea;
 
   const [form, setForm] = useState({

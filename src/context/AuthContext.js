@@ -2,77 +2,86 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { dbGet, dbRun, insertRecord } from '../database/db';
-import { nowISO } from '../utils/helpers';
 
+const AUTH_KEY = '@agrogranja_session';
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [usuario, setUsuario] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading]  = useState(true);
 
-  useEffect(() => { loadSession(); }, []);
-
-  const loadSession = async () => {
-    try {
-      const userId = await AsyncStorage.getItem('usuario_id');
-      if (userId) {
-        const user = await dbGet('SELECT * FROM usuarios WHERE id = ?', [parseInt(userId)]);
-        if (user) setUsuario(user);
-      }
-    } catch (err) {
-      console.log('[Auth] Error sesión:', err.message);
-    } finally {
+  // ── Restaurar sesión al abrir la app ───────────────
+  useEffect(() => {
+    const restore = async () => {
+      try {
+        const stored = await AsyncStorage.getItem(AUTH_KEY);
+        if (stored) {
+          const { userId } = JSON.parse(stored);
+          const u = await dbGet('SELECT * FROM usuarios WHERE id=? AND activo=1', [userId]);
+          if (u) setUsuario(u);
+        }
+      } catch {}
       setLoading(false);
-    }
+    };
+    restore();
+  }, []);
+
+  const saveSession = async (userId) => {
+    try { await AsyncStorage.setItem(AUTH_KEY, JSON.stringify({ userId })); } catch {}
+  };
+  const clearSession = async () => {
+    try { await AsyncStorage.removeItem(AUTH_KEY); } catch {}
   };
 
   const login = async ({ email, password }) => {
-    const user = await dbGet('SELECT * FROM usuarios WHERE email = ? AND activo = 1', [email]);
-    if (!user) throw new Error('No existe una cuenta con ese correo.');
-    await AsyncStorage.setItem('usuario_id', String(user.id));
-    setUsuario(user);
-    return user;
+    const u = await dbGet(
+      'SELECT * FROM usuarios WHERE email=? AND password_hash=?',
+      [email.toLowerCase().trim(), password]
+    );
+    if (!u) throw new Error('Correo o contraseña incorrectos.');
+    if (!u.activo) throw new Error('Esta cuenta está desactivada.');
+    await saveSession(u.id);
+    setUsuario(u);
   };
 
   const register = async ({ nombre, email, password, nombre_finca }) => {
-    const existente = await dbGet('SELECT id FROM usuarios WHERE email = ?', [email]);
-    if (existente) throw new Error('Ya existe una cuenta con ese correo.');
-    const now = nowISO();
+    const existe = await dbGet('SELECT id FROM usuarios WHERE email=?', [email.toLowerCase().trim()]);
+    if (existe) throw new Error('Ya existe una cuenta con ese correo.');
     const id = await insertRecord('usuarios', {
-      nombre, email, password_hash: password,
-      nombre_finca: nombre_finca || null,
-      moneda: 'COP', tema: 'auto',
-      onboarding_completado: 0, activo: 1,
-      creado_en: now, actualizado_en: now,
+      nombre: nombre.trim(),
+      email: email.toLowerCase().trim(),
+      password_hash: password,
+      nombre_finca: nombre_finca?.trim() || null,
+      onboarding_completado: 0,
+      diagnostico_completado: 0,
+      moneda: 'COP', activo: 1,
+      creado_en: new Date().toISOString(),
+      actualizado_en: new Date().toISOString(),
     });
-    const user = await dbGet('SELECT * FROM usuarios WHERE id = ?', [id]);
-    await AsyncStorage.setItem('usuario_id', String(id));
-    setUsuario(user);
-    return user;
+    const u = await dbGet('SELECT * FROM usuarios WHERE id=?', [id]);
+    await saveSession(u.id);
+    setUsuario(u);
   };
 
   const logout = async () => {
-    await AsyncStorage.removeItem('usuario_id');
-    await AsyncStorage.removeItem('api_token');
+    await clearSession();
     setUsuario(null);
   };
 
   const updateProfile = async (data) => {
     if (!usuario) return;
-    const sets = Object.keys(data).map(k => `${k} = ?`).join(', ');
-    const values = [...Object.values(data), usuario.id];
-    await dbRun(`UPDATE usuarios SET ${sets}, actualizado_en = datetime('now','localtime') WHERE id = ?`, values);
-    const updated = await dbGet('SELECT * FROM usuarios WHERE id = ?', [usuario.id]);
-    setUsuario(updated);
-  };
-
-  const setApiToken = async (token, serverUrl) => {
-    await AsyncStorage.setItem('api_token', token || '');
-    if (serverUrl) await AsyncStorage.setItem('servidor_url', serverUrl);
+    const sets = Object.keys(data).map(k => `${k}=?`).join(',');
+    const vals = [...Object.values(data), usuario.id];
+    await dbRun(
+      `UPDATE usuarios SET ${sets},actualizado_en=datetime('now','localtime') WHERE id=?`,
+      vals
+    );
+    const u = await dbGet('SELECT * FROM usuarios WHERE id=?', [usuario.id]);
+    setUsuario(u);
   };
 
   return (
-    <AuthContext.Provider value={{ usuario, loading, login, register, logout, updateProfile, setApiToken }}>
+    <AuthContext.Provider value={{ usuario, loading, login, register, logout, updateProfile }}>
       {children}
     </AuthContext.Provider>
   );
@@ -80,6 +89,6 @@ export const AuthProvider = ({ children }) => {
 
 export const useAuth = () => {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth fuera de AuthProvider');
+  if (!ctx) throw new Error('useAuth debe usarse dentro de AuthProvider');
   return ctx;
 };

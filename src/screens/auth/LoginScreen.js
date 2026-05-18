@@ -88,7 +88,7 @@ export default function LoginScreen({ navigation }) {
             onRightIconPress={() => setShowPass(!showPass)}
           />
 
-          <Button title="Ingresar" onPress={handleLogin} loading={loading} style={styles.btn} />
+          <Button title="Ingresar →" onPress={handleLogin} loading={loading} style={styles.btn} />
 
           <View style={styles.divider}>
             <View style={styles.line} />

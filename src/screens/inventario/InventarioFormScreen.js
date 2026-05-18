@@ -3,7 +3,6 @@ import React, { useState, useEffect } from 'react';
 import { Alert, ScrollView, View, KeyboardAvoidingView, Platform } from 'react-native';
 import { dbGet, insertRecord, updateRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
-import { useSync } from '../../context/SyncContext';
 import { Input, Button, SelectField } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
 import { Colors, Spacing } from '../../utils/theme';
@@ -14,7 +13,7 @@ const USOS = [{ value: 'cultivo', label: '🌱 Cultivo' }, { value: 'animal', la
 
 export default function InventarioFormScreen({ navigation, route }) {
   const { usuario } = useAuth();
-  const { updatePendingCount } = useSync();
+  
   const editId = route.params?.id;
   const [form, setForm] = useState({
     nombre: '', categoria: 'Semillas', cantidad_actual: '', stock_minimo: '', unidad: '',

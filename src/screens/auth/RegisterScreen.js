@@ -77,7 +77,7 @@ export default function RegisterScreen({ navigation }) {
             icon="person-add-outline" style={styles.btn} />
 
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backLink}>
-            <Text style={styles.backText}> Ya tengo cuenta</Text>
+            <Text style={styles.backText}>← Ya tengo cuenta</Text>
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>

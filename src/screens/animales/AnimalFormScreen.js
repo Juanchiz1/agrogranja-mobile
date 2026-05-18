@@ -3,7 +3,6 @@ import React, { useState, useEffect } from 'react';
 import { Alert, ScrollView, View, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 import { dbGet, insertRecord, updateRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
-import { useSync } from '../../context/SyncContext';
 import { Input, Button, SelectField } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
 import { Colors, Spacing } from '../../utils/theme';
@@ -24,7 +23,7 @@ const ESPECIES = ['Ganado bovino','Gallinas','Cerdos','Cabras','Ovejas','Conejos
 
 export default function AnimalFormScreen({ navigation, route }) {
   const { usuario } = useAuth();
-  const { updatePendingCount } = useSync();
+  
   const editId = route.params?.id;
 
   const [form, setForm] = useState({

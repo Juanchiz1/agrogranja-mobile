@@ -3,7 +3,6 @@ import React, { useState, useEffect } from 'react';
 import { Alert, ScrollView, View, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 import { dbQuery, insertRecord, updateRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
-import { useSync } from '../../context/SyncContext';
 import { Input, Button, SelectField } from '../../components/common';
 import { Colors, Spacing } from '../../utils/theme';
 import { todayISO, nowISO } from '../../utils/helpers';
@@ -18,7 +17,7 @@ const TIPOS = [
 
 export default function IngresoFormScreen({ navigation, route }) {
   const { usuario } = useAuth();
-  const { updatePendingCount } = useSync();
+  
   const ingreso = route.params?.ingreso;
   const [form, setForm] = useState({
     tipo: 'venta', descripcion: '', valor_total: '', cantidad: '',

@@ -136,6 +136,22 @@ export const initDatabase = () => {
         )`);
 
         // cultivo_eventos
+        tx.executeSql(`CREATE TABLE IF NOT EXISTS persona_labores (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          persona_id INTEGER NOT NULL, usuario_id INTEGER NOT NULL,
+          descripcion TEXT NOT NULL, fecha TEXT NOT NULL,
+          horas REAL, valor_dia REAL, total_pagar REAL,
+          observaciones TEXT, pendiente_sync INTEGER DEFAULT 1,
+          creado_en TEXT DEFAULT (datetime('now','localtime'))
+        )`);
+        tx.executeSql(`CREATE TABLE IF NOT EXISTS persona_pagos (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          persona_id INTEGER NOT NULL, usuario_id INTEGER NOT NULL,
+          concepto TEXT NOT NULL, valor REAL NOT NULL,
+          fecha TEXT NOT NULL, metodo_pago TEXT DEFAULT 'efectivo',
+          observaciones TEXT, pendiente_sync INTEGER DEFAULT 1,
+          creado_en TEXT DEFAULT (datetime('now','localtime'))
+        )`);
         tx.executeSql(`CREATE TABLE IF NOT EXISTS cultivo_eventos (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           cultivo_id INTEGER NOT NULL,
@@ -344,12 +360,12 @@ export const seedDemoData = () => {
             tx.executeSql(`INSERT INTO usuarios (
               nombre, email, password_hash, nombre_finca,
               departamento, municipio, tipo_produccion,
-              moneda, tema, onboarding_completado, activo,
+              hectareas_total, moneda, tema, onboarding_completado, diagnostico_completado, activo,
               creado_en, actualizado_en
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now','localtime'), datetime('now','localtime'))`,
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now','localtime'), datetime('now','localtime'))`,
             ['Usuario Demo', 'demo@demo.com', 'demo',
              'Finca El Progreso', 'Córdoba', 'Montería',
-             'Agrícola, Ganadera', 'COP', 'auto', 1, 1]);
+             'Agrícola, Ganadera', 5.5, 'COP', 'auto', 1, 1, 1]);
 
             // ── Cultivos ──────────────────────────────────
             tx.executeSql(`INSERT INTO cultivos (usuario_id, tipo, nombre, fecha_siembra, area, unidad, estado, notas, pendiente_sync, creado_en, actualizado_en)
@@ -426,6 +442,34 @@ export const seedDemoData = () => {
               VALUES (1,'comprador','Isaac Doria','300568922','Las Flores',1,0,datetime('now','localtime'),datetime('now','localtime'))`);
             tx.executeSql(`INSERT INTO personas (usuario_id, tipo, nombre, telefono, email, direccion, notas, activo, pendiente_sync, creado_en, actualizado_en)
               VALUES (1,'proveedor','AgroVeterinaria DondeBeto','3116979198','beto@gmail.com','Montería','Se puede fiar. Fertilizantes, Semillas, Insumos',1,0,datetime('now','localtime'),datetime('now','localtime'))`);
+
+            // ── Líneas productivas demo ───────────────────────────────
+            tx.executeSql(`INSERT OR IGNORE INTO usuario_lineas (usuario_id,linea_codigo,cantidad_aprox,activa,creado_en,actualizado_en) VALUES (1,'cultivos',5,1,datetime('now','localtime'),datetime('now','localtime'))`);
+            tx.executeSql(`INSERT OR IGNORE INTO usuario_lineas (usuario_id,linea_codigo,cantidad_aprox,activa,creado_en,actualizado_en) VALUES (1,'bovino',1,1,datetime('now','localtime'),datetime('now','localtime'))`);
+            tx.executeSql(`INSERT OR IGNORE INTO usuario_lineas (usuario_id,linea_codigo,cantidad_aprox,activa,creado_en,actualizado_en) VALUES (1,'avicola',10,1,datetime('now','localtime'),datetime('now','localtime'))`);
+
+            // ── Ordeños demo ──────────────────────────────────────────
+            tx.executeSql(`INSERT INTO animal_ordenos (animal_id,usuario_id,litros,sesion,fecha,pendiente_sync,creado_en) VALUES (1,1,8.5,'am','2026-04-19',0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO animal_ordenos (animal_id,usuario_id,litros,sesion,fecha,pendiente_sync,creado_en) VALUES (1,1,6.0,'pm','2026-04-19',0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO animal_ordenos (animal_id,usuario_id,litros,sesion,fecha,pendiente_sync,creado_en) VALUES (1,1,9.0,'am','2026-04-20',0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO animal_ordenos (animal_id,usuario_id,litros,sesion,fecha,pendiente_sync,creado_en) VALUES (1,1,7.5,'pm','2026-04-20',0,datetime('now','localtime'))`);
+
+            // ── Postura avícola demo ──────────────────────────────────
+            tx.executeSql(`INSERT INTO avicola_postura (animal_id,usuario_id,fecha,huevos_total,huevos_rotos,aves_presentes,porcentaje_postura,alimento_kg,pendiente_sync,creado_en) VALUES (2,1,'2026-04-19',8,0,10,80.0,4.5,0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO avicola_postura (animal_id,usuario_id,fecha,huevos_total,huevos_rotos,aves_presentes,porcentaje_postura,alimento_kg,pendiente_sync,creado_en) VALUES (2,1,'2026-04-20',9,1,10,90.0,4.5,0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO avicola_postura (animal_id,usuario_id,fecha,huevos_total,huevos_rotos,aves_presentes,porcentaje_postura,alimento_kg,pendiente_sync,creado_en) VALUES (2,1,'2026-04-21',7,0,10,70.0,4.5,0,datetime('now','localtime'))`);
+
+            // ── Eventos cultivos demo ─────────────────────────────────
+            tx.executeSql(`INSERT INTO cultivo_eventos (cultivo_id,usuario_id,tipo,titulo,descripcion,fecha,pendiente_sync,creado_en) VALUES (1,1,'fertilizacion','Aplicación fertilizante 15-15-15','50 kg/ha','2026-04-01',0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO cultivo_eventos (cultivo_id,usuario_id,tipo,titulo,descripcion,fecha,pendiente_sync,creado_en) VALUES (1,1,'riego','Riego por gravedad','4 horas riego nocturno','2026-04-08',0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO cultivo_eventos (cultivo_id,usuario_id,tipo,titulo,descripcion,fecha,pendiente_sync,creado_en) VALUES (1,1,'plaga','Gusano cogollero detectado','Plantas afectadas lote norte','2026-04-15',0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO cultivo_eventos (cultivo_id,usuario_id,tipo,titulo,descripcion,fecha,pendiente_sync,creado_en) VALUES (2,1,'fumigacion','Fumigación hormiga','Cypermetrina + Clorpirifos','2026-04-10',0,datetime('now','localtime'))`);
+
+            // ── Eventos animales demo ─────────────────────────────────
+            tx.executeSql(`INSERT INTO animal_eventos (animal_id,usuario_id,tipo,titulo,descripcion,fecha,pendiente_sync,creado_en) VALUES (1,1,'vacunacion','Vacunación fiebre aftosa','Dosis 5ml subcutánea','2026-03-15',0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO animal_eventos (animal_id,usuario_id,tipo,titulo,descripcion,fecha,pendiente_sync,creado_en) VALUES (1,1,'desparasitacion','Desparasitación interna','Ivermectina 1% - 10ml','2026-04-01',0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO animal_eventos (animal_id,usuario_id,tipo,titulo,descripcion,fecha,pendiente_sync,creado_en) VALUES (2,1,'tratamiento','Vitaminas lote gallinas','Complejo B en el agua','2026-04-05',0,datetime('now','localtime'))`);
+
           },
           (_, err) => { console.log('Demo ya existe o error:', err?.message); }
         );
@@ -438,6 +482,113 @@ export const seedDemoData = () => {
         console.log('[Seed] Datos demo insertados');
         resolve();
       }
+    );
+  });
+};
+
+// ─── Tablas nuevas v2 ─────────────────────────────────────
+export const initDatabaseV2 = () => {
+  return new Promise((resolve) => {
+    const db = getDB();
+    db.transaction(tx => {
+      tx.executeSql(`CREATE TABLE IF NOT EXISTS lineas_productivas (
+        codigo TEXT PRIMARY KEY, nombre TEXT NOT NULL,
+        emoji TEXT, descripcion TEXT, orden INTEGER DEFAULT 0, activo INTEGER DEFAULT 1
+      )`);
+      tx.executeSql(`CREATE TABLE IF NOT EXISTS usuario_lineas (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        usuario_id INTEGER NOT NULL, linea_codigo TEXT NOT NULL,
+        cantidad_aprox INTEGER, escala TEXT DEFAULT 'pequena',
+        metadata TEXT, notas TEXT, activa INTEGER DEFAULT 1,
+        creado_en TEXT DEFAULT (datetime('now','localtime')),
+        actualizado_en TEXT DEFAULT (datetime('now','localtime'))
+      )`);
+      tx.executeSql(`CREATE TABLE IF NOT EXISTS animal_ordenos (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        animal_id INTEGER NOT NULL, usuario_id INTEGER NOT NULL,
+        lactancia_id INTEGER, fecha TEXT NOT NULL,
+        sesion TEXT NOT NULL DEFAULT 'am', litros REAL NOT NULL,
+        temperatura_leche REAL, observaciones TEXT,
+        pendiente_sync INTEGER DEFAULT 1,
+        creado_en TEXT DEFAULT (datetime('now','localtime'))
+      )`);
+      tx.executeSql(`CREATE TABLE IF NOT EXISTS animal_lactancia (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        animal_id INTEGER NOT NULL, usuario_id INTEGER NOT NULL,
+        numero_lactancia INTEGER DEFAULT 1, fecha_inicio TEXT NOT NULL,
+        fecha_secado TEXT, produccion_acumulada_litros REAL DEFAULT 0,
+        observaciones TEXT, pendiente_sync INTEGER DEFAULT 1,
+        creado_en TEXT DEFAULT (datetime('now','localtime')),
+        actualizado_en TEXT DEFAULT (datetime('now','localtime'))
+      )`);
+      tx.executeSql(`CREATE TABLE IF NOT EXISTS animal_reproduccion (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        animal_id INTEGER NOT NULL, usuario_id INTEGER NOT NULL,
+        tipo_servicio TEXT NOT NULL DEFAULT 'monta_natural',
+        fecha_servicio TEXT NOT NULL, macho_descripcion TEXT,
+        fecha_diagnostico_prenez TEXT,
+        resultado_diagnostico TEXT DEFAULT 'pendiente',
+        fecha_probable_parto TEXT, fecha_parto_real TEXT,
+        num_crias_nacidas INTEGER, num_crias_vivas INTEGER,
+        sexo_cria TEXT, peso_cria_kg REAL, observaciones TEXT,
+        pendiente_sync INTEGER DEFAULT 1,
+        creado_en TEXT DEFAULT (datetime('now','localtime')),
+        actualizado_en TEXT DEFAULT (datetime('now','localtime'))
+      )`);
+      tx.executeSql(`CREATE TABLE IF NOT EXISTS avicola_postura (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        animal_id INTEGER NOT NULL, usuario_id INTEGER NOT NULL,
+        fecha TEXT NOT NULL, huevos_total INTEGER NOT NULL,
+        huevos_rotos INTEGER DEFAULT 0, huevos_sucios INTEGER DEFAULT 0,
+        aves_presentes INTEGER, porcentaje_postura REAL,
+        alimento_kg REAL, observaciones TEXT,
+        pendiente_sync INTEGER DEFAULT 1,
+        creado_en TEXT DEFAULT (datetime('now','localtime'))
+      )`);
+      tx.executeSql(`CREATE TABLE IF NOT EXISTS porcicola_camadas (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        cerda_id INTEGER NOT NULL, usuario_id INTEGER NOT NULL,
+        numero_camada INTEGER DEFAULT 1, fecha_servicio TEXT,
+        tipo_servicio TEXT DEFAULT 'monta_natural',
+        verraco_descripcion TEXT, fecha_probable_parto TEXT,
+        fecha_parto_real TEXT, lechones_nacidos_vivos INTEGER,
+        lechones_nacidos_muertos INTEGER DEFAULT 0,
+        lechones_destetados INTEGER, peso_camada_nacer_kg REAL,
+        fecha_destete TEXT, observaciones TEXT,
+        pendiente_sync INTEGER DEFAULT 1,
+        creado_en TEXT DEFAULT (datetime('now','localtime'))
+      )`);
+      // Columnas nuevas en usuarios (ignorar si ya existen)
+      tx.executeSql(`ALTER TABLE usuarios ADD COLUMN diagnostico_completado INTEGER DEFAULT 0`,[],()=>{},()=>{});
+      tx.executeSql(`ALTER TABLE animales ADD COLUMN raza TEXT`,[],()=>{},()=>{});
+      tx.executeSql(`ALTER TABLE animales ADD COLUMN categoria_bovino TEXT`,[],()=>{},()=>{});
+      tx.executeSql(`ALTER TABLE animales ADD COLUMN tipo_ave TEXT`,[],()=>{},()=>{});
+      tx.executeSql(`ALTER TABLE animales ADD COLUMN linea_ave TEXT`,[],()=>{},()=>{});
+      tx.executeSql(`ALTER TABLE animales ADD COLUMN categoria_porcina TEXT`,[],()=>{},()=>{});
+      tx.executeSql(`ALTER TABLE animales ADD COLUMN num_partos INTEGER DEFAULT 0`,[],()=>{},()=>{});
+      tx.executeSql(`ALTER TABLE animales ADD COLUMN peso_entrada_kg REAL`,[],()=>{},()=>{});
+      tx.executeSql(`ALTER TABLE animales ADD COLUMN peso_meta_kg REAL`,[],()=>{},()=>{});
+      // Poblar lineas_productivas
+      const lineas = [
+        ['cultivos','Cultivos','🌱','Maíz, yuca, plátano, hortalizas',1],
+        ['bovino','Vacuno (carne / leche)','🐄','Ganado bovino para leche y carne',2],
+        ['porcino','Porcícola','🐷','Cerdos para engorde y reproducción',3],
+        ['avicola','Avícola','🐔','Gallinas ponedoras y pollos de engorde',4],
+        ['piscicola','Piscícola','🐟','Tilapia, cachama, bocachico en estanques',5],
+        ['caprino_ovino','Cabras y ovejas','🐐','Caprinos y ovinos',6],
+        ['apicola','Apícola','🐝','Producción de miel y derivados',7],
+        ['equino','Equinos','🐴','Caballos y mulas',8],
+        ['cunicola','Cunícola','🐰','Conejos para carne',9],
+      ];
+      lineas.forEach(([c,n,e,d,o]) => {
+        tx.executeSql(
+          `INSERT OR IGNORE INTO lineas_productivas (codigo,nombre,emoji,descripcion,orden) VALUES (?,?,?,?,?)`,
+          [c,n,e,d,o]
+        );
+      });
+    },
+    (err) => { console.log('[DB v2] Error:', err?.message); resolve(); },
+    () => { console.log('[DB v2] OK'); resolve(); }
     );
   });
 };
