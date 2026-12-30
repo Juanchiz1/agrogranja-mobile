@@ -320,6 +320,13 @@ export const initDatabase = () => {
 };
 
 // ─── Datos de muestra ─────────────────────────────────────
+// Fecha relativa a hoy: así la cuenta demo siempre muestra un mes con movimiento
+const dia = (n) => {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
 export const seedDemoData = () => {
   return new Promise((resolve, reject) => {
     const db = getDB();
@@ -348,49 +355,68 @@ export const seedDemoData = () => {
 
             // ── Cultivos ──────────────────────────────────
             tx.executeSql(`INSERT INTO cultivos (usuario_id, tipo, nombre, fecha_siembra, area, unidad, estado, notas, pendiente_sync, creado_en, actualizado_en)
-              VALUES (1,'Maíz','Maíz Amarillo Lote 1','2026-03-24',2.00,'hectareas','activo','Sembrado en temporada de lluvias',0,datetime('now','localtime'),datetime('now','localtime'))`);
+              VALUES (1,'Maíz','Maíz Amarillo Lote 1','${dia(-28)}',2.00,'hectareas','activo','Sembrado en temporada de lluvias',0,datetime('now','localtime'),datetime('now','localtime'))`);
             tx.executeSql(`INSERT INTO cultivos (usuario_id, tipo, nombre, fecha_siembra, area, unidad, estado, notas, pendiente_sync, creado_en, actualizado_en)
-              VALUES (1,'Yuca','Yuca Lote 2','2026-02-22',1.50,'hectareas','activo','Variedad criolla',0,datetime('now','localtime'),datetime('now','localtime'))`);
+              VALUES (1,'Yuca','Yuca Lote 2','${dia(-58)}',1.50,'hectareas','activo','Variedad criolla',0,datetime('now','localtime'),datetime('now','localtime'))`);
             tx.executeSql(`INSERT INTO cultivos (usuario_id, tipo, nombre, fecha_siembra, area, unidad, estado, notas, pendiente_sync, creado_en, actualizado_en)
-              VALUES (1,'Plátano','Plátano Dominico Lote 3','2026-01-23',1.00,'hectareas','cosechado','Primera cosecha exitosa',0,datetime('now','localtime'),datetime('now','localtime'))`);
+              VALUES (1,'Plátano','Plátano Dominico Lote 3','${dia(-88)}',1.00,'hectareas','cosechado','Primera cosecha exitosa',0,datetime('now','localtime'),datetime('now','localtime'))`);
             tx.executeSql(`INSERT INTO cultivos (usuario_id, tipo, nombre, fecha_siembra, area, unidad, estado, notas, pendiente_sync, creado_en, actualizado_en)
-              VALUES (1,'Arroz','Arroz de cañuelar','2026-03-25',1.00,'hectareas','activo','Verificar que los pájaros no lo dañen',0,datetime('now','localtime'),datetime('now','localtime'))`);
+              VALUES (1,'Arroz','Arroz de cañuelar','${dia(-27)}',1.00,'hectareas','activo','Verificar que los pájaros no lo dañen',0,datetime('now','localtime'),datetime('now','localtime'))`);
             tx.executeSql(`INSERT INTO cultivos (usuario_id, tipo, nombre, fecha_siembra, area, unidad, estado, notas, pendiente_sync, creado_en, actualizado_en)
-              VALUES (1,'Cebolla','Cebolla 1','2026-04-07',200.00,'metros2','cosechado','Regar cada tarde',0,datetime('now','localtime'),datetime('now','localtime'))`);
+              VALUES (1,'Cebolla','Cebolla 1','${dia(-14)}',200.00,'metros2','cosechado','Regar cada tarde',0,datetime('now','localtime'),datetime('now','localtime'))`);
 
             // ── Animales ──────────────────────────────────
             tx.executeSql(`INSERT INTO animales (usuario_id, especie, nombre_lote, cantidad, estado, peso_promedio, unidad_peso, notas, ubicacion, etapa_vida, produccion, favorito, pendiente_sync, creado_en, actualizado_en)
               VALUES (1,'Ganado bovino','Flor del Campo',1,'activo',200.00,'kg','Verificar que estén sin gusanos','Finca Principal','adulto','Leche',1,0,datetime('now','localtime'),datetime('now','localtime'))`);
             tx.executeSql(`INSERT INTO animales (usuario_id, especie, nombre_lote, cantidad, fecha_ingreso, estado, peso_promedio, unidad_peso, notas, ubicacion, etapa_vida, produccion, pendiente_sync, creado_en, actualizado_en)
-              VALUES (1,'Gallinas','Gallinas Ponedoras',10,'2026-04-10','activo',12.00,'kg','Alimentar cada día en la mañana con maíz','Casa','adulto','Huevos, Carne Pollo',0,datetime('now','localtime'),datetime('now','localtime'))`);
+              VALUES (1,'Gallinas','Gallinas Ponedoras',10,'${dia(-11)}','activo',2.00,'kg','Alimentar cada día en la mañana con maíz','Casa','adulto','Huevos, Carne Pollo',0,datetime('now','localtime'),datetime('now','localtime'))`);
 
             // ── Gastos ────────────────────────────────────
             tx.executeSql(`INSERT INTO gastos (usuario_id, cultivo_id, categoria, descripcion, valor, fecha, pendiente_sync, creado_en)
-              VALUES (1,1,'Semillas','Semillas de maíz híbrido',85000.00,'2026-03-24',0,datetime('now','localtime'))`);
+              VALUES (1,1,'Semillas','Semillas de maíz híbrido',85000.00,'${dia(-28)}',0,datetime('now','localtime'))`);
             tx.executeSql(`INSERT INTO gastos (usuario_id, categoria, descripcion, valor, fecha, pendiente_sync, creado_en)
-              VALUES (1,'Fertilizantes','Abono orgánico compuesto',120000.00,'2026-03-17',0,datetime('now','localtime'))`);
+              VALUES (1,'Fertilizantes','Abono orgánico compuesto',120000.00,'${dia(-35)}',0,datetime('now','localtime'))`);
             tx.executeSql(`INSERT INTO gastos (usuario_id, categoria, descripcion, valor, fecha, pendiente_sync, creado_en)
-              VALUES (1,'Mano de obra','Jornaleros siembra lote 1',200000.00,'2026-03-09',0,datetime('now','localtime'))`);
+              VALUES (1,'Mano de obra','Jornaleros siembra lote 1',200000.00,'${dia(-43)}',0,datetime('now','localtime'))`);
             tx.executeSql(`INSERT INTO gastos (usuario_id, categoria, descripcion, valor, fecha, pendiente_sync, creado_en)
-              VALUES (1,'Plaguicidas','Herbicida lote yuca',65000.00,'2026-03-04',0,datetime('now','localtime'))`);
+              VALUES (1,'Plaguicidas','Herbicida lote yuca',65000.00,'${dia(-48)}',0,datetime('now','localtime'))`);
             tx.executeSql(`INSERT INTO gastos (usuario_id, categoria, descripcion, valor, fecha, pendiente_sync, creado_en)
-              VALUES (1,'Veterinario','Visita para vacunación',20000.00,'2026-03-26',0,datetime('now','localtime'))`);
+              VALUES (1,'Veterinario','Visita para vacunación',20000.00,'${dia(-26)}',0,datetime('now','localtime'))`);
             tx.executeSql(`INSERT INTO gastos (usuario_id, categoria, descripcion, valor, fecha, pendiente_sync, creado_en)
-              VALUES (1,'Alimento animal','Bulto Alimento Puerco',30000.00,'2026-04-10',0,datetime('now','localtime'))`);
+              VALUES (1,'Alimento animal','Bulto Alimento Puerco',30000.00,'${dia(-11)}',0,datetime('now','localtime'))`);
 
             // ── Ingresos ──────────────────────────────────
             tx.executeSql(`INSERT INTO ingresos (usuario_id, cultivo_id, tipo, descripcion, cantidad, unidad, precio_unitario, valor_total, fecha, comprador, pendiente_sync, creado_en)
-              VALUES (1,3,'venta','Venta plátano dominico',500.00,'kg',1200.00,600000.00,'2026-03-19','Comerciante local',0,datetime('now','localtime'))`);
+              VALUES (1,3,'venta','Venta plátano dominico',500.00,'kg',1200.00,600000.00,'${dia(-33)}','Comerciante local',0,datetime('now','localtime'))`);
             tx.executeSql(`INSERT INTO ingresos (usuario_id, tipo, descripcion, cantidad, unidad, precio_unitario, valor_total, fecha, comprador, pendiente_sync, creado_en)
-              VALUES (1,'venta','Venta de huevos',12.00,'huevos',4000.00,48000.00,'2026-03-26','Liliana',0,datetime('now','localtime'))`);
+              VALUES (1,'venta','Venta de huevos',12.00,'huevos',4000.00,48000.00,'${dia(-26)}','Liliana',0,datetime('now','localtime'))`);
             tx.executeSql(`INSERT INTO ingresos (usuario_id, tipo, descripcion, valor_total, fecha, comprador, pendiente_sync, creado_en)
-              VALUES (1,'venta','Venta de un cerdo',320000.00,'2026-04-10','Isaac Doria',0,datetime('now','localtime'))`);
+              VALUES (1,'venta','Venta de un cerdo',320000.00,'${dia(-11)}','Isaac Doria',0,datetime('now','localtime'))`);
+
+            // ── Historial para las gráficas ───────────────
+            [
+              ['gastos', 'Alimento animal', 'Concentrado para gallinas', 145000, -2],
+              ['gastos', 'Transporte', 'Flete a la plaza', 60000, -8],
+              ['gastos', 'Mano de obra', 'Jornales limpieza de lotes', 180000, -52],
+              ['gastos', 'Medicamentos animales', 'Vitaminas y desparasitante', 95000, -61],
+              ['gastos', 'Fertilizantes', 'Bultos de urea', 230000, -84],
+              ['ingresos', 'produccion_animal', 'Venta de leche de la semana', 210000, -1],
+              ['ingresos', 'cosecha_propia', 'Venta de yuca', 380000, -6],
+              ['ingresos', 'produccion_animal', 'Venta de leche', 420000, -45],
+              ['ingresos', 'venta', 'Venta de cartones de huevos', 190000, -58],
+              ['ingresos', 'cosecha_propia', 'Venta de maíz tierno', 510000, -80],
+            ].forEach(([tabla, tipo, descripcion, valor, dias]) => tx.executeSql(
+              tabla === 'gastos'
+                ? 'INSERT INTO gastos (usuario_id, categoria, descripcion, valor, fecha, pendiente_sync) VALUES (1,?,?,?,?,0)'
+                : 'INSERT INTO ingresos (usuario_id, tipo, descripcion, valor_total, fecha, pendiente_sync) VALUES (1,?,?,?,?,0)',
+              [tipo, descripcion, valor, dia(dias)]
+            ));
 
             // ── Cosechas ──────────────────────────────────
             tx.executeSql(`INSERT INTO cosechas (usuario_id, cultivo_id, producto, cantidad, unidad, precio_unitario, valor_estimado, fecha_cosecha, calidad, destino, comprador, observaciones, pendiente_sync, creado_en, actualizado_en)
-              VALUES (1,3,'Plátano Dominico',500.00,'kg',1200.00,600000.00,'2026-03-19','buena','venta','Comerciante local','Primera cosecha del lote 3',0,datetime('now','localtime'),datetime('now','localtime'))`);
+              VALUES (1,3,'Plátano Dominico',500.00,'kg',1200.00,600000.00,'${dia(-33)}','buena','venta','Comerciante local','Primera cosecha del lote 3',0,datetime('now','localtime'),datetime('now','localtime'))`);
             tx.executeSql(`INSERT INTO cosechas (usuario_id, cultivo_id, producto, cantidad, unidad, precio_unitario, valor_estimado, fecha_cosecha, calidad, destino, comprador, observaciones, pendiente_sync, creado_en, actualizado_en)
-              VALUES (1,5,'Cebolla',30.00,'bultos',15000.00,427500.00,'2026-04-17','buena','plaza_mercado','Don Rubén',NULL,0,datetime('now','localtime'),datetime('now','localtime'))`);
+              VALUES (1,5,'Cebolla',30.00,'bultos',15000.00,427500.00,'${dia(-4)}','buena','plaza_mercado','Don Rubén',NULL,0,datetime('now','localtime'),datetime('now','localtime'))`);
 
             // ── Inventario ────────────────────────────────
             tx.executeSql(`INSERT INTO inventario (usuario_id, nombre, categoria, cantidad_actual, stock_minimo, unidad, precio_unitario, proveedor, notas, uso_principal, pendiente_sync, creado_en, actualizado_en)
@@ -398,7 +424,7 @@ export const seedDemoData = () => {
             tx.executeSql(`INSERT INTO inventario (usuario_id, nombre, categoria, cantidad_actual, stock_minimo, unidad, precio_unitario, proveedor, notas, uso_principal, pendiente_sync, creado_en, actualizado_en)
               VALUES (1,'Fertilizante 15-15-15','Fertilizantes',350.00,100.00,'kg',3200.00,'Fertilizantes del Campo','Fertilizante balanceado','cultivo',0,datetime('now','localtime'),datetime('now','localtime'))`);
             tx.executeSql(`INSERT INTO inventario (usuario_id, nombre, categoria, cantidad_actual, stock_minimo, unidad, precio_unitario, proveedor, notas, uso_principal, pendiente_sync, creado_en, actualizado_en)
-              VALUES (1,'Glifosato','Plaguicidas',25.00,10.00,'litros',38000.00,'Agroproveedora','Herbicida sistémico','cultivo',0,datetime('now','localtime'),datetime('now','localtime'))`);
+              VALUES (1,'Glifosato','Plaguicidas',8.00,10.00,'litros',38000.00,'Agroproveedora','Herbicida sistémico','cultivo',0,datetime('now','localtime'),datetime('now','localtime'))`);
             tx.executeSql(`INSERT INTO inventario (usuario_id, nombre, categoria, cantidad_actual, stock_minimo, unidad, precio_unitario, proveedor, uso_principal, pendiente_sync, creado_en, actualizado_en)
               VALUES (1,'Vacuna Fiebre Aftosa','Medicamentos veterinarios',45.00,20.00,'unidades',2500.00,'Veterinaria Central','animal',0,datetime('now','localtime'),datetime('now','localtime'))`);
             tx.executeSql(`INSERT INTO inventario (usuario_id, nombre, categoria, cantidad_actual, stock_minimo, unidad, precio_unitario, proveedor, notas, uso_principal, pendiente_sync, creado_en, actualizado_en)
@@ -406,13 +432,13 @@ export const seedDemoData = () => {
 
             // ── Tareas ────────────────────────────────────
             tx.executeSql(`INSERT INTO tareas (usuario_id, cultivo_id, titulo, tipo, fecha, completada, prioridad, pendiente_sync, creado_en, actualizado_en)
-              VALUES (1,1,'Riego lote maíz','riego','2026-03-24',1,'alta',0,datetime('now','localtime'),datetime('now','localtime'))`);
+              VALUES (1,1,'Riego lote maíz','riego','${dia(-28)}',1,'alta',0,datetime('now','localtime'),datetime('now','localtime'))`);
             tx.executeSql(`INSERT INTO tareas (usuario_id, titulo, tipo, fecha, completada, prioridad, pendiente_sync, creado_en, actualizado_en)
-              VALUES (1,'Fertilización lote yuca','fertilizacion','2026-03-26',0,'media',0,datetime('now','localtime'),datetime('now','localtime'))`);
+              VALUES (1,'Fertilización lote yuca','fertilizacion','${dia(-1)}',0,'media',0,datetime('now','localtime'),datetime('now','localtime'))`);
             tx.executeSql(`INSERT INTO tareas (usuario_id, titulo, tipo, fecha, completada, prioridad, pendiente_sync, creado_en, actualizado_en)
-              VALUES (1,'Vacunación ganado','vacunacion','2026-03-29',0,'alta',0,datetime('now','localtime'),datetime('now','localtime'))`);
+              VALUES (1,'Vacunación ganado','vacunacion','${dia(3)}',0,'alta',0,datetime('now','localtime'),datetime('now','localtime'))`);
             tx.executeSql(`INSERT INTO tareas (usuario_id, animal_id, titulo, tipo, fecha, hora, notas, responsable, prioridad, pendiente_sync, creado_en, actualizado_en)
-              VALUES (1,2,'Alimentar Gallinas','visita_veterinario','2026-04-13','06:53:00','Echar 5 kilos de alimento diario','Juan','alta',0,datetime('now','localtime'),datetime('now','localtime'))`);
+              VALUES (1,2,'Alimentar gallinas','otro','${dia(0)}','06:30:00','Echar 5 kilos de alimento diario','Juan','alta',0,datetime('now','localtime'),datetime('now','localtime'))`);
 
             // ── Personas ──────────────────────────────────
             tx.executeSql(`INSERT INTO personas (usuario_id, tipo, nombre, telefono, documento, direccion, activo, pendiente_sync, creado_en, actualizado_en)
@@ -428,26 +454,29 @@ export const seedDemoData = () => {
             tx.executeSql(`INSERT OR IGNORE INTO usuario_lineas (usuario_id,linea_codigo,cantidad_aprox,activa,creado_en,actualizado_en) VALUES (1,'avicola',10,1,datetime('now','localtime'),datetime('now','localtime'))`);
 
             // ── Ordeños demo ──────────────────────────────────────────
-            tx.executeSql(`INSERT INTO animal_ordenos (animal_id,usuario_id,litros,sesion,fecha,pendiente_sync,creado_en) VALUES (1,1,8.5,'am','2026-04-19',0,datetime('now','localtime'))`);
-            tx.executeSql(`INSERT INTO animal_ordenos (animal_id,usuario_id,litros,sesion,fecha,pendiente_sync,creado_en) VALUES (1,1,6.0,'pm','2026-04-19',0,datetime('now','localtime'))`);
-            tx.executeSql(`INSERT INTO animal_ordenos (animal_id,usuario_id,litros,sesion,fecha,pendiente_sync,creado_en) VALUES (1,1,9.0,'am','2026-04-20',0,datetime('now','localtime'))`);
-            tx.executeSql(`INSERT INTO animal_ordenos (animal_id,usuario_id,litros,sesion,fecha,pendiente_sync,creado_en) VALUES (1,1,7.5,'pm','2026-04-20',0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO animal_ordenos (animal_id,usuario_id,litros,sesion,fecha,pendiente_sync,creado_en) VALUES (1,1,8.5,'am','${dia(-2)}',0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO animal_ordenos (animal_id,usuario_id,litros,sesion,fecha,pendiente_sync,creado_en) VALUES (1,1,6.0,'pm','${dia(-2)}',0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO animal_ordenos (animal_id,usuario_id,litros,sesion,fecha,pendiente_sync,creado_en) VALUES (1,1,9.0,'am','${dia(-1)}',0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO animal_ordenos (animal_id,usuario_id,litros,sesion,fecha,pendiente_sync,creado_en) VALUES (1,1,7.5,'pm','${dia(-1)}',0,datetime('now','localtime'))`);
+
+            // ── Reproducción demo ─────────────────────────────────────
+            tx.executeSql(`INSERT INTO animal_reproduccion (animal_id,usuario_id,tipo_servicio,fecha_servicio,resultado_diagnostico,fecha_probable_parto,pendiente_sync) VALUES (1,1,'monta_natural','${dia(-265)}','positivo','${dia(18)}',0)`);
 
             // ── Postura avícola demo ──────────────────────────────────
-            tx.executeSql(`INSERT INTO avicola_postura (animal_id,usuario_id,fecha,huevos_total,huevos_rotos,aves_presentes,porcentaje_postura,alimento_kg,pendiente_sync,creado_en) VALUES (2,1,'2026-04-19',8,0,10,80.0,4.5,0,datetime('now','localtime'))`);
-            tx.executeSql(`INSERT INTO avicola_postura (animal_id,usuario_id,fecha,huevos_total,huevos_rotos,aves_presentes,porcentaje_postura,alimento_kg,pendiente_sync,creado_en) VALUES (2,1,'2026-04-20',9,1,10,90.0,4.5,0,datetime('now','localtime'))`);
-            tx.executeSql(`INSERT INTO avicola_postura (animal_id,usuario_id,fecha,huevos_total,huevos_rotos,aves_presentes,porcentaje_postura,alimento_kg,pendiente_sync,creado_en) VALUES (2,1,'2026-04-21',7,0,10,70.0,4.5,0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO avicola_postura (animal_id,usuario_id,fecha,huevos_total,huevos_rotos,aves_presentes,porcentaje_postura,alimento_kg,pendiente_sync,creado_en) VALUES (2,1,'${dia(-2)}',8,0,10,80.0,4.5,0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO avicola_postura (animal_id,usuario_id,fecha,huevos_total,huevos_rotos,aves_presentes,porcentaje_postura,alimento_kg,pendiente_sync,creado_en) VALUES (2,1,'${dia(-1)}',9,1,10,90.0,4.5,0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO avicola_postura (animal_id,usuario_id,fecha,huevos_total,huevos_rotos,aves_presentes,porcentaje_postura,alimento_kg,pendiente_sync,creado_en) VALUES (2,1,'${dia(0)}',7,0,10,70.0,4.5,0,datetime('now','localtime'))`);
 
             // ── Eventos cultivos demo ─────────────────────────────────
-            tx.executeSql(`INSERT INTO cultivo_eventos (cultivo_id,usuario_id,tipo,titulo,descripcion,fecha,pendiente_sync,creado_en) VALUES (1,1,'fertilizacion','Aplicación fertilizante 15-15-15','50 kg/ha','2026-04-01',0,datetime('now','localtime'))`);
-            tx.executeSql(`INSERT INTO cultivo_eventos (cultivo_id,usuario_id,tipo,titulo,descripcion,fecha,pendiente_sync,creado_en) VALUES (1,1,'riego','Riego por gravedad','4 horas riego nocturno','2026-04-08',0,datetime('now','localtime'))`);
-            tx.executeSql(`INSERT INTO cultivo_eventos (cultivo_id,usuario_id,tipo,titulo,descripcion,fecha,pendiente_sync,creado_en) VALUES (1,1,'plaga','Gusano cogollero detectado','Plantas afectadas lote norte','2026-04-15',0,datetime('now','localtime'))`);
-            tx.executeSql(`INSERT INTO cultivo_eventos (cultivo_id,usuario_id,tipo,titulo,descripcion,fecha,pendiente_sync,creado_en) VALUES (2,1,'fumigacion','Fumigación hormiga','Cypermetrina + Clorpirifos','2026-04-10',0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO cultivo_eventos (cultivo_id,usuario_id,tipo,titulo,descripcion,fecha,pendiente_sync,creado_en) VALUES (1,1,'fertilizacion','Aplicación fertilizante 15-15-15','50 kg/ha','${dia(-20)}',0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO cultivo_eventos (cultivo_id,usuario_id,tipo,titulo,descripcion,fecha,pendiente_sync,creado_en) VALUES (1,1,'riego','Riego por gravedad','4 horas riego nocturno','${dia(-13)}',0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO cultivo_eventos (cultivo_id,usuario_id,tipo,titulo,descripcion,fecha,pendiente_sync,creado_en) VALUES (1,1,'plaga','Gusano cogollero detectado','Plantas afectadas lote norte','${dia(-6)}',0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO cultivo_eventos (cultivo_id,usuario_id,tipo,titulo,descripcion,fecha,pendiente_sync,creado_en) VALUES (2,1,'fumigacion','Fumigación hormiga','Cipermetrina + Clorpirifos','${dia(-11)}',0,datetime('now','localtime'))`);
 
             // ── Eventos animales demo ─────────────────────────────────
-            tx.executeSql(`INSERT INTO animal_eventos (animal_id,usuario_id,tipo,titulo,descripcion,fecha,pendiente_sync,creado_en) VALUES (1,1,'vacunacion','Vacunación fiebre aftosa','Dosis 5ml subcutánea','2026-03-15',0,datetime('now','localtime'))`);
-            tx.executeSql(`INSERT INTO animal_eventos (animal_id,usuario_id,tipo,titulo,descripcion,fecha,pendiente_sync,creado_en) VALUES (1,1,'desparasitacion','Desparasitación interna','Ivermectina 1% - 10ml','2026-04-01',0,datetime('now','localtime'))`);
-            tx.executeSql(`INSERT INTO animal_eventos (animal_id,usuario_id,tipo,titulo,descripcion,fecha,pendiente_sync,creado_en) VALUES (2,1,'tratamiento','Vitaminas lote gallinas','Complejo B en el agua','2026-04-05',0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO animal_eventos (animal_id,usuario_id,tipo,titulo,descripcion,fecha,pendiente_sync,creado_en) VALUES (1,1,'vacunacion','Vacunación fiebre aftosa','Dosis 5ml subcutánea','${dia(-37)}',0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO animal_eventos (animal_id,usuario_id,tipo,titulo,descripcion,fecha,pendiente_sync,creado_en) VALUES (1,1,'desparasitacion','Desparasitación interna','Ivermectina 1% - 10ml','${dia(-20)}',0,datetime('now','localtime'))`);
+            tx.executeSql(`INSERT INTO animal_eventos (animal_id,usuario_id,tipo,titulo,descripcion,fecha,pendiente_sync,creado_en) VALUES (2,1,'tratamiento','Vitaminas lote gallinas','Complejo B en el agua','${dia(-16)}',0,datetime('now','localtime'))`);
 
           },
           (_, err) => { console.log('Demo ya existe o error:', err?.message); }
