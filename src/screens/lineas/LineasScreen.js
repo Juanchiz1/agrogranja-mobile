@@ -60,7 +60,7 @@ export default function LineasScreen({ navigation }) {
         <Text style={s.emptyEmoji}>🚜</Text>
         <Text style={s.emptyTit}>Sin líneas productivas</Text>
         <Text style={s.emptySub}>Ve a Mi perfil → Líneas productivas para configurar tu finca.</Text>
-        <TouchableOpacity style={s.emptyBtn} onPress={()=>navigation.navigate('Mas',{screen:'Perfil'})}>
+        <TouchableOpacity style={s.emptyBtn} onPress={()=>navigation.navigate('Perfil')}>
           <Text style={s.emptyBtnTxt}>Ir a Mi perfil</Text>
         </TouchableOpacity>
       </View>
@@ -95,7 +95,7 @@ export default function LineasScreen({ navigation }) {
         );
       })}
 
-      <TouchableOpacity style={s.editBtn} onPress={()=>navigation.navigate('Mas',{screen:'Perfil'})}>
+      <TouchableOpacity style={s.editBtn} onPress={()=>navigation.navigate('Perfil')}>
         <Ionicons name="settings-outline" size={18} color={Colors.secondary}/>
         <Text style={s.editBtnTxt}>Editar líneas productivas</Text>
       </TouchableOpacity>

@@ -14,6 +14,7 @@ const MODULOS = [
   { label: 'Reportes',    desc: 'Análisis financiero',    icon: '📊', color: '#8E44AD', screen: 'ReportesMas' },
   { label: 'Mi perfil',   desc: 'Cuenta y finca',         icon: '⚙️', color: '#2C3E50', screen: 'Perfil' },
   { label: 'Encuesta',   desc: '¿Cómo te ha ido? · 5 min', icon: '📋', color: '#27AE60', screen: 'Encuesta' },
+  { label: 'Mis líneas',  desc: 'Bovino, avícola, porcícola', icon: '🌾', color: '#16A085', screen: 'LineasMenu' },
 ];
 
 export default function MasScreen({ navigation }) {
