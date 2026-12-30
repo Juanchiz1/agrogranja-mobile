@@ -7,7 +7,7 @@ import { dbQuery } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { EmptyState } from '../../components/common';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { formatNumber, formatCurrency } from '../../utils/helpers';
+import { formatNumber, formatCurrency, unidadSingular } from '../../utils/helpers';
 
 const CAT_EMOJI = { Semillas: '🌱', Fertilizantes: '🧪', Plaguicidas: '🌿', Herramientas: '🔧', 'Medicamentos veterinarios': '💊', 'Alimento animal': '🌾', default: '📦' };
 
@@ -44,7 +44,7 @@ export default function InventarioScreen({ navigation }) {
             {stockBajo && <View style={styles.alertBadge}><Text style={styles.alertBadgeText}>⚠️ Stock bajo</Text></View>}
           </View>
         </View>
-        {item.precio_unitario && <Text style={styles.precio}>{formatCurrency(item.precio_unitario)}/{item.unidad}</Text>}
+        {item.precio_unitario > 0 && <Text style={styles.precio}>{formatCurrency(item.precio_unitario)}{'\n'}por {unidadSingular(item.unidad)}</Text>}
       </TouchableOpacity>
     );
   };

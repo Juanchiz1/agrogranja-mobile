@@ -8,7 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { dbGet, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { nowISO } from '../../utils/helpers';
+import { nowISO, parseNumero, parseEntero, numeroATexto } from '../../utils/helpers';
 
 const LINEAS = [
   { codigo:'cultivos', nombre:'Cultivos', emoji:'🌱', desc:'Maíz, yuca, plátano, hortalizas, frutales' },
@@ -33,7 +33,7 @@ export default function OnboardingScreen({ onComplete, onSkip }) {
     nombre_finca: usuario?.nombre_finca || '',
     departamento: usuario?.departamento || '',
     municipio: usuario?.municipio || '',
-    hectareas_total: usuario?.hectareas_total ? String(usuario.hectareas_total) : '',
+    hectareas_total: usuario?.hectareas_total ? numeroATexto(usuario.hectareas_total) : '',
   });
   const [guardando, setGuardando] = useState(false);
 
@@ -56,7 +56,7 @@ export default function OnboardingScreen({ onComplete, onSkip }) {
           nombre_finca: fincaData.nombre_finca.trim(),
           departamento: fincaData.departamento.trim() || null,
           municipio: fincaData.municipio.trim() || null,
-          hectareas_total: fincaData.hectareas_total ? parseFloat(fincaData.hectareas_total) : null,
+          hectareas_total: fincaData.hectareas_total ? parseNumero(fincaData.hectareas_total) : null,
         });
       }
       // Guardar líneas
@@ -66,7 +66,7 @@ export default function OnboardingScreen({ onComplete, onSkip }) {
           [usuario.id, codigo]
         );
         if (!existe) {
-          const cant = cantidades[codigo] ? parseInt(cantidades[codigo]) : null;
+          const cant = cantidades[codigo] ? parseEntero(cantidades[codigo]) : null;
           await insertRecord('usuario_lineas', {
             usuario_id: usuario.id,
             linea_codigo: codigo,
@@ -244,7 +244,7 @@ export default function OnboardingScreen({ onComplete, onSkip }) {
             }
           }}>
           <Text style={s.nextTxt}>
-            {esPasoFinal ? (guardando ? 'Guardando...' : '¡Empezar!') : 'Siguiente →'}
+            {esPasoFinal ? (guardando ? 'Guardando...' : '¡Empezar!') : 'Siguiente'}
           </Text>
         </TouchableOpacity>
       </View>

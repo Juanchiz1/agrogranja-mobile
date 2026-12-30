@@ -10,7 +10,7 @@ import { Input, Button } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
 import { dbQuery, dbRun, insertRecord } from '../../database/db';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { nowISO } from '../../utils/helpers';
+import { nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
 
 const LINEAS_TODAS = [
   {codigo:'cultivos',nombre:'Cultivos',emoji:'🌱'},
@@ -33,7 +33,7 @@ export default function PerfilScreen({ navigation }) {
     nombre: usuario?.nombre||'', nombre_finca: usuario?.nombre_finca||'',
     departamento: usuario?.departamento||'', municipio: usuario?.municipio||'',
     telefono: usuario?.telefono||'', tipo_produccion: usuario?.tipo_produccion||'',
-    hectareas_total: usuario?.hectareas_total ? String(usuario.hectareas_total) : '',
+    hectareas_total: usuario?.hectareas_total ? numeroATexto(usuario.hectareas_total) : '',
     foto_perfil: usuario?.foto_perfil||null,
   });
   const [saving, setSaving] = useState(false);
@@ -75,7 +75,7 @@ export default function PerfilScreen({ navigation }) {
         municipio: form.municipio.trim()||null,
         telefono: form.telefono.trim()||null,
         tipo_produccion: form.tipo_produccion.trim()||null,
-        hectareas_total: form.hectareas_total ? parseFloat(form.hectareas_total) : null,
+        hectareas_total: form.hectareas_total ? parseNumero(form.hectareas_total) : null,
         foto_perfil: form.foto_perfil,
       });
       Alert.alert('✅','Perfil guardado.');
@@ -85,7 +85,7 @@ export default function PerfilScreen({ navigation }) {
 
   const handleSync = async () => {
     const r = await syncAll(usuario);
-    if (r) Alert.alert('Sincronización',`✅ ${r.ok} registros enviados a Supabase${r.err>0?`\n❌ ${r.err} errores`:'.'}`);
+    if (r) Alert.alert('Sincronización',`✅ ${r.ok} registros enviados a la nube${r.err>0?`\n❌ ${r.err} errores`:'.'}`);
   };
 
   const handleLogout = () => Alert.alert('Cerrar sesión','¿Confirmar?',[
@@ -173,7 +173,7 @@ export default function PerfilScreen({ navigation }) {
           <>
             <View style={s.syncCard}>
               <View style={[s.syncDot,{backgroundColor:Colors.success}]}/>
-              <Text style={s.syncTit}>Sincronización con Supabase</Text>
+              <Text style={s.syncTit}>Copia en la nube</Text>
             </View>
 
             <View style={s.syncInfo}>
@@ -194,7 +194,7 @@ export default function PerfilScreen({ navigation }) {
               style={{marginBottom:Spacing.md}}/>
 
             <Text style={s.syncDesc}>
-              La sincronización envía todos los registros locales a la base de datos en la nube (Supabase).
+              La sincronización envía todos los registros locales a la nube.
               Funciona cuando tienes internet. Los datos locales nunca se borran.
             </Text>
 

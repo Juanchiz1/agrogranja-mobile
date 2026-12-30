@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
 import { Colors, Spacing } from '../../utils/theme';
-import { todayISO, nowISO } from '../../utils/helpers';
+import { todayISO, nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
 
 const ESTADOS = [
   { value: 'activo', label: '🌱 Activo' },
@@ -43,7 +43,7 @@ export default function CultivoFormScreen({ navigation, route }) {
     if (c) setForm({
       tipo: c.tipo || '', nombre: c.nombre || '',
       fecha_siembra: c.fecha_siembra || todayISO(),
-      area: c.area ? String(c.area) : '',
+      area: c.area ? numeroATexto(c.area) : '',
       unidad: c.unidad || 'hectareas',
       estado: c.estado || 'activo',
       notas: c.notas || '',
@@ -69,7 +69,7 @@ export default function CultivoFormScreen({ navigation, route }) {
         tipo: form.tipo.trim(),
         nombre: form.nombre.trim(),
         fecha_siembra: form.fecha_siembra,
-        area: form.area ? parseFloat(form.area) : null,
+        area: form.area ? parseNumero(form.area) : null,
         unidad: form.unidad,
         estado: form.estado,
         notas: form.notas.trim() || null,

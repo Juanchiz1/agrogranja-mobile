@@ -1,13 +1,19 @@
 // src/screens/inventario/InventarioDetailScreen.js
 import React, { useState, useCallback } from 'react';
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Alert } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { dbGet, dbQuery, dbRun, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Card, Button, Input, SelectField } from '../../components/common';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { formatCurrency, formatDate, formatNumber, todayISO, nowISO } from '../../utils/helpers';
+import { formatCurrency, formatDate, formatNumber, todayISO, nowISO, parseNumero } from '../../utils/helpers';
+
+const MOVIMIENTO = {
+  entrada: { label: 'Entrada', icono: 'arrow-up',   color: Colors.success, signo: '+' },
+  salida:  { label: 'Salida',  icono: 'arrow-down', color: Colors.danger,  signo: '-' },
+  ajuste:  { label: 'Ajuste',  icono: 'sync',       color: Colors.info,    signo: '= ' },
+};
 
 export default function InventarioDetailScreen({ navigation, route }) {
   const { id } = route.params;
@@ -27,11 +33,19 @@ export default function InventarioDetailScreen({ navigation, route }) {
   };
 
   const guardarMovimiento = async () => {
-    if (!movForm.cantidad) return;
-    const cant = parseFloat(movForm.cantidad);
-    const nuevaCantidad = movForm.tipo === 'entrada'
-      ? item.cantidad_actual + cant
-      : Math.max(0, item.cantidad_actual - cant);
+    const cant = parseNumero(movForm.cantidad);
+    if (cant === null || cant < 0 || (cant === 0 && movForm.tipo !== 'ajuste')) {
+      Alert.alert('Cantidad no válida', 'Escribe una cantidad mayor que cero.');
+      return;
+    }
+    if (movForm.tipo === 'salida' && cant > item.cantidad_actual) {
+      Alert.alert('Stock insuficiente', `Solo quedan ${formatNumber(item.cantidad_actual)} ${item.unidad}.`);
+      return;
+    }
+    // Un ajuste fija la cantidad contada; entrada y salida la modifican
+    const nuevaCantidad = movForm.tipo === 'ajuste' ? cant
+      : movForm.tipo === 'entrada' ? item.cantidad_actual + cant
+      : item.cantidad_actual - cant;
 
     await insertRecord('inventario_movimientos', {
       inventario_id: id, usuario_id: usuario.id,
@@ -93,9 +107,9 @@ export default function InventarioDetailScreen({ navigation, route }) {
           <Card>
             <Text style={styles.movTitle}>Registrar movimiento</Text>
             <SelectField label="Tipo" value={movForm.tipo}
-              options={[{ value: 'entrada', label: '⬆️ Entrada' }, { value: 'salida', label: '⬇️ Salida' }, { value: 'ajuste', label: '🔄 Ajuste' }]}
+              options={[{ value: 'entrada', label: 'Entrada' }, { value: 'salida', label: 'Salida' }, { value: 'ajuste', label: 'Ajuste por conteo' }]}
               onSelect={v => setMovForm(f => ({ ...f, tipo: v }))} />
-            <Input label={`Cantidad (${item.unidad})`} value={movForm.cantidad}
+            <Input label={movForm.tipo === 'ajuste' ? `Cantidad contada (${item.unidad})` : `Cantidad (${item.unidad})`} value={movForm.cantidad}
               onChangeText={v => setMovForm(f => ({ ...f, cantidad: v }))} keyboardType="decimal-pad" />
             <Input label="Motivo" value={movForm.motivo} onChangeText={v => setMovForm(f => ({ ...f, motivo: v }))} placeholder="Ej: Aplicación lote 1" />
             <Input label="Fecha" value={movForm.fecha} onChangeText={v => setMovForm(f => ({ ...f, fecha: v }))} placeholder="AAAA-MM-DD" />
@@ -104,21 +118,25 @@ export default function InventarioDetailScreen({ navigation, route }) {
         )}
 
         <Text style={styles.sectionTitle}>Historial de movimientos</Text>
-        {movimientos.map(m => (
+        {movimientos.length === 0 && <Text style={styles.movMotivo}>Aún no hay movimientos.</Text>}
+        {movimientos.map(m => {
+          const mov = MOVIMIENTO[m.tipo] || MOVIMIENTO.ajuste;
+          return (
           <View key={m.id} style={styles.movItem}>
-            <View style={[styles.movIcon, { backgroundColor: m.tipo === 'entrada' ? Colors.success + '20' : Colors.danger + '15' }]}>
-              <Ionicons name={m.tipo === 'entrada' ? 'arrow-up' : 'arrow-down'} size={16} color={m.tipo === 'entrada' ? Colors.success : Colors.danger} />
+            <View style={[styles.movIcon, { backgroundColor: mov.color + '18' }]}>
+              <Ionicons name={mov.icono} size={16} color={mov.color} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.movTipo}>{m.tipo}</Text>
+              <Text style={styles.movTipo}>{mov.label}</Text>
               {m.motivo && <Text style={styles.movMotivo}>{m.motivo}</Text>}
               <Text style={styles.movFecha}>{formatDate(m.fecha)}</Text>
             </View>
-            <Text style={[styles.movCant, { color: m.tipo === 'entrada' ? Colors.success : Colors.danger }]}>
-              {m.tipo === 'entrada' ? '+' : '-'}{formatNumber(m.cantidad)} {item.unidad}
+            <Text style={[styles.movCant, { color: mov.color }]}>
+              {mov.signo}{formatNumber(m.cantidad)} {item.unidad}
             </Text>
           </View>
-        ))}
+          );
+        })}
         <View style={{ height: 40 }} />
       </View>
     </ScrollView>

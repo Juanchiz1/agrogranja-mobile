@@ -59,9 +59,11 @@ export const todayISO = () => {
   return `${yyyy}-${mm}-${dd}`;
 };
 
+// Hora local, igual que datetime('now','localtime') en SQLite
 export const nowISO = () => {
   const d = new Date();
-  return d.toISOString().slice(0, 19).replace('T', ' ');
+  const p = (n) => String(n).padStart(2, '0');
+  return `${todayISO()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 };
 
 // ─── Formateo de números ──────────────────────────────────
@@ -74,6 +76,29 @@ export const formatNumber = (num, decimals = 2) => {
     maximumFractionDigits: decimals,
   });
 };
+
+// ─── Lectura de números escritos por el usuario ───────────
+// En Colombia el punto separa miles y la coma decimales: "85.000" es 85000 y
+// "2,5" es 2.5. parseFloat los leería como 85 y 2.
+export const parseNumero = (texto) => {
+  if (texto === null || texto === undefined) return null;
+  let t = String(texto).replace(/[\s$]/g, '');
+  if (!t) return null;
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  return /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? parseFloat(t) : null;
+};
+
+export const parseEntero = (texto) => {
+  const n = parseNumero(texto);
+  return n === null ? null : Math.round(n);
+};
+
+// Número guardado -> texto editable, con coma decimal para que parseNumero lo lea igual
+export const numeroATexto = (n) =>
+  n === null || n === undefined || n === '' ? '' : String(n).replace('.', ',');
+
+export const plural = (n, singular, pluralTxt) => `${formatNumber(n)} ${Number(n) === 1 ? singular : pluralTxt}`;
 
 // ─── Labels y badges ─────────────────────────────────────
 export const estadoCultivoLabel = {
@@ -102,6 +127,17 @@ export const tipoTareaLabel = {
   cosecha: '🌾 Cosecha', poda: '✂️ Poda', vacunacion: '💉 Vacunación',
   visita_veterinario: '🩺 Veterinario', siembra: '🌱 Siembra', otro: '📋 Otro',
 };
+
+export const destinoCosechaLabel = {
+  venta: 'Venta', plaza_mercado: 'Plaza de mercado', autoconsumo: 'Autoconsumo',
+  almacenamiento: 'Almacenamiento', exportacion: 'Exportación', otro: 'Otro',
+};
+
+// Para precios: "$85.000 por unidad" y no "$85.000/unidades"
+export const unidadSingular = (u) => ({
+  unidades: 'unidad', litros: 'litro', bultos: 'bulto', kilos: 'kilo',
+  huevos: 'huevo', cajas: 'caja', libras: 'libra', arrobas: 'arroba',
+}[u] || u);
 
 export const unidadCultivoLabel = {
   hectareas: 'ha', metros2: 'm²', fanegadas: 'fan.', lotes: 'lotes',

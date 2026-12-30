@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { dbQuery, dbGet, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { formatDate, formatNumber, nowISO, todayISO } from '../../utils/helpers';
+import { formatDate, formatNumber, nowISO, todayISO, parseNumero } from '../../utils/helpers';
 
 export default function BovinoScreen({ navigation }) {
   const { usuario } = useAuth();
@@ -27,7 +27,7 @@ export default function BovinoScreen({ navigation }) {
   const load = async () => {
     if (!usuario) return;
     const uid = usuario.id;
-    const mes = new Date().toISOString().slice(0,7);
+    const mes = todayISO().slice(0,7);
     try {
       const [bovinos, gest, listaVacas, ords, leHoy, leMes] = await Promise.all([
         dbGet(`SELECT COALESCE(SUM(cantidad),0) as n FROM animales WHERE usuario_id=? AND estado='activo' AND (especie LIKE '%bovino%' OR especie LIKE '%vaca%' OR especie LIKE '%toro%' OR especie LIKE '%ternero%')`, [uid]),
@@ -47,13 +47,13 @@ export default function BovinoScreen({ navigation }) {
   };
 
   const guardarOrdeno = async () => {
-    if (!ordF.animal_id || !ordF.litros) {
+    if (!ordF.animal_id || !(parseNumero(ordF.litros) > 0)) {
       Alert.alert('Requerido','Selecciona el animal e ingresa los litros.'); return;
     }
     try {
       await insertRecord('animal_ordenos',{
         animal_id:parseInt(ordF.animal_id), usuario_id:usuario.id,
-        litros:parseFloat(ordF.litros), sesion:ordF.sesion, fecha:ordF.fecha,
+        litros:parseNumero(ordF.litros), sesion:ordF.sesion, fecha:ordF.fecha,
         observaciones:ordF.observaciones||null, pendiente_sync:1, creado_en:nowISO(),
       });
       setOrdF({animal_id:'',litros:'',sesion:'am',fecha:todayISO(),observaciones:''});

@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
 import { Colors, Spacing } from '../../utils/theme';
-import { todayISO, nowISO } from '../../utils/helpers';
+import { todayISO, nowISO, parseNumero, parseEntero, numeroATexto } from '../../utils/helpers';
 
 const ESTADOS = [
   { value: 'activo', label: '✅ Activo' },
@@ -42,7 +42,7 @@ export default function AnimalFormScreen({ navigation, route }) {
     if (a) setForm({
       especie: a.especie || '', nombre_lote: a.nombre_lote || '',
       cantidad: String(a.cantidad || 1), fecha_ingreso: a.fecha_ingreso || todayISO(),
-      estado: a.estado || 'activo', peso_promedio: a.peso_promedio ? String(a.peso_promedio) : '',
+      estado: a.estado || 'activo', peso_promedio: a.peso_promedio ? numeroATexto(a.peso_promedio) : '',
       unidad_peso: a.unidad_peso || 'kg', ubicacion: a.ubicacion || '',
       etapa_vida: a.etapa_vida || 'adulto', produccion: a.produccion || '',
       notas: a.notas || '', foto: a.foto || null,
@@ -56,8 +56,8 @@ export default function AnimalFormScreen({ navigation, route }) {
     try {
       const data = {
         especie: form.especie.trim(), nombre_lote: form.nombre_lote.trim() || null,
-        cantidad: parseInt(form.cantidad) || 1, fecha_ingreso: form.fecha_ingreso || null,
-        estado: form.estado, peso_promedio: form.peso_promedio ? parseFloat(form.peso_promedio) : null,
+        cantidad: parseEntero(form.cantidad) || 1, fecha_ingreso: form.fecha_ingreso || null,
+        estado: form.estado, peso_promedio: form.peso_promedio ? parseNumero(form.peso_promedio) : null,
         unidad_peso: form.unidad_peso, ubicacion: form.ubicacion.trim() || null,
         etapa_vida: form.etapa_vida, produccion: form.produccion.trim() || null,
         notas: form.notas.trim() || null, foto: form.foto,

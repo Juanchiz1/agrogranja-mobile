@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { dbQuery, dbGet, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { formatDate, nowISO, todayISO } from '../../utils/helpers';
+import { formatDate, nowISO, todayISO, parseNumero, parseEntero } from '../../utils/helpers';
 
 export default function AvicolaScreen({ navigation }) {
   const { usuario } = useAuth();
@@ -26,7 +26,7 @@ export default function AvicolaScreen({ navigation }) {
   const load = async () => {
     if (!usuario) return;
     const uid = usuario.id;
-    const mes = new Date().toISOString().slice(0,7);
+    const mes = todayISO().slice(0,7);
     try {
       const [aves, listaLotes, regs, hoy, mesTot] = await Promise.all([
         dbGet(`SELECT COALESCE(SUM(cantidad),0) as n FROM animales WHERE usuario_id=? AND estado='activo' AND (especie LIKE '%gallin%' OR especie LIKE '%pollo%' OR especie LIKE '%pato%' OR especie LIKE '%ave%')`, [uid]),
@@ -45,17 +45,17 @@ export default function AvicolaScreen({ navigation }) {
   };
 
   const guardar = async () => {
-    if (!f.animal_id || !f.huevos_total) { Alert.alert('Requerido','Selecciona el lote e ingresa los huevos.'); return; }
+    if (!f.animal_id || parseEntero(f.huevos_total) === null) { Alert.alert('Requerido','Selecciona el lote e ingresa los huevos.'); return; }
     const lote = lotes.find(l => String(l.id)===f.animal_id);
     const aves = lote?.cantidad || null;
-    const total = parseInt(f.huevos_total);
+    const total = parseEntero(f.huevos_total);
     const pct = aves ? Math.round((total/aves)*100*10)/10 : null;
     try {
       await insertRecord('avicola_postura',{
         animal_id:parseInt(f.animal_id), usuario_id:usuario.id, fecha:f.fecha,
-        huevos_total:total, huevos_rotos:parseInt(f.huevos_rotos)||0,
+        huevos_total:total, huevos_rotos:parseEntero(f.huevos_rotos)||0,
         aves_presentes:aves, porcentaje_postura:pct,
-        alimento_kg:f.alimento_kg?parseFloat(f.alimento_kg):null,
+        alimento_kg:f.alimento_kg?parseNumero(f.alimento_kg):null,
         pendiente_sync:1, creado_en:nowISO(),
       });
       setF({animal_id:'',huevos_total:'',huevos_rotos:'0',alimento_kg:'',fecha:todayISO()});
@@ -133,7 +133,7 @@ export default function AvicolaScreen({ navigation }) {
         </View>
       )}
 
-      <Text style={s.secTit}>📋 Historial postura</Text>
+      <Text style={s.secTit}>📋 Historial de postura</Text>
       {registros.length===0
         ? <Text style={s.empty}>Sin registros. Toca + para empezar.</Text>
         : registros.map(r=>(

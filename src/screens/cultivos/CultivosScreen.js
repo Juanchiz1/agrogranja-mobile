@@ -8,7 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { dbQuery, dbRun } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { formatDate, formatNumber } from '../../utils/helpers';
+import { formatDate, formatNumber, unidadCultivoLabel } from '../../utils/helpers';
 
 const ESTADOS = ['todos','activo','cosechado','vendido'];
 const ESTADO_LBL = { todos:'Todos', activo:'Activo', cosechado:'Cosechado', vendido:'Vendido' };
@@ -78,7 +78,7 @@ export default function CultivosScreen({ navigation }) {
             <Text style={styles.meta}>Siembra: {formatDate(item.fecha_siembra)}</Text>
             {item.area ? <>
               <Ionicons name="expand-outline" size={12} color={Colors.textMuted} />
-              <Text style={styles.meta}>{formatNumber(item.area, 1)} {item.unidad === 'hectareas' ? 'ha' : item.unidad}</Text>
+              <Text style={styles.meta}>{formatNumber(item.area, 1)} {unidadCultivoLabel[item.unidad] || item.unidad}</Text>
             </> : null}
           </View>
           {item.notas ? <Text style={styles.notas} numberOfLines={1}>📝 {item.notas}</Text> : null}
@@ -151,9 +151,9 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: Colors.border,
   },
   searchInput: { flex: 1, fontSize: 14, color: Colors.textPrimary },
-  filtros: { flexDirection: 'row', gap: 8, padding: Spacing.base, paddingTop: Spacing.md },
+  filtros: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, padding: Spacing.base, paddingTop: Spacing.md },
   chip: {
-    paddingHorizontal: 14, paddingVertical: 6, borderRadius: BorderRadius.full,
+    paddingHorizontal: 12, paddingVertical: 6, borderRadius: BorderRadius.full,
     backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border,
   },
   chipActive: { backgroundColor: Colors.cultivos, borderColor: Colors.cultivos },

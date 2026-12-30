@@ -10,10 +10,7 @@ import { dbGet, dbQuery, dbRun, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Card, Button, SelectField } from '../../components/common';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import {
-  formatDate, formatNumber,
-  estadoAnimalLabel, especieAnimalEmoji, nowISO, todayISO,
-} from '../../utils/helpers';
+import { formatDate, formatNumber, plural, estadoAnimalLabel, especieAnimalEmoji, nowISO, todayISO, parseNumero, parseEntero } from '../../utils/helpers';
 
 const EC = { activo: Colors.success, vendido: Colors.info, muerte: Colors.danger };
 const TIPOS_EVT = [
@@ -24,6 +21,26 @@ const TIPOS_EVT = [
   {value:'produccion',label:'🥛 Producción'},{value:'nota',label:'📝 Nota'},{value:'otro',label:'📋 Otro'},
 ];
 const EVT_EMOJI = {vacunacion:'💉',traslado:'🚚',enfermedad:'🤒',tratamiento:'💊',monta:'🐄',parto:'🐣',desparasitacion:'🧪',peso:'⚖️',produccion:'🥛',nota:'📝',otro:'📋'};
+
+// Fuera del componente: si se declaran adentro, React los recrea en cada letra
+// y el teclado se cierra mientras se escribe.
+const Fld = ({label,value,onChange,placeholder,keyboard,style:fstyle}) => (
+  <View style={[{marginBottom:10},fstyle]}>
+    {label?<Text style={st.fldLbl}>{label}</Text>:null}
+    <TextInput style={st.fld} value={value} onChangeText={onChange}
+      placeholder={placeholder} keyboardType={keyboard||'default'}
+      placeholderTextColor={Colors.textMuted} />
+  </View>
+);
+
+const ChkRow = ({label,val,onPress}) => (
+  <TouchableOpacity style={st.chkRow} onPress={onPress}>
+    <View style={[st.chkBox,val&&st.chkBoxSel]}>
+      {val&&<Ionicons name="checkmark" size={13} color="#fff"/>}
+    </View>
+    <Text style={st.chkLbl}>{label}</Text>
+  </TouchableOpacity>
+);
 
 export default function AnimalDetailScreen({ navigation, route }) {
   const { id } = route.params;
@@ -74,9 +91,10 @@ export default function AnimalDetailScreen({ navigation, route }) {
 
   const guardarEvt = async () => {
     if (!evtF.titulo.trim()) { Alert.alert('Requerido','Escribe un título.'); return; }
+    if (evtF.genera_gasto && !(parseNumero(evtF.valor_gasto) > 0)) { Alert.alert('Requerido','Escribe el valor del gasto.'); return; }
     await insertRecord('animal_eventos',{animal_id:id,usuario_id:usuario.id,tipo:evtF.tipo,titulo:evtF.titulo.trim(),descripcion:evtF.descripcion||null,fecha:evtF.fecha,pendiente_sync:1,creado_en:nowISO()});
     if (evtF.genera_gasto && evtF.valor_gasto) {
-      await insertRecord('gastos',{usuario_id:usuario.id,animal_id:id,categoria:'Veterinario',descripcion:`${evtF.tipo} — ${animal?.nombre_lote||animal?.especie}`,valor:parseFloat(evtF.valor_gasto),fecha:evtF.fecha,proveedor:evtF.proveedor||null,pendiente_sync:1,creado_en:nowISO()});
+      await insertRecord('gastos',{usuario_id:usuario.id,animal_id:id,categoria:'Veterinario',descripcion:`${evtF.tipo} — ${animal?.nombre_lote||animal?.especie}`,valor:parseNumero(evtF.valor_gasto),fecha:evtF.fecha,proveedor:evtF.proveedor||null,pendiente_sync:1,creado_en:nowISO()});
     }
     setEvtF({tipo:'nota',titulo:'',descripcion:'',fecha:todayISO(),genera_gasto:false,valor_gasto:'',proveedor:''});
     setShowEvtForm(false); load();
@@ -84,15 +102,15 @@ export default function AnimalDetailScreen({ navigation, route }) {
   };
 
   const guardarPeso = async () => {
-    if (!pesoF.peso) { Alert.alert('Requerido','Ingresa el peso.'); return; }
-    await insertRecord('animal_pesos',{animal_id:id,usuario_id:usuario.id,peso:parseFloat(pesoF.peso),unidad:animal?.unidad_peso||'kg',fecha:pesoF.fecha,pendiente_sync:1,creado_en:nowISO()});
-    await dbRun('UPDATE animales SET peso_promedio=?,actualizado_en=? WHERE id=?',[parseFloat(pesoF.peso),nowISO(),id]);
+    if (!(parseNumero(pesoF.peso) > 0)) { Alert.alert('Requerido','Ingresa el peso.'); return; }
+    await insertRecord('animal_pesos',{animal_id:id,usuario_id:usuario.id,peso:parseNumero(pesoF.peso),unidad:animal?.unidad_peso||'kg',fecha:pesoF.fecha,pendiente_sync:1,creado_en:nowISO()});
+    await dbRun('UPDATE animales SET peso_promedio=?,actualizado_en=? WHERE id=?',[parseNumero(pesoF.peso),nowISO(),id]);
     setPesoF({peso:'',fecha:todayISO()}); setShowPesoForm(false); load();
   };
 
   const guardarOrdeno = async () => {
-    if (!ordF.litros) { Alert.alert('Requerido','Ingresa los litros.'); return; }
-    const litros = parseFloat(ordF.litros);
+    if (!(parseNumero(ordF.litros) > 0)) { Alert.alert('Requerido','Ingresa los litros.'); return; }
+    const litros = parseNumero(ordF.litros);
     await insertRecord('animal_ordenos',{animal_id:id,usuario_id:usuario.id,litros,sesion:ordF.sesion,fecha:ordF.fecha,observaciones:ordF.observaciones||null,pendiente_sync:1,creado_en:nowISO()});
     // Crear ingreso automático
     await insertRecord('ingresos',{usuario_id:usuario.id,animal_id:id,tipo:'produccion_animal',descripcion:`Ordeño ${ordF.sesion.toUpperCase()} — ${animal?.nombre_lote||'bovino'}`,valor_total:0,cantidad:litros,unidad:'litros',fecha:ordF.fecha,pendiente_sync:1,creado_en:nowISO()});
@@ -101,11 +119,11 @@ export default function AnimalDetailScreen({ navigation, route }) {
   };
 
   const guardarPostura = async () => {
-    if (!postF.huevos_total) { Alert.alert('Requerido','Ingresa el total de huevos.'); return; }
-    const total = parseInt(postF.huevos_total);
-    const aves = postF.aves_presentes ? parseInt(postF.aves_presentes) : animal?.cantidad || null;
+    if (parseEntero(postF.huevos_total) === null) { Alert.alert('Requerido','Ingresa el total de huevos.'); return; }
+    const total = parseEntero(postF.huevos_total);
+    const aves = postF.aves_presentes ? parseEntero(postF.aves_presentes) : animal?.cantidad || null;
     const pct = aves ? Math.round((total/aves)*100*10)/10 : null;
-    await insertRecord('avicola_postura',{animal_id:id,usuario_id:usuario.id,fecha:postF.fecha,huevos_total:total,huevos_rotos:parseInt(postF.huevos_rotos)||0,aves_presentes:aves,porcentaje_postura:pct,alimento_kg:postF.alimento_kg?parseFloat(postF.alimento_kg):null,pendiente_sync:1,creado_en:nowISO()});
+    await insertRecord('avicola_postura',{animal_id:id,usuario_id:usuario.id,fecha:postF.fecha,huevos_total:total,huevos_rotos:parseEntero(postF.huevos_rotos)||0,aves_presentes:aves,porcentaje_postura:pct,alimento_kg:postF.alimento_kg?parseNumero(postF.alimento_kg):null,pendiente_sync:1,creado_en:nowISO()});
     setPostF({huevos_total:'',huevos_rotos:'0',aves_presentes:'',alimento_kg:'',fecha:todayISO()}); setShowPostForm(false); load();
     Alert.alert('✅',`Postura registrada.${pct?` Postura: ${pct}%`:''}`);
   };
@@ -133,7 +151,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
       parto = d.toISOString().slice(0,10);
     }
     const numCam = (camadas.length || 0) + 1;
-    await insertRecord('porcicola_camadas',{cerda_id:id,usuario_id:usuario.id,numero_camada:numCam,fecha_servicio:camF.fecha_servicio,tipo_servicio:'monta_natural',fecha_probable_parto:parto,fecha_parto_real:camF.fecha_parto_real||null,lechones_nacidos_vivos:camF.lechones_nacidos_vivos?parseInt(camF.lechones_nacidos_vivos):null,lechones_nacidos_muertos:parseInt(camF.lechones_nacidos_muertos)||0,observaciones:camF.observaciones||null,pendiente_sync:1,creado_en:nowISO()});
+    await insertRecord('porcicola_camadas',{cerda_id:id,usuario_id:usuario.id,numero_camada:numCam,fecha_servicio:camF.fecha_servicio,tipo_servicio:'monta_natural',fecha_probable_parto:parto,fecha_parto_real:camF.fecha_parto_real||null,lechones_nacidos_vivos:camF.lechones_nacidos_vivos?parseEntero(camF.lechones_nacidos_vivos):null,lechones_nacidos_muertos:parseEntero(camF.lechones_nacidos_muertos)||0,observaciones:camF.observaciones||null,pendiente_sync:1,creado_en:nowISO()});
     setCamF({fecha_servicio:todayISO(),fecha_probable_parto:'',fecha_parto_real:'',lechones_nacidos_vivos:'',lechones_nacidos_muertos:'0',observaciones:''}); setShowCamForm(false); load();
     Alert.alert('✅',`Camada #${numCam} registrada.${parto?` Parto probable: ${formatDate(parto)}`:''}` );
   };
@@ -153,24 +171,6 @@ export default function AnimalDetailScreen({ navigation, route }) {
     ...(esCerdo?[{k:'camadas',l:'Camadas',i:'list-outline'}]:[]),
     {k:'eventos',l:'Historial',i:'time-outline'},
   ];
-
-  const Fld = ({label,value,onChange,placeholder,keyboard,style:fstyle}) => (
-    <View style={[{marginBottom:10},fstyle]}>
-      {label?<Text style={st.fldLbl}>{label}</Text>:null}
-      <TextInput style={st.fld} value={value} onChangeText={onChange}
-        placeholder={placeholder} keyboardType={keyboard||'default'}
-        placeholderTextColor={Colors.textMuted} />
-    </View>
-  );
-
-  const ChkRow = ({label,val,onPress}) => (
-    <TouchableOpacity style={st.chkRow} onPress={onPress}>
-      <View style={[st.chkBox,val&&st.chkBoxSel]}>
-        {val&&<Ionicons name="checkmark" size={13} color="#fff"/>}
-      </View>
-      <Text style={st.chkLbl}>{label}</Text>
-    </TouchableOpacity>
-  );
 
   return (
     <View style={st.container}>
@@ -213,7 +213,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
           <>
             <View style={st.grid}>
               {[
-                {l:'Cantidad',v:`${animal.cantidad} cab.`,i:'layers-outline'},
+                {l:'Cantidad',v:plural(animal.cantidad,'cabeza','cabezas'),i:'layers-outline'},
                 {l:'Peso promedio',v:animal.peso_promedio?`${formatNumber(animal.peso_promedio)} ${animal.unidad_peso}`:'—',i:'barbell-outline'},
                 {l:'Ubicación',v:animal.ubicacion||'—',i:'location-outline'},
                 {l:'Ingreso',v:formatDate(animal.fecha_ingreso),i:'calendar-outline'},
@@ -317,14 +317,14 @@ export default function AnimalDetailScreen({ navigation, route }) {
               <Card style={{marginBottom:12}}>
                 <Text style={st.fldLbl}>Tipo de servicio</Text>
                 <View style={{flexDirection:'row',gap:8,marginBottom:10}}>
-                  {[['monta_natural','Monta natural'],['inseminacion_artificial','Inseminación IA']].map(([k,l])=>(
+                  {[['monta_natural','Monta natural'],['inseminacion_artificial','Inseminación artificial']].map(([k,l])=>(
                     <TouchableOpacity key={k} style={[st.sesBtn,repF.tipo_servicio===k&&{backgroundColor:'#8E44AD',borderColor:'#8E44AD'}]} onPress={()=>setRepF(p=>({...p,tipo_servicio:k}))}>
                       <Text style={[st.sesTxt,repF.tipo_servicio===k&&{color:'#fff'}]}>{l}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
                 <View style={{flexDirection:'row',gap:8}}>
-                  <Fld label="Fecha servicio" value={repF.fecha_servicio} onChange={v=>setRepF(p=>({...p,fecha_servicio:v}))} placeholder="AAAA-MM-DD" style={{flex:1}}/>
+                  <Fld label="Fecha de servicio" value={repF.fecha_servicio} onChange={v=>setRepF(p=>({...p,fecha_servicio:v}))} placeholder="AAAA-MM-DD" style={{flex:1}}/>
                   <Fld label="Toro / semen" value={repF.macho_descripcion} onChange={v=>setRepF(p=>({...p,macho_descripcion:v}))} placeholder="Toro Simón" style={{flex:1}}/>
                 </View>
                 <Fld label="Observaciones" value={repF.observaciones} onChange={v=>setRepF(p=>({...p,observaciones:v}))} placeholder="Ej: Se llevó al potrero 2 días"/>
@@ -403,13 +403,13 @@ export default function AnimalDetailScreen({ navigation, route }) {
             {showCamForm&&(
               <Card style={{marginBottom:12}}>
                 <View style={{flexDirection:'row',gap:8}}>
-                  <Fld label="Fecha servicio" value={camF.fecha_servicio} onChange={v=>setCamF(p=>({...p,fecha_servicio:v}))} placeholder="AAAA-MM-DD" style={{flex:1}}/>
+                  <Fld label="Fecha de servicio" value={camF.fecha_servicio} onChange={v=>setCamF(p=>({...p,fecha_servicio:v}))} placeholder="AAAA-MM-DD" style={{flex:1}}/>
                   <Fld label="Verraco" value={camF.verraco_descripcion||''} onChange={v=>setCamF(p=>({...p,verraco_descripcion:v}))} placeholder="Nombre" style={{flex:1}}/>
                 </View>
                 <Text style={st.hint}>📅 Parto probable calculado (+114 días)</Text>
                 <Text style={[st.fldLbl,{marginTop:8}]}>Si el parto ya ocurrió</Text>
                 <View style={{flexDirection:'row',gap:8}}>
-                  <Fld label="Fecha parto real" value={camF.fecha_parto_real} onChange={v=>setCamF(p=>({...p,fecha_parto_real:v}))} placeholder="AAAA-MM-DD" style={{flex:1}}/>
+                  <Fld label="Fecha real del parto" value={camF.fecha_parto_real} onChange={v=>setCamF(p=>({...p,fecha_parto_real:v}))} placeholder="AAAA-MM-DD" style={{flex:1}}/>
                   <Fld label="Lechones vivos" value={camF.lechones_nacidos_vivos} onChange={v=>setCamF(p=>({...p,lechones_nacidos_vivos:v}))} keyboard="number-pad" placeholder="10" style={{flex:1}}/>
                 </View>
                 <Fld label="Lechones muertos" value={camF.lechones_nacidos_muertos} onChange={v=>setCamF(p=>({...p,lechones_nacidos_muertos:v}))} keyboard="number-pad" placeholder="0"/>
@@ -496,7 +496,7 @@ const st = StyleSheet.create({
   sub:{fontSize:13,color:Colors.textMuted,marginTop:2},
   badge:{paddingHorizontal:10,paddingVertical:4,borderRadius:999},
   badgeTxt:{fontSize:12,fontWeight:'700'},
-  tabsWrap:{backgroundColor:Colors.surface,borderBottomWidth:1,borderBottomColor:Colors.borderLight},
+  tabsWrap:{flexGrow:0,backgroundColor:Colors.surface,borderBottomWidth:1,borderBottomColor:Colors.borderLight},
   tabs:{flexDirection:'row',paddingHorizontal:Spacing.sm},
   tab:{flexDirection:'row',alignItems:'center',gap:5,paddingVertical:12,paddingHorizontal:12,borderBottomWidth:2,borderBottomColor:'transparent'},
   tabActive:{borderBottomColor:Colors.secondary},

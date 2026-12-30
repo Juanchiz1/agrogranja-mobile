@@ -5,7 +5,7 @@ import { insertRecord, updateRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
 import { Colors, Spacing } from '../../utils/theme';
-import { todayISO, nowISO } from '../../utils/helpers';
+import { todayISO, nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
 
 const TIPOS = [
   { value: 'venta', label: '💰 Venta general' },
@@ -29,22 +29,22 @@ export default function IngresoFormScreen({ navigation, route }) {
   useEffect(() => {
     if (ingreso) setForm({
       tipo: ingreso.tipo || 'venta', descripcion: ingreso.descripcion || '',
-      valor_total: String(ingreso.valor_total || ''), cantidad: ingreso.cantidad ? String(ingreso.cantidad) : '',
-      unidad: ingreso.unidad || '', precio_unitario: ingreso.precio_unitario ? String(ingreso.precio_unitario) : '',
+      valor_total: numeroATexto(ingreso.valor_total), cantidad: ingreso.cantidad ? numeroATexto(ingreso.cantidad) : '',
+      unidad: ingreso.unidad || '', precio_unitario: ingreso.precio_unitario ? numeroATexto(ingreso.precio_unitario) : '',
       fecha: ingreso.fecha || todayISO(), comprador: ingreso.comprador || '', notas: ingreso.notas || '',
     });
   }, []);
 
   const handleSave = async () => {
     if (!form.descripcion.trim()) { Alert.alert('Requerido', 'La descripción es requerida.'); return; }
-    if (!form.valor_total || isNaN(parseFloat(form.valor_total))) { Alert.alert('Requerido', 'Ingresa un valor válido.'); return; }
+    if (!form.valor_total || parseNumero(form.valor_total) === null) { Alert.alert('Requerido', 'Ingresa un valor válido.'); return; }
     setSaving(true);
     try {
       const data = {
         tipo: form.tipo, descripcion: form.descripcion.trim(),
-        valor_total: parseFloat(form.valor_total),
-        cantidad: form.cantidad ? parseFloat(form.cantidad) : null,
-        unidad: form.unidad || null, precio_unitario: form.precio_unitario ? parseFloat(form.precio_unitario) : null,
+        valor_total: parseNumero(form.valor_total),
+        cantidad: form.cantidad ? parseNumero(form.cantidad) : null,
+        unidad: form.unidad || null, precio_unitario: form.precio_unitario ? parseNumero(form.precio_unitario) : null,
         fecha: form.fecha, comprador: form.comprador.trim() || null,
         notas: form.notas.trim() || null, pendiente_sync: 1,
       };

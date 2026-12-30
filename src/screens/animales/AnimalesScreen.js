@@ -29,7 +29,7 @@ export default function AnimalesScreen({ navigation }) {
     } catch (e) { setAnimales([]); }
   }, [usuario, filtro, busqueda]);
 
-  useFocusEffect(load);
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const renderItem = ({ item }) => {
     const ec = ESTADO_COLORS[item.estado] || Colors.primary;

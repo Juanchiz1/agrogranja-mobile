@@ -71,13 +71,13 @@ export default function RegisterScreen({ navigation }) {
           <Input label="Contraseña *" value={form.password} onChangeText={set('password')}
             placeholder="Mínimo 4 caracteres" secureTextEntry />
           <Input label="Nombre de la finca (opcional)" value={form.nombre_finca}
-            onChangeText={set('nombre_finca')} placeholder="Mi finca feliz" />
+            onChangeText={set('nombre_finca')} placeholder="Ej: Finca La Esperanza" />
 
           <Button title="Crear cuenta" onPress={handleRegister} loading={loading}
             icon="person-add-outline" style={styles.btn} />
 
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backLink}>
-            <Text style={styles.backText}>← Ya tengo cuenta</Text>
+            <Text style={styles.backText}>Ya tengo cuenta</Text>
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>

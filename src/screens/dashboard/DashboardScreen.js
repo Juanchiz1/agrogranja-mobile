@@ -167,7 +167,7 @@ export default function DashboardScreen({ navigation }) {
             <View style={s.secHeader}>
               <Text style={s.secTit}>🚜 Mis líneas productivas</Text>
               <TouchableOpacity onPress={() => navigation.navigate('Mas', { screen:'LineasMenu' })}>
-                <Text style={s.secLink}>Ver todas →</Text>
+                <Text style={s.secLink}>Ver todas</Text>
               </TouchableOpacity>
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -192,7 +192,7 @@ export default function DashboardScreen({ navigation }) {
             <View style={s.secHeader}>
               <Text style={s.secTit}>📅 Tareas de hoy</Text>
               <TouchableOpacity onPress={() => navigation.navigate('Mas', { screen:'Tareas' })}>
-                <Text style={s.secLink}>Ver todas →</Text>
+                <Text style={s.secLink}>Ver todas</Text>
               </TouchableOpacity>
             </View>
             <View style={s.tareasList}>

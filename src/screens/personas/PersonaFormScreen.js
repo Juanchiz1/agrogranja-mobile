@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
 import { Colors, Spacing } from '../../utils/theme';
-import { nowISO } from '../../utils/helpers';
+import { nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
 
 const TIPOS = [
   { value: 'trabajador', label: '👷 Trabajador' }, { value: 'proveedor', label: '🏪 Proveedor' },
@@ -39,8 +39,8 @@ export default function PersonaFormScreen({ navigation, route }) {
         tipo: p.tipo || 'contacto', nombre: p.nombre || '', telefono: p.telefono || '',
         email: p.email || '', documento: p.documento || '', direccion: p.direccion || '',
         foto: p.foto || null, cargo: p.cargo || '', tipo_contrato: p.tipo_contrato || null,
-        valor_jornal: p.valor_jornal ? String(p.valor_jornal) : '',
-        valor_mensual: p.valor_mensual ? String(p.valor_mensual) : '',
+        valor_jornal: p.valor_jornal ? numeroATexto(p.valor_jornal) : '',
+        valor_mensual: p.valor_mensual ? numeroATexto(p.valor_mensual) : '',
         fecha_ingreso: p.fecha_ingreso || '', labores: p.labores || '',
         notas: p.notas || '', activo: p.activo ?? 1,
       });
@@ -56,8 +56,8 @@ export default function PersonaFormScreen({ navigation, route }) {
         email: form.email.trim() || null, documento: form.documento.trim() || null,
         direccion: form.direccion.trim() || null, foto: form.foto, cargo: form.cargo.trim() || null,
         tipo_contrato: form.tipo_contrato || null,
-        valor_jornal: form.valor_jornal ? parseFloat(form.valor_jornal) : null,
-        valor_mensual: form.valor_mensual ? parseFloat(form.valor_mensual) : null,
+        valor_jornal: form.valor_jornal ? parseNumero(form.valor_jornal) : null,
+        valor_mensual: form.valor_mensual ? parseNumero(form.valor_mensual) : null,
         fecha_ingreso: form.fecha_ingreso || null,
         labores: form.labores.trim() || null, notas: form.notas.trim() || null,
         activo: form.activo, pendiente_sync: 1, actualizado_en: nowISO(),

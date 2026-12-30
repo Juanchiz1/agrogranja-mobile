@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
 import { Colors, Spacing } from '../../utils/theme';
-import { todayISO, nowISO } from '../../utils/helpers';
+import { todayISO, nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
 
 const CALIDADES = ['excelente','buena','regular','mala'].map(c => ({ value: c, label: c.charAt(0).toUpperCase() + c.slice(1) }));
 const DESTINOS = [
@@ -32,12 +32,12 @@ export default function CosechaFormScreen({ navigation, route }) {
   useEffect(() => {
     loadCultivos();
     if (cosecha) setForm({
-      producto: cosecha.producto || '', cantidad: String(cosecha.cantidad || ''),
-      unidad: cosecha.unidad || 'kg', precio_unitario: cosecha.precio_unitario ? String(cosecha.precio_unitario) : '',
+      producto: cosecha.producto || '', cantidad: numeroATexto(cosecha.cantidad),
+      unidad: cosecha.unidad || 'kg', precio_unitario: cosecha.precio_unitario ? numeroATexto(cosecha.precio_unitario) : '',
       fecha_cosecha: cosecha.fecha_cosecha || todayISO(), calidad: cosecha.calidad || 'buena',
       destino: cosecha.destino || 'venta', comprador: cosecha.comprador || '',
       observaciones: cosecha.observaciones || '', foto: cosecha.foto || null,
-      cultivo_id: cosecha.cultivo_id || null, merma_porcentaje: cosecha.merma_porcentaje ? String(cosecha.merma_porcentaje) : '',
+      cultivo_id: cosecha.cultivo_id || null, merma_porcentaje: cosecha.merma_porcentaje ? numeroATexto(cosecha.merma_porcentaje) : '',
       almacen_ubicacion: cosecha.almacen_ubicacion || '', almacen_hasta: cosecha.almacen_hasta || '',
     });
   }, []);
@@ -49,18 +49,18 @@ export default function CosechaFormScreen({ navigation, route }) {
 
   const handleSave = async () => {
     if (!form.producto.trim()) { Alert.alert('Requerido', 'El producto es requerido.'); return; }
-    if (!form.cantidad) { Alert.alert('Requerido', 'La cantidad es requerida.'); return; }
+    if (!(parseNumero(form.cantidad) > 0)) { Alert.alert('Requerido', 'La cantidad es requerida.'); return; }
     setSaving(true);
     try {
-      const cant = parseFloat(form.cantidad);
-      const precio = form.precio_unitario ? parseFloat(form.precio_unitario) : null;
+      const cant = parseNumero(form.cantidad);
+      const precio = form.precio_unitario ? parseNumero(form.precio_unitario) : null;
       const data = {
         producto: form.producto.trim(), cantidad: cant, unidad: form.unidad,
         precio_unitario: precio, valor_estimado: precio ? cant * precio : null,
         fecha_cosecha: form.fecha_cosecha, calidad: form.calidad, destino: form.destino,
         comprador: form.comprador.trim() || null, observaciones: form.observaciones.trim() || null,
         foto: form.foto, cultivo_id: form.cultivo_id,
-        merma_porcentaje: form.merma_porcentaje ? parseFloat(form.merma_porcentaje) : null,
+        merma_porcentaje: form.merma_porcentaje ? parseNumero(form.merma_porcentaje) : null,
         almacen_ubicacion: form.almacen_ubicacion.trim() || null,
         almacen_hasta: form.almacen_hasta || null, pendiente_sync: 1,
       };

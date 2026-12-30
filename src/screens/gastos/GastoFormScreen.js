@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
 import { Colors, Spacing } from '../../utils/theme';
-import { todayISO, nowISO } from '../../utils/helpers';
+import { todayISO, nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
 
 const CATEGORIAS = [
   'Semillas','Fertilizantes','Plaguicidas','Mano de obra','Veterinario',
@@ -34,8 +34,8 @@ export default function GastoFormScreen({ navigation, route }) {
     if (gasto) setForm({
       categoria: gasto.categoria || 'Otro',
       descripcion: gasto.descripcion || '',
-      valor: String(gasto.valor || ''),
-      cantidad: gasto.cantidad ? String(gasto.cantidad) : '',
+      valor: numeroATexto(gasto.valor),
+      cantidad: gasto.cantidad ? numeroATexto(gasto.cantidad) : '',
       unidad_cantidad: gasto.unidad_cantidad || '',
       fecha: gasto.fecha || todayISO(),
       proveedor: gasto.proveedor || '',
@@ -56,13 +56,13 @@ export default function GastoFormScreen({ navigation, route }) {
 
   const handleSave = async () => {
     if (!form.descripcion.trim()) { Alert.alert('Requerido', 'La descripción es requerida.'); return; }
-    if (!form.valor || isNaN(parseFloat(form.valor))) { Alert.alert('Requerido', 'Ingresa un valor válido.'); return; }
+    if (!form.valor || parseNumero(form.valor) === null) { Alert.alert('Requerido', 'Ingresa un valor válido.'); return; }
     setSaving(true);
     try {
       const data = {
         categoria: form.categoria, descripcion: form.descripcion.trim(),
-        valor: parseFloat(form.valor),
-        cantidad: form.cantidad ? parseFloat(form.cantidad) : null,
+        valor: parseNumero(form.valor),
+        cantidad: form.cantidad ? parseNumero(form.cantidad) : null,
         unidad_cantidad: form.unidad_cantidad || null,
         fecha: form.fecha, proveedor: form.proveedor.trim() || null,
         notas: form.notas.trim() || null, foto_factura: form.foto_factura,

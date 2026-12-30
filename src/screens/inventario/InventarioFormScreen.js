@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
 import { Colors, Spacing } from '../../utils/theme';
-import { nowISO } from '../../utils/helpers';
+import { nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
 
 const CATEGORIAS = ['Semillas','Fertilizantes','Plaguicidas','Herramientas','Medicamentos veterinarios','Alimento animal','Equipos','Otro'].map(c => ({ value: c, label: c }));
 const USOS = [{ value: 'cultivo', label: '🌱 Cultivo' }, { value: 'animal', label: '🐾 Animal' }, { value: 'general', label: '📦 General' }];
@@ -27,9 +27,9 @@ export default function InventarioFormScreen({ navigation, route }) {
     if (editId) dbGet('SELECT * FROM inventario WHERE id=?', [editId]).then(item => {
       if (item) setForm({
         nombre: item.nombre || '', categoria: item.categoria || 'Semillas',
-        cantidad_actual: String(item.cantidad_actual || ''),
-        stock_minimo: String(item.stock_minimo || ''), unidad: item.unidad || '',
-        precio_unitario: item.precio_unitario ? String(item.precio_unitario) : '',
+        cantidad_actual: numeroATexto(item.cantidad_actual),
+        stock_minimo: numeroATexto(item.stock_minimo), unidad: item.unidad || '',
+        precio_unitario: item.precio_unitario ? numeroATexto(item.precio_unitario) : '',
         proveedor: item.proveedor || '', fecha_vencimiento: item.fecha_vencimiento || '',
         notas: item.notas || '', foto: item.foto || null, ubicacion: item.ubicacion || '',
         uso_principal: item.uso_principal || 'cultivo',
@@ -44,9 +44,9 @@ export default function InventarioFormScreen({ navigation, route }) {
     try {
       const data = {
         nombre: form.nombre.trim(), categoria: form.categoria,
-        cantidad_actual: parseFloat(form.cantidad_actual) || 0,
-        stock_minimo: parseFloat(form.stock_minimo) || 0, unidad: form.unidad.trim(),
-        precio_unitario: form.precio_unitario ? parseFloat(form.precio_unitario) : null,
+        cantidad_actual: parseNumero(form.cantidad_actual) || 0,
+        stock_minimo: parseNumero(form.stock_minimo) || 0, unidad: form.unidad.trim(),
+        precio_unitario: form.precio_unitario ? parseNumero(form.precio_unitario) : null,
         proveedor: form.proveedor.trim() || null,
         fecha_vencimiento: form.fecha_vencimiento || null,
         notas: form.notas.trim() || null, foto: form.foto,

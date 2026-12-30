@@ -123,7 +123,7 @@ export default function EncuestaScreen({ navigation }) {
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={s.hero}>
           <Text style={s.heroTit}>¿Cómo te ha ayudado AgroGranja?</Text>
-          <Text style={s.heroSub}>Encuesta de impacto · ~5 minutos · respuestas anónimas</Text>
+          <Text style={s.heroSub}>Encuesta de impacto · unos 5 minutos</Text>
         </View>
 
         {/* SECCIÓN 1 */}
@@ -266,7 +266,7 @@ export default function EncuestaScreen({ navigation }) {
             :<View style={s.envInner}><Ionicons name="send" size={20} color="#fff"/><Text style={s.envTxt}>Enviar encuesta</Text></View>
           }
         </TouchableOpacity>
-        <Text style={s.priv}>🔒 Tus respuestas son anónimas y se usan solo para mejorar AgroGranja.</Text>
+        <Text style={s.priv}>🔒 Tus respuestas se usan solo para mejorar AgroGranja.</Text>
         <View style={{height:40}}/>
       </ScrollView>
     </View>

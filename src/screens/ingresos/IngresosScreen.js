@@ -133,7 +133,7 @@ export default function IngresosScreen({ navigation }) {
               <Ionicons name={parseFloat(variacion) >= 0 ? 'trending-up' : 'trending-down'} size={11}
                 color={parseFloat(variacion) >= 0 ? Colors.success : Colors.danger} />
               <Text style={[s.varTxt, { color: parseFloat(variacion) >= 0 ? Colors.success : Colors.danger }]}>
-                {Math.abs(variacion)}% vs mes ant.
+                {Math.abs(variacion)}% frente al mes pasado
               </Text>
             </View>
           )}

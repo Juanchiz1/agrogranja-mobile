@@ -7,7 +7,7 @@ import { dbGet, dbQuery, dbRun, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Card, Button, SelectField } from '../../components/common';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { formatDate, estadoCultivoLabel, unidadCultivoLabel, formatNumber, formatCurrency, nowISO, todayISO } from '../../utils/helpers';
+import { formatDate, estadoCultivoLabel, unidadCultivoLabel, formatNumber, formatCurrency, nowISO, todayISO, parseNumero } from '../../utils/helpers';
 
 const ESTADO_COLORS = { activo: Colors.success, cosechado: Colors.warning, vendido: Colors.info };
 
@@ -70,6 +70,7 @@ export default function CultivoDetailScreen({ navigation, route }) {
 
   const guardarEvento = async () => {
     if (!evtForm.titulo.trim()) { Alert.alert('Requerido', 'Escribe un título.'); return; }
+    if (evtForm.genera_gasto && !(parseNumero(evtForm.valor_gasto) > 0)) { Alert.alert('Requerido', 'Escribe el valor del gasto.'); return; }
     await insertRecord('cultivo_eventos', {
       cultivo_id: id, usuario_id: usuario.id,
       tipo: evtForm.tipo, titulo: evtForm.titulo.trim(),
@@ -84,7 +85,7 @@ export default function CultivoDetailScreen({ navigation, route }) {
           : evtForm.tipo === 'aplicacion' ? 'Fertilizantes'
           : 'Otro',
         descripcion: `${TIPOS_EVENTO.find(t => t.value === evtForm.tipo)?.label || evtForm.tipo} — ${cultivo?.nombre}`,
-        valor: parseFloat(evtForm.valor_gasto),
+        valor: parseNumero(evtForm.valor_gasto),
         fecha: evtForm.fecha,
         proveedor: evtForm.proveedor || null,
         pendiente_sync: 1, creado_en: nowISO(),

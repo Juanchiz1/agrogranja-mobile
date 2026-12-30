@@ -59,7 +59,7 @@ const CultivosStack = () => (
     <Stack.Screen name="CultivosList" component={CultivosScreen}
       options={H('🌱 Cultivos')} />
     <Stack.Screen name="CultivoDetail" component={CultivoDetailScreen}
-      options={H('Detalle cultivo')} />
+      options={H('Detalle del cultivo')} />
     <Stack.Screen name="CultivoForm" component={CultivoFormScreen}
       options={({ route }) => H(route.params?.id ? 'Editar cultivo' : 'Nuevo cultivo')} />
   </Stack.Navigator>
@@ -71,7 +71,7 @@ const AnimalesStack = () => (
     <Stack.Screen name="AnimalesList" component={AnimalesScreen}
       options={H('🐾 Animales')} />
     <Stack.Screen name="AnimalDetail" component={AnimalDetailScreen}
-      options={H('Detalle animal')} />
+      options={H('Detalle del animal')} />
     <Stack.Screen name="AnimalForm" component={AnimalFormScreen}
       options={({ route }) => H(route.params?.id ? 'Editar animal' : 'Nuevo animal')} />
   </Stack.Navigator>
@@ -99,7 +99,7 @@ const MasStack = () => (
     <Stack.Screen name="MasMenu" component={MasScreen} options={H('Más módulos')} />
     {/* Inventario */}
     <Stack.Screen name="Inventario" component={InventarioScreen} options={H('📦 Inventario')} />
-    <Stack.Screen name="InventarioDetail" component={InventarioDetailScreen} options={H('Detalle producto')} />
+    <Stack.Screen name="InventarioDetail" component={InventarioDetailScreen} options={H('Detalle del producto')} />
     <Stack.Screen name="InventarioForm" component={InventarioFormScreen}
       options={({ route }) => H(route.params?.id ? 'Editar producto' : 'Nuevo producto')} />
     {/* Tareas */}
@@ -108,7 +108,7 @@ const MasStack = () => (
       options={({ route }) => H(route.params?.tarea ? 'Editar tarea' : 'Nueva tarea')} />
     {/* Personas */}
     <Stack.Screen name="Personas" component={PersonasScreen} options={H('👥 Personas')} />
-    <Stack.Screen name="PersonaDetail" component={PersonaDetailScreen} options={H('Perfil persona')} />
+    <Stack.Screen name="PersonaDetail" component={PersonaDetailScreen} options={H('Detalle de la persona')} />
     <Stack.Screen name="PersonaForm" component={PersonaFormScreen}
       options={({ route }) => H(route.params?.id ? 'Editar persona' : 'Nueva persona')} />
     {/* Duplicados para acceso desde Más */}

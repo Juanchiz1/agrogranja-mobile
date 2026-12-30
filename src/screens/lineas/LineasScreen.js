@@ -4,18 +4,27 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { dbQuery } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
+import { plural } from '../../utils/helpers';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 
 const LINEAS_CONFIG = {
-  cultivos:    { color:'#27AE60', nav:'Cultivos', screen:'Cultivos',    desc:'Ver cultivos' },
-  bovino:      { color:'#8B4513', nav:'LineasBovino', screen:'BovinoHub',  desc:'Ordeños y reproducción' },
-  avicola:     { color:'#F39C12', nav:'LineasAvicola', screen:'AvicolaHub', desc:'Postura y engorde' },
-  porcino:     { color:'#E67E22', nav:'LineasPorcino', screen:'PorcicolaHub', desc:'Camadas y ceba' },
-  piscicola:   { color:'#3498DB', nav:'Mas', screen:'Inventario',        desc:'Estanques y siembras' },
-  caprino_ovino:{color:'#95A5A6', nav:'Animales', screen:'Animales',     desc:'Ver animales' },
-  apicola:     { color:'#F1C40F', nav:'Animales', screen:'Animales',     desc:'Colmenas y producción' },
-  equino:      { color:'#7F8C8D', nav:'Animales', screen:'Animales',     desc:'Ver animales' },
-  cunicola:    { color:'#BDC3C7', nav:'Animales', screen:'Animales',     desc:'Ver animales' },
+  cultivos:    { color:'#27AE60' },
+  bovino:      { color:'#8B4513' },
+  avicola:     { color:'#F39C12' },
+  porcino:     { color:'#E67E22' },
+  piscicola:   { color:'#3498DB' },
+  caprino_ovino:{color:'#95A5A6' },
+  apicola:     { color:'#F1C40F' },
+  equino:      { color:'#7F8C8D' },
+  cunicola:    { color:'#BDC3C7' },
+};
+
+const cantidadLinea = ({ linea_codigo: c, cantidad_aprox: n }) => {
+  if (c === 'cultivos') return `${n} ha`;
+  if (c === 'piscicola') return plural(n, 'estanque', 'estanques');
+  if (c === 'apicola') return plural(n, 'colmena', 'colmenas');
+  if (c === 'avicola') return plural(n, 'ave', 'aves');
+  return plural(n, 'cabeza', 'cabezas');
 };
 
 export default function LineasScreen({ navigation }) {
@@ -59,7 +68,7 @@ export default function LineasScreen({ navigation }) {
       <View style={s.empty}>
         <Text style={s.emptyEmoji}>🚜</Text>
         <Text style={s.emptyTit}>Sin líneas productivas</Text>
-        <Text style={s.emptySub}>Ve a Mi perfil → Líneas productivas para configurar tu finca.</Text>
+        <Text style={s.emptySub}>Entra a Mi perfil y elige tus líneas para configurar tu finca.</Text>
         <TouchableOpacity style={s.emptyBtn} onPress={()=>navigation.navigate('Perfil')}>
           <Text style={s.emptyBtnTxt}>Ir a Mi perfil</Text>
         </TouchableOpacity>
@@ -82,10 +91,10 @@ export default function LineasScreen({ navigation }) {
             <View style={s.lineaBody}>
               <Text style={s.lineaNombre}>{l.nombre}</Text>
               <Text style={s.lineaDesc}>{l.descripcion}</Text>
-              {l.cantidad_aprox && (
+              {l.cantidad_aprox > 0 && (
                 <View style={[s.cantBadge, {backgroundColor: cfg.color+'20'}]}>
                   <Text style={[s.cantTxt, {color: cfg.color}]}>
-                    {l.cantidad_aprox} {l.linea_codigo==='cultivos'?'ha':l.linea_codigo==='piscicola'?'estanques':'cabezas'}
+                    {cantidadLinea(l)}
                   </Text>
                 </View>
               )}

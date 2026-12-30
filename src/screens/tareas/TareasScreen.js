@@ -188,7 +188,7 @@ export default function TareasScreen({ navigation }) {
           ListEmptyComponent={
             <View style={s.empty}>
               <Ionicons name="calendar-outline" size={48} color={Colors.secondary} />
-              <Text style={s.emptyTit}>Sin tareas {filtro !== 'todas' ? filtro + 's' : ''}</Text>
+              <Text style={s.emptyTit}>{filtro === 'todas' ? 'Sin tareas' : `Sin tareas ${filtro}s`}</Text>
               <Text style={s.emptySub}>Toca + para agregar una tarea</Text>
             </View>
           }

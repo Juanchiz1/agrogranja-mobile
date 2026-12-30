@@ -100,7 +100,7 @@ export default function DiagnosticoScreen({ onComplete, onSkip }) {
           <Text style={s.introDesc}>
             Antes de continuar, responde 6 preguntas rápidas sobre tu situación{' '}
             <Text style={{ fontWeight:'700' }}>antes</Text> de usar AgroGranja.
-            Tus respuestas son anónimas y nos ayudan a mejorar el software para
+            Tus respuestas nos ayudan a mejorar el software para
             productores de la región. Solo toma 2 minutos.
           </Text>
         </View>
@@ -122,7 +122,7 @@ export default function DiagnosticoScreen({ onComplete, onSkip }) {
           onPress={enviar} disabled={enviando} activeOpacity={0.85}>
           {enviando
             ? <ActivityIndicator size="small" color="#fff" />
-            : <Text style={s.enviarTxt}>Guardar y continuar →</Text>
+            : <Text style={s.enviarTxt}>Guardar y continuar</Text>
           }
         </TouchableOpacity>
 

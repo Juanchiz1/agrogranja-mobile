@@ -30,7 +30,7 @@ export default function PersonasScreen({ navigation }) {
     } catch { setPersonas([]); }
   }, [usuario, filtroTipo, busqueda]);
 
-  useFocusEffect(load);
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const TIPOS = ['todos','trabajador','proveedor','comprador','vecino'];
 

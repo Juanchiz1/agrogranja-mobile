@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { dbQuery, dbGet, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { formatDate, nowISO, todayISO } from '../../utils/helpers';
+import { formatDate, nowISO, todayISO, parseEntero } from '../../utils/helpers';
 
 export default function PorcicolaScreen({ navigation }) {
   const { usuario } = useAuth();
@@ -52,8 +52,8 @@ export default function PorcicolaScreen({ navigation }) {
         fecha_servicio:f.fecha_servicio, tipo_servicio:'monta_natural',
         fecha_probable_parto:partoProbable,
         fecha_parto_real:f.fecha_parto_real||null,
-        lechones_nacidos_vivos:f.lechones_vivos?parseInt(f.lechones_vivos):null,
-        lechones_nacidos_muertos:parseInt(f.lechones_muertos)||0,
+        lechones_nacidos_vivos:f.lechones_vivos?parseEntero(f.lechones_vivos):null,
+        lechones_nacidos_muertos:parseEntero(f.lechones_muertos)||0,
         observaciones:f.observaciones||null,
         pendiente_sync:1, creado_en:nowISO(),
       });
@@ -102,11 +102,11 @@ export default function PorcicolaScreen({ navigation }) {
           </ScrollView>
           <View style={{flexDirection:'row',gap:8,marginBottom:10}}>
             <View style={{flex:1}}>
-              <Text style={s.fldLbl}>Fecha servicio</Text>
+              <Text style={s.fldLbl}>Fecha de servicio</Text>
               <TextInput style={s.fld} value={f.fecha_servicio} onChangeText={v=>setF(p=>({...p,fecha_servicio:v}))} placeholder="AAAA-MM-DD" placeholderTextColor={Colors.textMuted}/>
             </View>
             <View style={{flex:1}}>
-              <Text style={s.fldLbl}>Fecha parto real</Text>
+              <Text style={s.fldLbl}>Fecha real del parto</Text>
               <TextInput style={s.fld} value={f.fecha_parto_real} onChangeText={v=>setF(p=>({...p,fecha_parto_real:v}))} placeholder="Si ya ocurrió" placeholderTextColor={Colors.textMuted}/>
             </View>
           </View>
@@ -120,14 +120,14 @@ export default function PorcicolaScreen({ navigation }) {
               <TextInput style={s.fld} value={f.lechones_muertos} onChangeText={v=>setF(p=>({...p,lechones_muertos:v}))} keyboardType="number-pad" placeholder="0" placeholderTextColor={Colors.textMuted}/>
             </View>
           </View>
-          <Text style={{fontSize:11,color:Colors.textMuted,marginBottom:10}}>📅 Parto probable se calcula automático (+114 días desde servicio)</Text>
+          <Text style={{fontSize:11,color:Colors.textMuted,marginBottom:10}}>📅 El parto probable se calcula automáticamente (+114 días desde el servicio)</Text>
           <TouchableOpacity style={[s.guardarBtn,{backgroundColor:'#E67E22'}]} onPress={guardar}>
             <Text style={s.guardarTxt}>💾 Registrar camada</Text>
           </TouchableOpacity>
         </View>
       )}
 
-      <Text style={s.secTit}>📋 Historial camadas</Text>
+      <Text style={s.secTit}>📋 Historial de camadas</Text>
       {camadas.length===0 ? <Text style={s.empty}>Sin camadas registradas.</Text>
         : camadas.map(c=>(
           <View key={c.id} style={s.camRow}>

@@ -60,7 +60,7 @@ export default function ReportesScreen() {
     setData({ totalIngresos, totalGastos, utilidad, margen, topGastos: topGastos||[], topIngresos: topIngresos||[], cultivos: cultivosData||[], animales: animalesData||[], cosechas: cosechasData||[], evolucion: evCombinada });
   }, [usuario, periodo]);
 
-  useFocusEffect(load);
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
   // ── Generar PDF bonito ────────────────────────────────
   const generarPDF = async () => {
@@ -71,7 +71,7 @@ export default function ReportesScreen() {
       const finca = usuario?.nombre_finca || 'Mi finca';
       const nombreUsuario = usuario?.nombre || 'Productor';
 
-      const barraGastosW = data.totalIngresos > 0 ? Math.min(Math.round((data.totalGastos/data.totalIngresos)*100), 100) : 0;
+      const barraGastosW = data.totalIngresos > 0 ? Math.min(Math.round((data.totalGastos/data.totalIngresos)*100), 100) : data.totalGastos > 0 ? 100 : 0;
       const barraMgW = 100 - barraGastosW;
 
       const filasCultivos = data.cultivos.map(c => {
@@ -303,7 +303,7 @@ export default function ReportesScreen() {
   const maxG = data.topGastos.length ? Math.max(...data.topGastos.map(g=>g.total)) : 1;
   const maxI = data.topIngresos.length ? Math.max(...data.topIngresos.map(i=>i.total)) : 1;
   const maxE = data.evolucion.length ? Math.max(...data.evolucion.flatMap(e=>[e.ingresos,e.gastos])) : 1;
-  const barraGW = data.totalIngresos > 0 ? Math.min(Math.round((data.totalGastos/data.totalIngresos)*100), 100) : 0;
+  const barraGW = data.totalIngresos > 0 ? Math.min(Math.round((data.totalGastos/data.totalIngresos)*100), 100) : data.totalGastos > 0 ? 100 : 0;
 
   return (
     <ScrollView style={st.container} showsVerticalScrollIndicator={false}>
@@ -338,7 +338,8 @@ export default function ReportesScreen() {
               <Text style={[st.margenVal,{color:data.margen>=0?Colors.success:Colors.danger}]}>{formatNumber(data.margen,1)}%</Text>
             </View>
           </View>
-          {/* Barra */}
+          {/* Barra: sin movimientos no hay margen que mostrar */}
+          {(data.totalIngresos>0||data.totalGastos>0)&&<>
           <View style={st.barra}>
             <View style={[st.barraG,{width:`${barraGW}%`}]}/>
             <View style={[st.barraM,{width:`${100-barraGW}%`}]}/>
@@ -347,6 +348,7 @@ export default function ReportesScreen() {
             <Text style={[st.barraLbl,{color:Colors.danger}]}>Gastos {barraGW}%</Text>
             <Text style={[st.barraLbl,{color:Colors.success}]}>Margen {Math.max(0,100-barraGW)}%</Text>
           </View>
+          </>}
         </View>
 
         {/* Evolución */}

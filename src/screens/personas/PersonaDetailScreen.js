@@ -9,7 +9,7 @@ import { dbGet, dbQuery, dbRun, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Card, Button } from '../../components/common';
 import { Colors, Spacing, BorderRadius } from '../../utils/theme';
-import { formatDate, formatCurrency, tipoPersonaLabel, nowISO, todayISO } from '../../utils/helpers';
+import { formatDate, formatCurrency, tipoPersonaLabel, nowISO, todayISO, parseNumero } from '../../utils/helpers';
 
 const TIPO_COLOR = {
   trabajador:Colors.personas, proveedor:Colors.inventario,
@@ -20,6 +20,18 @@ const TIPO_EMOJI = {
   trabajador:'👷', proveedor:'🏪', comprador:'🤝',
   vecino:'🏠', familiar:'👨‍👩‍👧', contacto:'📇', otro:'👤',
 };
+
+const HORAS_JORNAL = 8;
+
+// Fuera del componente para que el teclado no se cierre al escribir
+const Fld = ({label, value, onChange, placeholder, keyboard, style}) => (
+  <View style={[{marginBottom:10}, style]}>
+    {label?<Text style={s.fldLbl}>{label}</Text>:null}
+    <TextInput style={s.fld} value={value} onChangeText={onChange}
+      placeholder={placeholder} keyboardType={keyboard||'default'}
+      placeholderTextColor={Colors.textMuted}/>
+  </View>
+);
 
 export default function PersonaDetailScreen({ navigation, route }) {
   const { id } = route.params;
@@ -63,14 +75,14 @@ export default function PersonaDetailScreen({ navigation, route }) {
 
   const guardarLabor = async () => {
     if (!laborF.descripcion.trim()) { Alert.alert('Requerido', 'Descripción requerida.'); return; }
-    const total = laborF.total ? parseFloat(laborF.total) :
-      (laborF.horas && laborF.valor_dia) ? parseFloat(laborF.horas) * parseFloat(laborF.valor_dia) : null;
+    const total = laborF.total ? parseNumero(laborF.total) :
+      laborF.valor_dia ? Math.round((parseNumero(laborF.valor_dia) || 0) * (parseNumero(laborF.horas) ?? HORAS_JORNAL) / HORAS_JORNAL) : null;
     try {
       await insertRecord('persona_labores', {
         persona_id: id, usuario_id: usuario.id,
         descripcion: laborF.descripcion.trim(), fecha: laborF.fecha,
-        horas: laborF.horas ? parseFloat(laborF.horas) : null,
-        valor_dia: laborF.valor_dia ? parseFloat(laborF.valor_dia) : null,
+        horas: laborF.horas ? parseNumero(laborF.horas) : null,
+        valor_dia: laborF.valor_dia ? parseNumero(laborF.valor_dia) : null,
         total_pagar: total,
         pendiente_sync: 1, creado_en: nowISO(),
       });
@@ -81,11 +93,11 @@ export default function PersonaDetailScreen({ navigation, route }) {
   };
 
   const guardarPago = async () => {
-    if (!pagoF.valor || !pagoF.concepto.trim()) { Alert.alert('Requerido', 'Concepto y valor requeridos.'); return; }
+    if (!(parseNumero(pagoF.valor) > 0) || !pagoF.concepto.trim()) { Alert.alert('Requerido', 'Escribe el concepto y un valor válido.'); return; }
     try {
       await insertRecord('persona_pagos', {
         persona_id: id, usuario_id: usuario.id,
-        concepto: pagoF.concepto.trim(), valor: parseFloat(pagoF.valor),
+        concepto: pagoF.concepto.trim(), valor: parseNumero(pagoF.valor),
         fecha: pagoF.fecha, metodo_pago: pagoF.metodo,
         pendiente_sync: 1, creado_en: nowISO(),
       });
@@ -94,13 +106,13 @@ export default function PersonaDetailScreen({ navigation, route }) {
         usuario_id: usuario.id,
         categoria: 'Mano de obra',
         descripcion: `Pago a ${persona?.nombre} — ${pagoF.concepto}`,
-        valor: parseFloat(pagoF.valor),
+        valor: parseNumero(pagoF.valor),
         fecha: pagoF.fecha, proveedor: persona?.nombre,
         pendiente_sync: 1, creado_en: nowISO(),
       });
       setPagoF({ concepto:'', valor:'', fecha:todayISO(), metodo:'efectivo' });
       setShowPagoForm(false); load();
-      Alert.alert('✅', `Pago de ${formatCurrency(parseFloat(pagoF.valor))} registrado y agregado a gastos.`);
+      Alert.alert('✅', `Pago de ${formatCurrency(parseNumero(pagoF.valor))} registrado y agregado a gastos.`);
     } catch (e) { Alert.alert('Error', e.message); }
   };
 
@@ -112,20 +124,11 @@ export default function PersonaDetailScreen({ navigation, route }) {
   const whatsapp = () => {
     if (!persona?.telefono) return;
     const num = persona.telefono.replace(/\D/g,'');
-    Linking.openURL(`https://wa.me/57${num}`);
+    Linking.openURL(`https://wa.me/${num.length === 10 ? `57${num}` : num}`);
   };
 
   if (!persona) return <View style={s.container}/>;
   const tc = TIPO_COLOR[persona.tipo] || Colors.primary;
-
-  const Fld = ({label, value, onChange, placeholder, keyboard}) => (
-    <View style={{marginBottom:10}}>
-      {label?<Text style={s.fldLbl}>{label}</Text>:null}
-      <TextInput style={s.fld} value={value} onChangeText={onChange}
-        placeholder={placeholder} keyboardType={keyboard||'default'}
-        placeholderTextColor={Colors.textMuted}/>
-    </View>
-  );
 
   const TABS = [
     {k:'info',l:'Info',i:'person-outline'},
@@ -231,10 +234,10 @@ export default function PersonaDetailScreen({ navigation, route }) {
                     keyboard="decimal-pad" placeholder="8" style={{flex:1}}/>
                 </View>
                 <View style={{flexDirection:'row',gap:8}}>
-                  <Fld label="Valor/jornal $" value={laborF.valor_dia} onChange={v=>setLaborF(p=>({...p,valor_dia:v}))}
+                  <Fld label="Valor del jornal ($)" value={laborF.valor_dia} onChange={v=>setLaborF(p=>({...p,valor_dia:v}))}
                     keyboard="decimal-pad" placeholder="50000" style={{flex:1}}/>
-                  <Fld label="Total $ (o auto)" value={laborF.total} onChange={v=>setLaborF(p=>({...p,total:v}))}
-                    keyboard="decimal-pad" placeholder="calculado" style={{flex:1}}/>
+                  <Fld label="Total ($)" value={laborF.total} onChange={v=>setLaborF(p=>({...p,total:v}))}
+                    keyboard="decimal-pad" placeholder="Se calcula solo" style={{flex:1}}/>
                 </View>
                 <Button title="Registrar labor" onPress={guardarLabor} size="sm" style={{marginTop:4}}/>
               </Card>
@@ -248,7 +251,7 @@ export default function PersonaDetailScreen({ navigation, route }) {
                     <Text style={s.laborMeta}>{formatDate(l.fecha)}
                       {l.horas?` · ${l.horas}h`:''}</Text>
                   </View>
-                  {l.total_pagar&&<Text style={s.laborTotal}>{formatCurrency(l.total_pagar)}</Text>}
+                  {l.total_pagar>0&&<Text style={s.laborTotal}>{formatCurrency(l.total_pagar)}</Text>}
                 </View>
               ))
             }

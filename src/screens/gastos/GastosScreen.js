@@ -147,7 +147,7 @@ export default function GastosScreen({ navigation }) {
               <Ionicons name={parseFloat(variacion) > 0 ? 'trending-up' : 'trending-down'} size={11}
                 color={parseFloat(variacion) > 0 ? Colors.danger : Colors.success} />
               <Text style={[s.varTxt, { color: parseFloat(variacion) > 0 ? Colors.danger : Colors.success }]}>
-                {Math.abs(variacion)}% vs mes ant.
+                {Math.abs(variacion)}% frente al mes pasado
               </Text>
             </View>
           )}
