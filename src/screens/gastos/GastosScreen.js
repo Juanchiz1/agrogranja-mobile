@@ -7,6 +7,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { dbQuery, dbRun, dbGet } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
+import { DateField } from '../../components/common/DateField';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { formatCurrency, formatDate, categoriaGastoEmoji } from '../../utils/helpers';
 
@@ -188,13 +189,11 @@ export default function GastosScreen({ navigation }) {
           <View style={s.filtroRow}>
             <View style={s.filtroField}>
               <Text style={s.filtroLbl}>Desde</Text>
-              <TextInput style={s.filtroInput} value={fechaDesde} onChangeText={setFechaDesde}
-                placeholder="AAAA-MM-DD" placeholderTextColor={Colors.textMuted} />
+              <DateField value={fechaDesde} onChange={setFechaDesde} placeholder="Cualquiera" opcional compacto />
             </View>
             <View style={s.filtroField}>
               <Text style={s.filtroLbl}>Hasta</Text>
-              <TextInput style={s.filtroInput} value={fechaHasta} onChangeText={setFechaHasta}
-                placeholder="AAAA-MM-DD" placeholderTextColor={Colors.textMuted} />
+              <DateField value={fechaHasta} onChange={setFechaHasta} placeholder="Cualquiera" opcional compacto />
             </View>
           </View>
           {/* Categorías */}

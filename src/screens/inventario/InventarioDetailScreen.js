@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { dbGet, dbQuery, dbRun, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Card, Button, Input, SelectField } from '../../components/common';
+import { DateField } from '../../components/common/DateField';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { formatCurrency, formatDate, formatNumber, todayISO, nowISO, parseNumero } from '../../utils/helpers';
 
@@ -112,7 +113,7 @@ export default function InventarioDetailScreen({ navigation, route }) {
             <Input label={movForm.tipo === 'ajuste' ? `Cantidad contada (${item.unidad})` : `Cantidad (${item.unidad})`} value={movForm.cantidad}
               onChangeText={v => setMovForm(f => ({ ...f, cantidad: v }))} keyboardType="decimal-pad" />
             <Input label="Motivo" value={movForm.motivo} onChangeText={v => setMovForm(f => ({ ...f, motivo: v }))} placeholder="Ej: Aplicación lote 1" />
-            <Input label="Fecha" value={movForm.fecha} onChangeText={v => setMovForm(f => ({ ...f, fecha: v }))} placeholder="AAAA-MM-DD" />
+            <DateField label="Fecha" value={movForm.fecha} onChange={v => setMovForm(f => ({ ...f, fecha: v }))} />
             <Button title="Guardar movimiento" onPress={guardarMovimiento} size="sm" />
           </Card>
         )}

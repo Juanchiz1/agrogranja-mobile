@@ -5,6 +5,7 @@ import { dbQuery, insertRecord, updateRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
+import { DateField } from '../../components/common/DateField';
 import { Colors, Spacing } from '../../utils/theme';
 import { todayISO, nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
 
@@ -81,7 +82,7 @@ export default function CosechaFormScreen({ navigation, route }) {
           <Input label="Unidad" value={form.unidad} onChangeText={set('unidad')} placeholder="kg" style={{ flex: 1 }} />
         </View>
         <Input label="Precio unitario ($)" value={form.precio_unitario} onChangeText={set('precio_unitario')} keyboardType="decimal-pad" placeholder="1200" />
-        <Input label="Fecha de cosecha *" value={form.fecha_cosecha} onChangeText={set('fecha_cosecha')} placeholder="AAAA-MM-DD" />
+        <DateField label="Fecha de cosecha *" value={form.fecha_cosecha} onChange={set('fecha_cosecha')} />
         <SelectField label="Calidad" value={form.calidad} options={CALIDADES} onSelect={set('calidad')} />
         <SelectField label="Destino" value={form.destino} options={DESTINOS} onSelect={set('destino')} />
         {(form.destino === 'venta' || form.destino === 'plaza_mercado') && (
@@ -90,7 +91,7 @@ export default function CosechaFormScreen({ navigation, route }) {
         <SelectField label="Cultivo asociado" value={form.cultivo_id} options={cultivos} onSelect={set('cultivo_id')} />
         <Input label="% Merma/pérdida" value={form.merma_porcentaje} onChangeText={set('merma_porcentaje')} keyboardType="decimal-pad" placeholder="5" />
         <Input label="Ubicación de almacén" value={form.almacen_ubicacion} onChangeText={set('almacen_ubicacion')} placeholder="Bodega, silo..." />
-        <Input label="Almacenado hasta" value={form.almacen_hasta} onChangeText={set('almacen_hasta')} placeholder="AAAA-MM-DD" />
+        <DateField label="Almacenado hasta" value={form.almacen_hasta} onChange={set('almacen_hasta')} opcional />
         <Input label="Observaciones" value={form.observaciones} onChangeText={set('observaciones')} multiline numberOfLines={3} />
         <Button title={saving ? 'Guardando...' : 'Guardar cosecha'} onPress={handleSave} loading={saving} icon="checkmark-circle" style={{ marginTop: Spacing.lg }} />
         <View style={{ height: 40 }} />

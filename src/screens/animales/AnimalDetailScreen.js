@@ -9,6 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { dbGet, dbQuery, dbRun, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Card, Button, SelectField } from '../../components/common';
+import { DateField } from '../../components/common/DateField';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { formatDate, formatNumber, plural, estadoAnimalLabel, especieAnimalEmoji, nowISO, todayISO, parseNumero, parseEntero } from '../../utils/helpers';
 
@@ -247,7 +248,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
               <Card style={{marginBottom:12}}>
                 <View style={{flexDirection:'row',gap:8}}>
                   <Fld label={`Peso (${animal.unidad_peso||'kg'})`} value={pesoF.peso} onChange={v=>setPesoF(p=>({...p,peso:v}))} keyboard="decimal-pad" placeholder="125.5" style={{flex:1}}/>
-                  <Fld label="Fecha" value={pesoF.fecha} onChange={v=>setPesoF(p=>({...p,fecha:v}))} placeholder="AAAA-MM-DD" style={{flex:1}}/>
+                  <DateField label="Fecha" value={pesoF.fecha} onChange={v=>setPesoF(p=>({...p,fecha:v}))} style={{flex:1}} />
                 </View>
                 <Button title="Guardar peso" onPress={guardarPeso} size="sm"/>
               </Card>
@@ -276,7 +277,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
               <Card style={{marginBottom:12}}>
                 <View style={{flexDirection:'row',gap:8}}>
                   <Fld label="Litros" value={ordF.litros} onChange={v=>setOrdF(p=>({...p,litros:v}))} keyboard="decimal-pad" placeholder="8.5" style={{flex:1}}/>
-                  <Fld label="Fecha" value={ordF.fecha} onChange={v=>setOrdF(p=>({...p,fecha:v}))} placeholder="AAAA-MM-DD" style={{flex:1}}/>
+                  <DateField label="Fecha" value={ordF.fecha} onChange={v=>setOrdF(p=>({...p,fecha:v}))} style={{flex:1}} />
                 </View>
                 <Text style={st.fldLbl}>Sesión</Text>
                 <View style={{flexDirection:'row',gap:8,marginBottom:10}}>
@@ -324,7 +325,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
                   ))}
                 </View>
                 <View style={{flexDirection:'row',gap:8}}>
-                  <Fld label="Fecha de servicio" value={repF.fecha_servicio} onChange={v=>setRepF(p=>({...p,fecha_servicio:v}))} placeholder="AAAA-MM-DD" style={{flex:1}}/>
+                  <DateField label="Fecha de servicio" value={repF.fecha_servicio} onChange={v=>setRepF(p=>({...p,fecha_servicio:v}))} style={{flex:1}} />
                   <Fld label="Toro / semen" value={repF.macho_descripcion} onChange={v=>setRepF(p=>({...p,macho_descripcion:v}))} placeholder="Toro Simón" style={{flex:1}}/>
                 </View>
                 <Fld label="Observaciones" value={repF.observaciones} onChange={v=>setRepF(p=>({...p,observaciones:v}))} placeholder="Ej: Se llevó al potrero 2 días"/>
@@ -372,7 +373,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
                   <Fld label="Aves presentes" value={postF.aves_presentes} onChange={v=>setPostF(p=>({...p,aves_presentes:v}))} keyboard="number-pad" placeholder={String(animal.cantidad||'')} style={{flex:1}}/>
                   <Fld label="Alimento (kg)" value={postF.alimento_kg} onChange={v=>setPostF(p=>({...p,alimento_kg:v}))} keyboard="decimal-pad" placeholder="5" style={{flex:1}}/>
                 </View>
-                <Fld label="Fecha" value={postF.fecha} onChange={v=>setPostF(p=>({...p,fecha:v}))} placeholder="AAAA-MM-DD"/>
+                <DateField label="Fecha" value={postF.fecha} onChange={v=>setPostF(p=>({...p,fecha:v}))} />
                 <Button title="Registrar postura" onPress={guardarPostura} size="sm"/>
               </Card>
             )}
@@ -403,13 +404,13 @@ export default function AnimalDetailScreen({ navigation, route }) {
             {showCamForm&&(
               <Card style={{marginBottom:12}}>
                 <View style={{flexDirection:'row',gap:8}}>
-                  <Fld label="Fecha de servicio" value={camF.fecha_servicio} onChange={v=>setCamF(p=>({...p,fecha_servicio:v}))} placeholder="AAAA-MM-DD" style={{flex:1}}/>
+                  <DateField label="Fecha de servicio" value={camF.fecha_servicio} onChange={v=>setCamF(p=>({...p,fecha_servicio:v}))} style={{flex:1}} />
                   <Fld label="Verraco" value={camF.verraco_descripcion||''} onChange={v=>setCamF(p=>({...p,verraco_descripcion:v}))} placeholder="Nombre" style={{flex:1}}/>
                 </View>
                 <Text style={st.hint}>📅 Parto probable calculado (+114 días)</Text>
                 <Text style={[st.fldLbl,{marginTop:8}]}>Si el parto ya ocurrió</Text>
                 <View style={{flexDirection:'row',gap:8}}>
-                  <Fld label="Fecha real del parto" value={camF.fecha_parto_real} onChange={v=>setCamF(p=>({...p,fecha_parto_real:v}))} placeholder="AAAA-MM-DD" style={{flex:1}}/>
+                  <DateField label="Fecha real del parto" value={camF.fecha_parto_real} onChange={v=>setCamF(p=>({...p,fecha_parto_real:v}))} opcional style={{flex:1}} />
                   <Fld label="Lechones vivos" value={camF.lechones_nacidos_vivos} onChange={v=>setCamF(p=>({...p,lechones_nacidos_vivos:v}))} keyboard="number-pad" placeholder="10" style={{flex:1}}/>
                 </View>
                 <Fld label="Lechones muertos" value={camF.lechones_nacidos_muertos} onChange={v=>setCamF(p=>({...p,lechones_nacidos_muertos:v}))} keyboard="number-pad" placeholder="0"/>
@@ -447,7 +448,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
                 <SelectField value={evtF.tipo} options={TIPOS_EVT} onSelect={v=>setEvtF(p=>({...p,tipo:v}))} style={{marginBottom:8}}/>
                 <Fld label="Título *" value={evtF.titulo} onChange={v=>setEvtF(p=>({...p,titulo:v}))} placeholder="Ej: Vacuna fiebre aftosa"/>
                 <Fld label="Descripción" value={evtF.descripcion} onChange={v=>setEvtF(p=>({...p,descripcion:v}))} placeholder="Detalles..."/>
-                <Fld label="Fecha" value={evtF.fecha} onChange={v=>setEvtF(p=>({...p,fecha:v}))} placeholder="AAAA-MM-DD"/>
+                <DateField label="Fecha" value={evtF.fecha} onChange={v=>setEvtF(p=>({...p,fecha:v}))} />
                 <ChkRow label="Este evento generó un gasto" val={evtF.genera_gasto} onPress={()=>setEvtF(p=>({...p,genera_gasto:!p.genera_gasto}))}/>
                 {evtF.genera_gasto&&(
                   <View style={{flexDirection:'row',gap:8,marginTop:8}}>

@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { dbGet, dbQuery, dbRun, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Card, Button } from '../../components/common';
+import { DateField } from '../../components/common/DateField';
 import { Colors, Spacing, BorderRadius } from '../../utils/theme';
 import { formatDate, formatCurrency, tipoPersonaLabel, nowISO, todayISO, parseNumero } from '../../utils/helpers';
 
@@ -228,8 +229,7 @@ export default function PersonaDetailScreen({ navigation, route }) {
                 <Fld label="Descripción de la labor *" value={laborF.descripcion}
                   onChange={v=>setLaborF(p=>({...p,descripcion:v}))} placeholder="Ej: Desmonte lote 2"/>
                 <View style={{flexDirection:'row',gap:8}}>
-                  <Fld label="Fecha" value={laborF.fecha} onChange={v=>setLaborF(p=>({...p,fecha:v}))}
-                    placeholder="AAAA-MM-DD" style={{flex:1}}/>
+                  <DateField label="Fecha" value={laborF.fecha} onChange={v=>setLaborF(p=>({...p,fecha:v}))} style={{flex:1}} />
                   <Fld label="Horas" value={laborF.horas} onChange={v=>setLaborF(p=>({...p,horas:v}))}
                     keyboard="decimal-pad" placeholder="8" style={{flex:1}}/>
                 </View>
@@ -281,8 +281,7 @@ export default function PersonaDetailScreen({ navigation, route }) {
                 <View style={{flexDirection:'row',gap:8}}>
                   <Fld label="Valor $" value={pagoF.valor} onChange={v=>setPagoF(p=>({...p,valor:v}))}
                     keyboard="decimal-pad" placeholder="200000" style={{flex:1}}/>
-                  <Fld label="Fecha" value={pagoF.fecha} onChange={v=>setPagoF(p=>({...p,fecha:v}))}
-                    placeholder="AAAA-MM-DD" style={{flex:1}}/>
+                  <DateField label="Fecha" value={pagoF.fecha} onChange={v=>setPagoF(p=>({...p,fecha:v}))} style={{flex:1}} />
                 </View>
                 <Text style={s.fldLbl}>Método de pago</Text>
                 <View style={{flexDirection:'row',gap:8,marginBottom:10}}>

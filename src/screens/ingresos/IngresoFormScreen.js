@@ -4,6 +4,7 @@ import { Alert, ScrollView, View, KeyboardAvoidingView, Platform } from 'react-n
 import { insertRecord, updateRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
+import { DateField } from '../../components/common/DateField';
 import { Colors, Spacing } from '../../utils/theme';
 import { todayISO, nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
 
@@ -66,7 +67,7 @@ export default function IngresoFormScreen({ navigation, route }) {
           <Input label="Unidad" value={form.unidad} onChangeText={set('unidad')} placeholder="kg" style={{ flex: 1 }} />
         </View>
         <Input label="Precio unitario" value={form.precio_unitario} onChangeText={set('precio_unitario')} keyboardType="decimal-pad" placeholder="1200" />
-        <Input label="Fecha *" value={form.fecha} onChangeText={set('fecha')} placeholder="AAAA-MM-DD" />
+        <DateField label="Fecha *" value={form.fecha} onChange={set('fecha')} />
         <Input label="Comprador" value={form.comprador} onChangeText={set('comprador')} placeholder="Nombre del comprador" />
         <Input label="Notas" value={form.notas} onChangeText={set('notas')} multiline numberOfLines={3} />
         <Button title={saving ? 'Guardando...' : 'Guardar ingreso'} onPress={handleSave} loading={saving} icon="checkmark-circle" style={{ marginTop: Spacing.lg }} />

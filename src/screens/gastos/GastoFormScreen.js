@@ -5,6 +5,7 @@ import { dbQuery, insertRecord, updateRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
+import { DateField } from '../../components/common/DateField';
 import { Colors, Spacing } from '../../utils/theme';
 import { todayISO, nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
 
@@ -88,7 +89,7 @@ export default function GastoFormScreen({ navigation, route }) {
           <Input label="Cantidad" value={form.cantidad} onChangeText={set('cantidad')} keyboardType="decimal-pad" placeholder="5" style={{ flex: 0.6, marginLeft: 8 }} />
           <Input label="Unidad" value={form.unidad_cantidad} onChangeText={set('unidad_cantidad')} placeholder="kg" style={{ flex: 0.6, marginLeft: 8 }} />
         </View>
-        <Input label="Fecha *" value={form.fecha} onChangeText={set('fecha')} placeholder="AAAA-MM-DD" />
+        <DateField label="Fecha *" value={form.fecha} onChange={set('fecha')} />
         <Input label="Proveedor" value={form.proveedor} onChangeText={set('proveedor')} placeholder="Nombre del proveedor" />
         <SelectField label="Cultivo asociado" value={form.cultivo_id} options={cultivos} onSelect={set('cultivo_id')} />
         <SelectField label="Animal asociado" value={form.animal_id} options={animales} onSelect={set('animal_id')} />

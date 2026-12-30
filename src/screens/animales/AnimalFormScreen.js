@@ -5,6 +5,7 @@ import { dbGet, insertRecord, updateRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
+import { DateField } from '../../components/common/DateField';
 import { Colors, Spacing } from '../../utils/theme';
 import { todayISO, nowISO, parseNumero, parseEntero, numeroATexto } from '../../utils/helpers';
 
@@ -82,7 +83,7 @@ export default function AnimalFormScreen({ navigation, route }) {
           <Input label="Cantidad" value={form.cantidad} onChangeText={set('cantidad')} keyboardType="numeric" style={{ flex: 1 }} />
           <SelectField label="Etapa" value={form.etapa_vida} options={ETAPAS} onSelect={set('etapa_vida')} style={{ flex: 1, marginLeft: 8 }} />
         </View>
-        <Input label="Fecha de ingreso" value={form.fecha_ingreso} onChangeText={set('fecha_ingreso')} placeholder="AAAA-MM-DD" />
+        <DateField label="Fecha de ingreso" value={form.fecha_ingreso} onChange={set('fecha_ingreso')} opcional />
         <View style={styles.row}>
           <Input label="Peso promedio" value={form.peso_promedio} onChangeText={set('peso_promedio')} keyboardType="decimal-pad" style={{ flex: 1 }} />
           <SelectField label="Unidad" value={form.unidad_peso} options={UNIDADES_PESO} onSelect={set('unidad_peso')} style={{ flex: 1, marginLeft: 8 }} />

@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { dbGet, dbQuery, dbRun, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Card, Button, SelectField } from '../../components/common';
+import { DateField } from '../../components/common/DateField';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { formatDate, estadoCultivoLabel, unidadCultivoLabel, formatNumber, formatCurrency, nowISO, todayISO, parseNumero } from '../../utils/helpers';
 
@@ -183,9 +184,7 @@ export default function CultivoDetailScreen({ navigation, route }) {
               placeholder="Detalles adicionales..." multiline textAlignVertical="top" />
 
             <Text style={styles.fldLbl}>Fecha</Text>
-            <TextInput style={[styles.fld, { marginBottom: 10 }]}
-              value={evtForm.fecha} onChangeText={v => setEvtForm(p => ({ ...p, fecha: v }))}
-              placeholder="AAAA-MM-DD" />
+            <DateField value={evtForm.fecha} onChange={v => setEvtForm(p => ({ ...p, fecha: v }))} compacto style={{ marginBottom: 10 }} />
 
             <TouchableOpacity style={styles.chkRow}
               onPress={() => setEvtForm(p => ({ ...p, genera_gasto: !p.genera_gasto }))}>

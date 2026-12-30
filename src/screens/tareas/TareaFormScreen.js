@@ -4,6 +4,7 @@ import { Alert, ScrollView, View, KeyboardAvoidingView, Platform } from 'react-n
 import { dbQuery, insertRecord, updateRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
+import { DateField } from '../../components/common/DateField';
 import { Colors, Spacing } from '../../utils/theme';
 import { todayISO, nowISO } from '../../utils/helpers';
 
@@ -78,7 +79,7 @@ export default function TareaFormScreen({ navigation, route }) {
         <Input label="Título *" value={form.titulo} onChangeText={set('titulo')} placeholder="Ej: Riego lote maíz" />
         <SelectField label="Tipo de tarea" value={form.tipo} options={TIPOS} onSelect={set('tipo')} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Input label="Fecha *" value={form.fecha} onChangeText={set('fecha')} placeholder="AAAA-MM-DD" style={{ flex: 1 }} />
+          <DateField label="Fecha *" value={form.fecha} onChange={set('fecha')} style={{ flex: 1 }} />
           <Input label="Hora" value={form.hora} onChangeText={set('hora')} placeholder="08:00" style={{ flex: 1 }} />
         </View>
         <SelectField label="Prioridad" value={form.prioridad} options={PRIORIDADES} onSelect={set('prioridad')} />

@@ -4,6 +4,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, TextInput 
 import { Ionicons } from '@expo/vector-icons';
 import { dbQuery, dbGet, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
+import { DateField } from '../../components/common/DateField';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { formatDate, nowISO, todayISO, parseEntero } from '../../utils/helpers';
 
@@ -103,11 +104,11 @@ export default function PorcicolaScreen({ navigation }) {
           <View style={{flexDirection:'row',gap:8,marginBottom:10}}>
             <View style={{flex:1}}>
               <Text style={s.fldLbl}>Fecha de servicio</Text>
-              <TextInput style={s.fld} value={f.fecha_servicio} onChangeText={v=>setF(p=>({...p,fecha_servicio:v}))} placeholder="AAAA-MM-DD" placeholderTextColor={Colors.textMuted}/>
+              <DateField value={f.fecha_servicio} onChange={v=>setF(p=>({...p,fecha_servicio:v}))} compacto />
             </View>
             <View style={{flex:1}}>
               <Text style={s.fldLbl}>Fecha real del parto</Text>
-              <TextInput style={s.fld} value={f.fecha_parto_real} onChangeText={v=>setF(p=>({...p,fecha_parto_real:v}))} placeholder="Si ya ocurrió" placeholderTextColor={Colors.textMuted}/>
+              <DateField value={f.fecha_parto_real} onChange={v=>setF(p=>({...p,fecha_parto_real:v}))} placeholder="Si ya ocurrió" opcional compacto />
             </View>
           </View>
           <View style={{flexDirection:'row',gap:8,marginBottom:12}}>

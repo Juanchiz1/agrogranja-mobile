@@ -5,6 +5,7 @@ import { dbGet, insertRecord, updateRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
+import { DateField } from '../../components/common/DateField';
 import { Colors, Spacing } from '../../utils/theme';
 import { nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
 
@@ -87,7 +88,7 @@ export default function PersonaFormScreen({ navigation, route }) {
               <Input label="Valor jornal ($)" value={form.valor_jornal} onChangeText={set('valor_jornal')} keyboardType="decimal-pad" style={{ flex: 1 }} />
               <Input label="Salario mensual ($)" value={form.valor_mensual} onChangeText={set('valor_mensual')} keyboardType="decimal-pad" style={{ flex: 1 }} />
             </View>
-            <Input label="Fecha de ingreso" value={form.fecha_ingreso} onChangeText={set('fecha_ingreso')} placeholder="AAAA-MM-DD" />
+            <DateField label="Fecha de ingreso" value={form.fecha_ingreso} onChange={set('fecha_ingreso')} opcional />
             <Input label="Labores que realiza" value={form.labores} onChangeText={set('labores')} placeholder="Siembra, fumigación, ordeño..." />
           </>
         )}

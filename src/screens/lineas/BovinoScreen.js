@@ -4,6 +4,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, TextInput 
 import { Ionicons } from '@expo/vector-icons';
 import { dbQuery, dbGet, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
+import { DateField } from '../../components/common/DateField';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { formatDate, formatNumber, nowISO, todayISO, parseNumero } from '../../utils/helpers';
 
@@ -115,8 +116,7 @@ export default function BovinoScreen({ navigation }) {
             </View>
             <View style={{flex:1}}>
               <Text style={s.fldLbl}>Fecha</Text>
-              <TextInput style={s.fld} value={ordF.fecha} onChangeText={v=>setOrdF(p=>({...p,fecha:v}))}
-                placeholder="AAAA-MM-DD" placeholderTextColor={Colors.textMuted}/>
+              <DateField value={ordF.fecha} onChange={v=>setOrdF(p=>({...p,fecha:v}))} compacto />
             </View>
           </View>
 

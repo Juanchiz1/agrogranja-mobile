@@ -5,6 +5,7 @@ import { dbGet, insertRecord, updateRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
+import { DateField } from '../../components/common/DateField';
 import { Colors, Spacing } from '../../utils/theme';
 import { todayISO, nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
 
@@ -111,8 +112,7 @@ export default function CultivoFormScreen({ navigation, route }) {
         <Input label="Nombre / Lote *" value={form.nombre} onChangeText={set('nombre')}
           placeholder="Ej: Maíz Amarillo Lote 1" />
 
-        <Input label="Fecha de siembra *" value={form.fecha_siembra} onChangeText={set('fecha_siembra')}
-          placeholder="AAAA-MM-DD" keyboardType="numeric" />
+        <DateField label="Fecha de siembra *" value={form.fecha_siembra} onChange={set('fecha_siembra')} />
 
         <View style={styles.row}>
           <Input label="Área" value={form.area} onChangeText={set('area')}

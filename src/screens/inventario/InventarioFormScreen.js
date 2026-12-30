@@ -5,6 +5,7 @@ import { dbGet, insertRecord, updateRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
+import { DateField } from '../../components/common/DateField';
 import { Colors, Spacing } from '../../utils/theme';
 import { nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
 
@@ -73,7 +74,7 @@ export default function InventarioFormScreen({ navigation, route }) {
         </View>
         <Input label="Precio unitario ($)" value={form.precio_unitario} onChangeText={set('precio_unitario')} keyboardType="decimal-pad" placeholder="8500" />
         <Input label="Proveedor" value={form.proveedor} onChangeText={set('proveedor')} placeholder="AgroSemillas SAS" />
-        <Input label="Fecha de vencimiento" value={form.fecha_vencimiento} onChangeText={set('fecha_vencimiento')} placeholder="AAAA-MM-DD" />
+        <DateField label="Fecha de vencimiento" value={form.fecha_vencimiento} onChange={set('fecha_vencimiento')} opcional />
         <Input label="Ubicación" value={form.ubicacion} onChangeText={set('ubicacion')} placeholder="Bodega, estante A..." />
         <SelectField label="Uso principal" value={form.uso_principal} options={USOS} onSelect={set('uso_principal')} />
         <Input label="Notas" value={form.notas} onChangeText={set('notas')} multiline numberOfLines={3} />

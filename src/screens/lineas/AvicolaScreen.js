@@ -4,6 +4,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, TextInput 
 import { Ionicons } from '@expo/vector-icons';
 import { dbQuery, dbGet, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
+import { DateField } from '../../components/common/DateField';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { formatDate, nowISO, todayISO, parseNumero, parseEntero } from '../../utils/helpers';
 
@@ -123,8 +124,7 @@ export default function AvicolaScreen({ navigation }) {
             </View>
             <View style={{flex:1}}>
               <Text style={s.fldLbl}>Fecha</Text>
-              <TextInput style={s.fld} value={f.fecha} onChangeText={v=>setF(p=>({...p,fecha:v}))}
-                placeholder="AAAA-MM-DD" placeholderTextColor={Colors.textMuted}/>
+              <DateField value={f.fecha} onChange={v=>setF(p=>({...p,fecha:v}))} compacto />
             </View>
           </View>
           <TouchableOpacity style={[s.guardarBtn,{backgroundColor:'#F39C12'}]} onPress={guardar}>
