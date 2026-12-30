@@ -6,8 +6,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { dbQuery } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { EmptyState } from '../../components/common';
+import { IconoCaja, iconoEspecie } from '../../components/common/Icono';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { estadoAnimalLabel, especieAnimalEmoji, formatNumber } from '../../utils/helpers';
+import { estadoAnimalLabel, formatNumber, plural } from '../../utils/helpers';
 
 const ESTADO_COLORS = { activo: Colors.success, vendido: Colors.info, muerte: Colors.danger };
 
@@ -39,23 +40,25 @@ export default function AnimalesScreen({ navigation }) {
         {item.foto ? (
           <Image source={{ uri: item.foto }} style={styles.foto} />
         ) : (
-          <View style={[styles.iconWrap, { backgroundColor: ec + '18' }]}>
-            <Text style={styles.emoji}>{especieAnimalEmoji(item.especie)}</Text>
-            {item.favorito === 1 && <Text style={styles.star}>⭐</Text>}
-          </View>
+          <IconoCaja name={iconoEspecie(item.especie)} size={52} />
         )}
         <View style={styles.body}>
           <View style={styles.titleRow}>
             <Text style={styles.nombre} numberOfLines={1}>{item.nombre_lote || item.especie}</Text>
+            {item.favorito === 1 && <Ionicons name="star" size={14} color={Colors.accent} />}
             <View style={[styles.badge, { backgroundColor: ec + '20' }]}>
               <Text style={[styles.badgeTxt, { color: ec }]}>{estadoAnimalLabel[item.estado] || item.estado}</Text>
             </View>
           </View>
           <Text style={styles.especie}>{item.especie}</Text>
           <View style={styles.meta}>
-            {item.cantidad > 1 && <Text style={styles.metaTxt}>👥 {item.cantidad}</Text>}
-            {item.peso_promedio ? <Text style={styles.metaTxt}>⚖️ {formatNumber(item.peso_promedio)} {item.unidad_peso}</Text> : null}
-            {item.ubicacion ? <Text style={styles.metaTxt}>📍 {item.ubicacion}</Text> : null}
+            <Text style={styles.metaTxt} numberOfLines={1}>
+              {[
+                item.cantidad > 1 && plural(item.cantidad, 'animal', 'animales'),
+                item.peso_promedio && `${formatNumber(item.peso_promedio)} ${item.unidad_peso}`,
+                item.ubicacion,
+              ].filter(Boolean).join(' · ')}
+            </Text>
           </View>
         </View>
         <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
@@ -118,5 +121,5 @@ const styles = StyleSheet.create({
   especie: { fontSize: 13, color: Colors.textMuted, marginBottom: 4 },
   meta: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   metaTxt: { fontSize: 12, color: Colors.textMuted },
-  fab: { position: 'absolute', right: Spacing.base, bottom: Spacing.xl, width: 56, height: 56, borderRadius: 28, backgroundColor: Colors.animales, alignItems: 'center', justifyContent: 'center', ...Shadows.large },
+  fab: { position: 'absolute', right: Spacing.base, bottom: Spacing.xl, width: 56, height: 56, borderRadius: 28, backgroundColor: Colors.secondary, alignItems: 'center', justifyContent: 'center', ...Shadows.large },
 });

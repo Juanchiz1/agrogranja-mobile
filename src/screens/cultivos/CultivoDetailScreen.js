@@ -7,31 +7,27 @@ import { dbGet, dbQuery, dbRun, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Card, Button, SelectField } from '../../components/common';
 import { DateField } from '../../components/common/DateField';
+import { Icono, ICONO_EVENTO } from '../../components/common/Icono';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { formatDate, estadoCultivoLabel, unidadCultivoLabel, formatNumber, formatCurrency, nowISO, todayISO, parseNumero } from '../../utils/helpers';
 
 const ESTADO_COLORS = { activo: Colors.success, cosechado: Colors.warning, vendido: Colors.info };
 
 const TIPOS_EVENTO = [
-  { value: 'aplicacion', label: '🧪 Aplicación de insumo' },
-  { value: 'riego', label: '💧 Riego' },
-  { value: 'fertilizacion', label: '🌱 Fertilización' },
-  { value: 'fumigacion', label: '🌿 Fumigación' },
-  { value: 'poda', label: '✂️ Poda' },
-  { value: 'siembra', label: '🌾 Resiembra/trasplante' },
-  { value: 'plaga', label: '🐛 Plaga detectada' },
-  { value: 'enfermedad', label: '🤒 Enfermedad' },
-  { value: 'cambio_estado', label: '🔄 Cambio de estado' },
-  { value: 'cosecha_parcial', label: '🌾 Cosecha parcial' },
-  { value: 'nota', label: '📝 Nota general' },
-  { value: 'otro', label: '📋 Otro' },
+  { value: 'aplicacion', label: 'Aplicación de insumo' },
+  { value: 'riego', label: 'Riego' },
+  { value: 'fertilizacion', label: 'Fertilización' },
+  { value: 'fumigacion', label: 'Fumigación' },
+  { value: 'poda', label: 'Poda' },
+  { value: 'siembra', label: 'Resiembra/trasplante' },
+  { value: 'plaga', label: 'Plaga detectada' },
+  { value: 'enfermedad', label: 'Enfermedad' },
+  { value: 'cambio_estado', label: 'Cambio de estado' },
+  { value: 'cosecha_parcial', label: 'Cosecha parcial' },
+  { value: 'nota', label: 'Nota general' },
+  { value: 'otro', label: 'Otro' },
 ];
 
-const EVT_EMOJI = {
-  aplicacion:'🧪', riego:'💧', fertilizacion:'🌱', fumigacion:'🌿',
-  poda:'✂️', siembra:'🌾', plaga:'🐛', enfermedad:'🤒',
-  cambio_estado:'🔄', cosecha_parcial:'🌾', nota:'📝', otro:'📋',
-};
 
 export default function CultivoDetailScreen({ navigation, route }) {
   const { id } = route.params;
@@ -95,7 +91,7 @@ export default function CultivoDetailScreen({ navigation, route }) {
     setEvtForm({ tipo: 'nota', titulo: '', descripcion: '', fecha: todayISO(), genera_gasto: false, valor_gasto: '', proveedor: '' });
     setShowEvt(false);
     loadData();
-    Alert.alert('✅ Guardado', evtForm.genera_gasto && evtForm.valor_gasto ? 'Evento y gasto registrados.' : 'Evento registrado.');
+    Alert.alert('Listo', evtForm.genera_gasto && evtForm.valor_gasto ? 'Evento y gasto registrados.' : 'Evento registrado.');
   };
 
   if (!cultivo) return null;
@@ -107,8 +103,8 @@ export default function CultivoDetailScreen({ navigation, route }) {
       {cultivo.imagen ? (
         <Image source={{ uri: cultivo.imagen }} style={styles.foto} resizeMode="cover" />
       ) : (
-        <View style={[styles.banner, { backgroundColor: estadoColor }]}>
-          <Text style={styles.bannerEmoji}>🌱</Text>
+        <View style={styles.banner}>
+          <Icono name="sprout" size={60} color={Colors.white} />
         </View>
       )}
 
@@ -144,7 +140,7 @@ export default function CultivoDetailScreen({ navigation, route }) {
 
         {cultivo.notas ? (
           <Card style={{ marginBottom: Spacing.md }}>
-            <Text style={styles.notasLbl}>📝 Notas</Text>
+            <Text style={styles.notasLbl}>Notas</Text>
             <Text style={styles.notasTxt}>{cultivo.notas}</Text>
           </Card>
         ) : null}
@@ -158,7 +154,7 @@ export default function CultivoDetailScreen({ navigation, route }) {
 
         {/* Historial de eventos */}
         <View style={styles.sectionRow}>
-          <Text style={styles.sectionTitle}>📋 Historial del cultivo</Text>
+          <Text style={styles.sectionTitle}>Historial del cultivo</Text>
           <TouchableOpacity onPress={() => setShowEvt(!showEvt)} style={styles.addBtn}>
             <Ionicons name={showEvt ? 'close' : 'add'} size={20} color={Colors.white} />
           </TouchableOpacity>
@@ -227,7 +223,7 @@ export default function CultivoDetailScreen({ navigation, route }) {
               <View key={evt.id} style={styles.tlItem}>
                 <View style={styles.tlLeft}>
                   <View style={styles.tlDot}>
-                    <Text style={styles.tlEmoji}>{EVT_EMOJI[evt.tipo] || '📋'}</Text>
+                    <Icono name={ICONO_EVENTO[evt.tipo] || ICONO_EVENTO.otro} size={18} />
                   </View>
                   {i < eventos.length - 1 && <View style={styles.tlLine} />}
                 </View>
@@ -257,7 +253,7 @@ export default function CultivoDetailScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   foto: { width: '100%', height: 220 },
-  banner: { height: 130, alignItems: 'center', justifyContent: 'center' },
+  banner: { backgroundColor: Colors.primaryLight, height: 130, alignItems: 'center', justifyContent: 'center' },
   bannerEmoji: { fontSize: 60 },
   content: { padding: Spacing.base },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginBottom: Spacing.lg },

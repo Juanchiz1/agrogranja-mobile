@@ -123,9 +123,9 @@ export const prioridadColor = {
 };
 
 export const tipoTareaLabel = {
-  riego: '💧 Riego', fertilizacion: '🌱 Fertilización', fumigacion: '🌿 Fumigación',
-  cosecha: '🌾 Cosecha', poda: '✂️ Poda', vacunacion: '💉 Vacunación',
-  visita_veterinario: '🩺 Veterinario', siembra: '🌱 Siembra', otro: '📋 Otro',
+  riego: 'Riego', fertilizacion: 'Fertilización', fumigacion: 'Fumigación',
+  cosecha: 'Cosecha', poda: 'Poda', vacunacion: 'Vacunación',
+  visita_veterinario: 'Veterinario', siembra: 'Siembra', otro: 'Otro',
 };
 
 export const destinoCosechaLabel = {
@@ -141,26 +141,6 @@ export const unidadSingular = (u) => ({
 
 export const unidadCultivoLabel = {
   hectareas: 'ha', metros2: 'm²', fanegadas: 'fan.', lotes: 'lotes',
-};
-
-export const categoriaGastoEmoji = {
-  'Semillas': '🌱', 'Fertilizantes': '🧪', 'Plaguicidas': '🌿',
-  'Mano de obra': '👷', 'Veterinario': '🩺', 'Alimento animal': '🌾',
-  'Medicamentos animales': '💊', 'Herramientas': '🔧', 'Transporte': '🚛',
-  'Servicios': '💡', 'Arriendo': '🏠', 'Impuestos': '📋', 'Otro': '📦',
-};
-
-export const especieAnimalEmoji = (especie) => {
-  const e = (especie || '').toLowerCase();
-  if (e.includes('bovino') || e.includes('vaca') || e.includes('res')) return '🐄';
-  if (e.includes('cerdo') || e.includes('porcino')) return '🐷';
-  if (e.includes('gallina') || e.includes('pollo') || e.includes('aviar')) return '🐔';
-  if (e.includes('cabra') || e.includes('oveja')) return '🐐';
-  if (e.includes('conejo')) return '🐰';
-  if (e.includes('pato') || e.includes('ganso')) return '🦆';
-  if (e.includes('pez') || e.includes('tilapia') || e.includes('trucha')) return '🐟';
-  if (e.includes('abeja')) return '🐝';
-  return '🐾';
 };
 
 export const generateLocalId = () =>

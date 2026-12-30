@@ -45,6 +45,9 @@ const H = (title) => ({
   headerTitleStyle: { fontWeight: '700', fontSize: 16 },
 });
 
+// Secciones de Finanzas: cambian entre sí sin animación y con pestañas propias
+const HF = (title) => ({ ...H(title), animation: 'none', headerBackVisible: false, headerLeft: () => null });
+
 // ── Inicio ────────────────────────────────────────────────
 const InicioStack = () => (
   <Stack.Navigator>
@@ -57,7 +60,7 @@ const InicioStack = () => (
 const CultivosStack = () => (
   <Stack.Navigator>
     <Stack.Screen name="CultivosList" component={CultivosScreen}
-      options={H('🌱 Cultivos')} />
+      options={H('Cultivos')} />
     <Stack.Screen name="CultivoDetail" component={CultivoDetailScreen}
       options={H('Detalle del cultivo')} />
     <Stack.Screen name="CultivoForm" component={CultivoFormScreen}
@@ -69,7 +72,7 @@ const CultivosStack = () => (
 const AnimalesStack = () => (
   <Stack.Navigator>
     <Stack.Screen name="AnimalesList" component={AnimalesScreen}
-      options={H('🐾 Animales')} />
+      options={H('Animales')} />
     <Stack.Screen name="AnimalDetail" component={AnimalDetailScreen}
       options={H('Detalle del animal')} />
     <Stack.Screen name="AnimalForm" component={AnimalFormScreen}
@@ -80,53 +83,53 @@ const AnimalesStack = () => (
 // ── Finanzas ──────────────────────────────────────────────
 const FinanzasStack = () => (
   <Stack.Navigator>
-    <Stack.Screen name="Gastos" component={GastosScreen} options={H('💸 Gastos')} />
+    <Stack.Screen name="Gastos" component={GastosScreen} options={HF('Gastos')} />
     <Stack.Screen name="GastoForm" component={GastoFormScreen}
       options={({ route }) => H(route.params?.gasto ? 'Editar gasto' : 'Nuevo gasto')} />
-    <Stack.Screen name="Ingresos" component={IngresosScreen} options={H('💰 Ingresos')} />
+    <Stack.Screen name="Ingresos" component={IngresosScreen} options={HF('Ingresos')} />
     <Stack.Screen name="IngresoForm" component={IngresoFormScreen}
       options={({ route }) => H(route.params?.ingreso ? 'Editar ingreso' : 'Nuevo ingreso')} />
-    <Stack.Screen name="Cosechas" component={CosechasScreen} options={H('🌾 Cosechas')} />
+    <Stack.Screen name="Cosechas" component={CosechasScreen} options={HF('Cosechas')} />
     <Stack.Screen name="CosechaForm" component={CosechaFormScreen}
       options={({ route }) => H(route.params?.cosecha ? 'Editar cosecha' : 'Nueva cosecha')} />
-    <Stack.Screen name="Reportes" component={ReportesScreen} options={H('📊 Reportes')} />
+    <Stack.Screen name="Reportes" component={ReportesScreen} options={HF('Reportes')} />
   </Stack.Navigator>
 );
 
 // ── Más (módulos secundarios) ─────────────────────────────
 const MasStack = () => (
   <Stack.Navigator>
-    <Stack.Screen name="MasMenu" component={MasScreen} options={H('Más módulos')} />
+    <Stack.Screen name="MasMenu" component={MasScreen} options={H('Más')} />
     {/* Inventario */}
-    <Stack.Screen name="Inventario" component={InventarioScreen} options={H('📦 Inventario')} />
+    <Stack.Screen name="Inventario" component={InventarioScreen} options={H('Inventario')} />
     <Stack.Screen name="InventarioDetail" component={InventarioDetailScreen} options={H('Detalle del producto')} />
     <Stack.Screen name="InventarioForm" component={InventarioFormScreen}
       options={({ route }) => H(route.params?.id ? 'Editar producto' : 'Nuevo producto')} />
     {/* Tareas */}
-    <Stack.Screen name="Tareas" component={TareasScreen} options={H('📋 Tareas')} />
+    <Stack.Screen name="Tareas" component={TareasScreen} options={H('Tareas')} />
     <Stack.Screen name="TareaForm" component={TareaFormScreen}
       options={({ route }) => H(route.params?.tarea ? 'Editar tarea' : 'Nueva tarea')} />
     {/* Personas */}
-    <Stack.Screen name="Personas" component={PersonasScreen} options={H('👥 Personas')} />
+    <Stack.Screen name="Personas" component={PersonasScreen} options={H('Personas')} />
     <Stack.Screen name="PersonaDetail" component={PersonaDetailScreen} options={H('Detalle de la persona')} />
     <Stack.Screen name="PersonaForm" component={PersonaFormScreen}
       options={({ route }) => H(route.params?.id ? 'Editar persona' : 'Nueva persona')} />
     {/* Duplicados para acceso desde Más */}
-    <Stack.Screen name="CosechasMas" component={CosechasScreen} options={H('🌾 Cosechas')} />
+    <Stack.Screen name="CosechasMas" component={CosechasScreen} options={H('Cosechas')} />
     <Stack.Screen name="CosechaFormMas" component={CosechaFormScreen}
       options={({ route }) => H(route.params?.cosecha ? 'Editar cosecha' : 'Nueva cosecha')} />
-    <Stack.Screen name="IngresosMas" component={IngresosScreen} options={H('💰 Ingresos')} />
+    <Stack.Screen name="IngresosMas" component={IngresosScreen} options={H('Ingresos')} />
     <Stack.Screen name="IngresoFormMas" component={IngresoFormScreen}
       options={({ route }) => H(route.params?.ingreso ? 'Editar ingreso' : 'Nuevo ingreso')} />
-    <Stack.Screen name="ReportesMas" component={ReportesScreen} options={H('📊 Reportes')} />
+    <Stack.Screen name="ReportesMas" component={ReportesScreen} options={H('Reportes')} />
     {/* Líneas productivas */}
-    <Stack.Screen name="LineasMenu" component={LineasScreen} options={H('🌾 Mis líneas productivas')} />
-    <Stack.Screen name="LineasBovino" component={BovinoScreen} options={H('🐄 Módulo Bovino')} />
-    <Stack.Screen name="LineasAvicola" component={AvicolaScreen} options={H('🐔 Módulo Avícola')} />
-    <Stack.Screen name="LineasPorcino" component={PorcicolaScreen} options={H('🐷 Módulo Porcícola')} />
+    <Stack.Screen name="LineasMenu" component={LineasScreen} options={H('Mis líneas productivas')} />
+    <Stack.Screen name="LineasBovino" component={BovinoScreen} options={H('Módulo Bovino')} />
+    <Stack.Screen name="LineasAvicola" component={AvicolaScreen} options={H('Módulo Avícola')} />
+    <Stack.Screen name="LineasPorcino" component={PorcicolaScreen} options={H('Módulo Porcícola')} />
     {/* Perfil y encuesta */}
     <Stack.Screen name="Perfil" component={PerfilScreen} options={H('Mi perfil')} />
-    <Stack.Screen name="Encuesta" component={EncuestaScreen} options={H('📋 Encuesta de impacto')} />
+    <Stack.Screen name="Encuesta" component={EncuestaScreen} options={H('Encuesta de impacto')} />
   </Stack.Navigator>
 );
 

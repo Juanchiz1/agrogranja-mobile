@@ -6,11 +6,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { dbQuery } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { EmptyState } from '../../components/common';
+import { IconoCaja, ICONO_PERSONA } from '../../components/common/Icono';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { tipoPersonaLabel } from '../../utils/helpers';
 
 const TIPO_COLORS = { trabajador: Colors.personas, proveedor: Colors.inventario, comprador: Colors.success, vecino: Colors.textMuted, familiar: Colors.accent, contacto: Colors.tareas, otro: Colors.textMuted };
-const TIPO_EMOJI = { trabajador: '👷', proveedor: '🏪', comprador: '🤝', vecino: '🏠', familiar: '👨‍👩‍👧', contacto: '📇', otro: '👤' };
 
 export default function PersonasScreen({ navigation }) {
   const { usuario } = useAuth();
@@ -41,19 +41,17 @@ export default function PersonasScreen({ navigation }) {
         {item.foto ? (
           <Image source={{ uri: item.foto }} style={styles.foto} />
         ) : (
-          <View style={[styles.avatar, { backgroundColor: color + '20' }]}>
-            <Text style={styles.avatarEmoji}>{TIPO_EMOJI[item.tipo] || '👤'}</Text>
-          </View>
+          <IconoCaja name={ICONO_PERSONA[item.tipo]} size={48} />
         )}
         <View style={styles.body}>
           <View style={styles.titleRow}>
             <Text style={styles.nombre} numberOfLines={1}>{item.nombre}</Text>
-            {item.favorito === 1 && <Text>⭐</Text>}
+            {item.favorito === 1 && <Ionicons name="star" size={14} color={Colors.accent} />}
           </View>
           <View style={[styles.tipoBadge, { backgroundColor: color + '15' }]}>
             <Text style={[styles.tipoTxt, { color }]}>{tipoPersonaLabel[item.tipo] || item.tipo}</Text>
           </View>
-          {item.telefono ? <Text style={styles.tel}>📞 {item.telefono}</Text> : null}
+          {item.telefono ? <Text style={styles.tel}>{item.telefono}</Text> : null}
           {item.cargo ? <Text style={styles.cargo}>{item.cargo}</Text> : null}
         </View>
         {!item.activo && <View style={styles.inactivo}><Text style={styles.inactivoTxt}>Inactivo</Text></View>}
@@ -97,7 +95,7 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, fontSize: 15, color: Colors.textPrimary },
   filtros: { flexDirection: 'row', gap: 8, paddingHorizontal: Spacing.base, marginBottom: Spacing.md, flexWrap: 'wrap' },
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: BorderRadius.full, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
-  chipActive: { backgroundColor: Colors.personas, borderColor: Colors.personas },
+  chipActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
   chipTxt: { fontSize: 12, color: Colors.textSecondary, fontWeight: '600' },
   chipTxtActive: { color: Colors.white },
   list: { paddingHorizontal: Spacing.base, paddingBottom: 100 },
@@ -114,5 +112,5 @@ const styles = StyleSheet.create({
   cargo: { fontSize: 12, color: Colors.textSecondary },
   inactivo: { backgroundColor: Colors.textMuted+'20', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, marginRight: 4 },
   inactivoTxt: { fontSize: 11, color: Colors.textMuted, fontWeight: '600' },
-  fab: { position: 'absolute', right: Spacing.base, bottom: Spacing.xl, width: 56, height: 56, borderRadius: 28, backgroundColor: Colors.personas, alignItems: 'center', justifyContent: 'center', ...Shadows.large },
+  fab: { position: 'absolute', right: Spacing.base, bottom: Spacing.xl, width: 56, height: 56, borderRadius: 28, backgroundColor: Colors.secondary, alignItems: 'center', justifyContent: 'center', ...Shadows.large },
 });

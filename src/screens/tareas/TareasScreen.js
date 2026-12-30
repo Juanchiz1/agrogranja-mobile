@@ -145,7 +145,7 @@ export default function TareasScreen({ navigation }) {
               {formatDate(item.fecha)}{item.hora ? ' · ' + item.hora.slice(0,5) : ''}
             </Text>
           </View>
-          {item.responsable ? <Text style={s.resp}>👤 {item.responsable}</Text> : null}
+          {item.responsable ? <Text style={s.resp}>{item.responsable}</Text> : null}
         </TouchableOpacity>
         <TouchableOpacity style={s.del} onPress={() => eliminar(item.id)}>
           <Ionicons name="trash-outline" size={16} color="#E74C3C" />
@@ -243,7 +243,7 @@ export default function TareasScreen({ navigation }) {
           </View>
           {/* Tareas del día */}
           <View style={s.diaSelHeader}>
-            <Text style={s.diaSelTit}>📅 {formatDate(diaSel)}</Text>
+            <Text style={s.diaSelTit}>{formatDate(diaSel)}</Text>
             <TouchableOpacity
               style={s.addDia}
               onPress={() => navigation.navigate('TareaForm')}>
@@ -303,7 +303,7 @@ const s = StyleSheet.create({
   fecha: { fontSize: 12, color: Colors.textMuted },
   resp: { fontSize: 12, color: Colors.textSecondary, marginTop: 3 },
   del: { padding: Spacing.md },
-  fab: { position: 'absolute', right: Spacing.base, bottom: Spacing.xl, width: 56, height: 56, borderRadius: 28, backgroundColor: Colors.tareas, alignItems: 'center', justifyContent: 'center', ...Shadows.large },
+  fab: { position: 'absolute', right: Spacing.base, bottom: Spacing.xl, width: 56, height: 56, borderRadius: 28, backgroundColor: Colors.secondary, alignItems: 'center', justifyContent: 'center', ...Shadows.large },
   // Calendario
   calNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: Colors.surface, paddingHorizontal: Spacing.base, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: Colors.borderLight },
   calNavBtn: { padding: 4 },

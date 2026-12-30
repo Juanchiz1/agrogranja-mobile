@@ -10,10 +10,10 @@ import { Colors, Spacing } from '../../utils/theme';
 import { nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
 
 const TIPOS = [
-  { value: 'trabajador', label: '👷 Trabajador' }, { value: 'proveedor', label: '🏪 Proveedor' },
-  { value: 'comprador', label: '🤝 Comprador' }, { value: 'vecino', label: '🏠 Vecino' },
-  { value: 'familiar', label: '👨‍👩‍👧 Familiar' }, { value: 'contacto', label: '📇 Contacto' },
-  { value: 'otro', label: '👤 Otro' },
+  { value: 'trabajador', label: 'Trabajador' }, { value: 'proveedor', label: 'Proveedor' },
+  { value: 'comprador', label: 'Comprador' }, { value: 'vecino', label: 'Vecino' },
+  { value: 'familiar', label: 'Familiar' }, { value: 'contacto', label: 'Contacto' },
+  { value: 'otro', label: 'Otro' },
 ];
 const CONTRATOS = [
   { value: null, label: 'Sin contrato' }, { value: 'jornal', label: 'Jornal' },

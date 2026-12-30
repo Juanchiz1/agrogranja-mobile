@@ -9,6 +9,7 @@ import { dbGet, dbQuery, dbRun, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Card, Button } from '../../components/common';
 import { DateField } from '../../components/common/DateField';
+import { Icono, ICONO_PERSONA } from '../../components/common/Icono';
 import { Colors, Spacing, BorderRadius } from '../../utils/theme';
 import { formatDate, formatCurrency, tipoPersonaLabel, nowISO, todayISO, parseNumero } from '../../utils/helpers';
 
@@ -16,10 +17,6 @@ const TIPO_COLOR = {
   trabajador:Colors.personas, proveedor:Colors.inventario,
   comprador:Colors.success, vecino:Colors.textMuted,
   familiar:Colors.accent, contacto:Colors.tareas, otro:Colors.textMuted,
-};
-const TIPO_EMOJI = {
-  trabajador:'👷', proveedor:'🏪', comprador:'🤝',
-  vecino:'🏠', familiar:'👨‍👩‍👧', contacto:'📇', otro:'👤',
 };
 
 const HORAS_JORNAL = 8;
@@ -89,7 +86,7 @@ export default function PersonaDetailScreen({ navigation, route }) {
       });
       setLaborF({ descripcion:'', fecha:todayISO(), horas:'', valor_dia:'', total:'' });
       setShowLaborForm(false); load();
-      Alert.alert('✅', 'Labor registrada.' + (total ? ` Total: ${formatCurrency(total)}` : ''));
+      Alert.alert('Listo', 'Labor registrada.' + (total ? ` Total: ${formatCurrency(total)}` : ''));
     } catch (e) { Alert.alert('Error', e.message); }
   };
 
@@ -113,7 +110,7 @@ export default function PersonaDetailScreen({ navigation, route }) {
       });
       setPagoF({ concepto:'', valor:'', fecha:todayISO(), metodo:'efectivo' });
       setShowPagoForm(false); load();
-      Alert.alert('✅', `Pago de ${formatCurrency(parseNumero(pagoF.valor))} registrado y agregado a gastos.`);
+      Alert.alert('Listo', `Pago de ${formatCurrency(parseNumero(pagoF.valor))} registrado y agregado a gastos.`);
     } catch (e) { Alert.alert('Error', e.message); }
   };
 
@@ -140,11 +137,11 @@ export default function PersonaDetailScreen({ navigation, route }) {
   return (
     <View style={s.container}>
       {/* Header */}
-      <View style={[s.header, {backgroundColor:tc}]}>
+      <View style={s.header}>
         {persona.foto
           ? <Image source={{uri:persona.foto}} style={s.foto}/>
           : <View style={s.avatarWrap}>
-              <Text style={s.avatarEmoji}>{TIPO_EMOJI[persona.tipo]||'👤'}</Text>
+              <Icono name={ICONO_PERSONA[persona.tipo]} size={38} color={Colors.white}/>
             </View>
         }
         <Text style={s.headerNombre}>{persona.nombre}</Text>
@@ -200,7 +197,7 @@ export default function PersonaDetailScreen({ navigation, route }) {
             ))}
             {persona.notas&&(
               <Card style={{marginTop:Spacing.md}}>
-                <Text style={s.notasLbl}>📝 Notas</Text>
+                <Text style={s.notasLbl}>Notas</Text>
                 <Text style={s.notasTxt}>{persona.notas}</Text>
               </Card>
             )}
@@ -218,7 +215,7 @@ export default function PersonaDetailScreen({ navigation, route }) {
         {tab==='labores'&&(
           <View style={{padding:Spacing.base}}>
             <View style={s.secRow}>
-              <Text style={s.secTit}>🔨 Historial de labores</Text>
+              <Text style={s.secTit}>Historial de labores</Text>
               <TouchableOpacity style={[s.addBtn,{backgroundColor:Colors.personas}]}
                 onPress={()=>setShowLaborForm(v=>!v)}>
                 <Ionicons name={showLaborForm?'close':'add'} size={20} color="#fff"/>
@@ -268,7 +265,7 @@ export default function PersonaDetailScreen({ navigation, route }) {
               <Text style={s.pagoResumenVal}>{formatCurrency(totalPagado)}</Text>
             </View>
             <View style={s.secRow}>
-              <Text style={s.secTit}>💰 Historial de pagos</Text>
+              <Text style={s.secTit}>Historial de pagos</Text>
               <TouchableOpacity style={[s.addBtn,{backgroundColor:Colors.success}]}
                 onPress={()=>setShowPagoForm(v=>!v)}>
                 <Ionicons name={showPagoForm?'close':'add'} size={20} color="#fff"/>
@@ -289,7 +286,7 @@ export default function PersonaDetailScreen({ navigation, route }) {
                     <TouchableOpacity key={m} style={[s.metBtn,pagoF.metodo===m&&s.metBtnActive]}
                       onPress={()=>setPagoF(p=>({...p,metodo:m}))}>
                       <Text style={[s.metBtnTxt,pagoF.metodo===m&&{color:'#fff'}]}>
-                        {m==='efectivo'?'💵 Efectivo':m==='transferencia'?'📱 Transferencia':'📋 Otro'}
+                        {m==='efectivo'?'Efectivo':m==='transferencia'?'Transferencia':'Otro'}
                       </Text>
                     </TouchableOpacity>
                   ))}
@@ -322,7 +319,7 @@ export default function PersonaDetailScreen({ navigation, route }) {
 
 const s = StyleSheet.create({
   container:{flex:1,backgroundColor:Colors.background},
-  header:{alignItems:'center',paddingTop:30,paddingBottom:24,paddingHorizontal:Spacing.base,gap:8},
+  header:{backgroundColor:Colors.primaryLight,alignItems:'center',paddingTop:30,paddingBottom:24,paddingHorizontal:Spacing.base,gap:8},
   foto:{width:80,height:80,borderRadius:40,borderWidth:3,borderColor:'rgba(255,255,255,0.5)'},
   avatarWrap:{width:80,height:80,borderRadius:40,backgroundColor:'rgba(255,255,255,0.2)',alignItems:'center',justifyContent:'center'},
   avatarEmoji:{fontSize:38},

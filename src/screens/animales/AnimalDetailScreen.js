@@ -10,18 +10,18 @@ import { dbGet, dbQuery, dbRun, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Card, Button, SelectField } from '../../components/common';
 import { DateField } from '../../components/common/DateField';
+import { Icono, ICONO_EVENTO, iconoEspecie } from '../../components/common/Icono';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { formatDate, formatNumber, plural, estadoAnimalLabel, especieAnimalEmoji, nowISO, todayISO, parseNumero, parseEntero } from '../../utils/helpers';
+import { formatDate, formatNumber, plural, estadoAnimalLabel, nowISO, todayISO, parseNumero, parseEntero } from '../../utils/helpers';
 
 const EC = { activo: Colors.success, vendido: Colors.info, muerte: Colors.danger };
 const TIPOS_EVT = [
-  {value:'vacunacion',label:'💉 Vacunación'},{value:'traslado',label:'🚚 Traslado'},
-  {value:'enfermedad',label:'🤒 Enfermedad'},{value:'tratamiento',label:'💊 Tratamiento'},
-  {value:'monta',label:'🐄 Monta/Reproducción'},{value:'parto',label:'🐣 Parto'},
-  {value:'desparasitacion',label:'🧪 Desparasitación'},{value:'peso',label:'⚖️ Peso'},
-  {value:'produccion',label:'🥛 Producción'},{value:'nota',label:'📝 Nota'},{value:'otro',label:'📋 Otro'},
+  {value:'vacunacion',label:'Vacunación'},{value:'traslado',label:'Traslado'},
+  {value:'enfermedad',label:'Enfermedad'},{value:'tratamiento',label:'Tratamiento'},
+  {value:'monta',label:'Monta/Reproducción'},{value:'parto',label:'Parto'},
+  {value:'desparasitacion',label:'Desparasitación'},{value:'peso',label:'Peso'},
+  {value:'produccion',label:'Producción'},{value:'nota',label:'Nota'},{value:'otro',label:'Otro'},
 ];
-const EVT_EMOJI = {vacunacion:'💉',traslado:'🚚',enfermedad:'🤒',tratamiento:'💊',monta:'🐄',parto:'🐣',desparasitacion:'🧪',peso:'⚖️',produccion:'🥛',nota:'📝',otro:'📋'};
 
 // Fuera del componente: si se declaran adentro, React los recrea en cada letra
 // y el teclado se cierra mientras se escribe.
@@ -99,7 +99,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
     }
     setEvtF({tipo:'nota',titulo:'',descripcion:'',fecha:todayISO(),genera_gasto:false,valor_gasto:'',proveedor:''});
     setShowEvtForm(false); load();
-    Alert.alert('✅','Evento registrado'+(evtF.genera_gasto&&evtF.valor_gasto?' y gasto creado.':'.'));
+    Alert.alert('Listo','Evento registrado'+(evtF.genera_gasto&&evtF.valor_gasto?' y gasto creado.':'.'));
   };
 
   const guardarPeso = async () => {
@@ -116,7 +116,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
     // Crear ingreso automático
     await insertRecord('ingresos',{usuario_id:usuario.id,animal_id:id,tipo:'produccion_animal',descripcion:`Ordeño ${ordF.sesion.toUpperCase()} — ${animal?.nombre_lote||'bovino'}`,valor_total:0,cantidad:litros,unidad:'litros',fecha:ordF.fecha,pendiente_sync:1,creado_en:nowISO()});
     setOrdF({litros:'',sesion:'am',fecha:todayISO(),observaciones:''}); setShowOrdForm(false); load();
-    Alert.alert('✅','Ordeño registrado.');
+    Alert.alert('Listo','Ordeño registrado.');
   };
 
   const guardarPostura = async () => {
@@ -126,7 +126,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
     const pct = aves ? Math.round((total/aves)*100*10)/10 : null;
     await insertRecord('avicola_postura',{animal_id:id,usuario_id:usuario.id,fecha:postF.fecha,huevos_total:total,huevos_rotos:parseEntero(postF.huevos_rotos)||0,aves_presentes:aves,porcentaje_postura:pct,alimento_kg:postF.alimento_kg?parseNumero(postF.alimento_kg):null,pendiente_sync:1,creado_en:nowISO()});
     setPostF({huevos_total:'',huevos_rotos:'0',aves_presentes:'',alimento_kg:'',fecha:todayISO()}); setShowPostForm(false); load();
-    Alert.alert('✅',`Postura registrada.${pct?` Postura: ${pct}%`:''}`);
+    Alert.alert('Listo',`Postura registrada.${pct?` Postura: ${pct}%`:''}`);
   };
 
   const guardarReproduccion = async () => {
@@ -140,7 +140,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
     }
     await insertRecord('animal_reproduccion',{animal_id:id,usuario_id:usuario.id,tipo_servicio:repF.tipo_servicio,fecha_servicio:repF.fecha_servicio,macho_descripcion:repF.macho_descripcion||null,fecha_probable_parto:fechaParto||null,resultado_diagnostico:'pendiente',observaciones:repF.observaciones||null,pendiente_sync:1,creado_en:nowISO(),actualizado_en:nowISO()});
     setRepF({tipo_servicio:'monta_natural',fecha_servicio:todayISO(),macho_descripcion:'',fecha_probable_parto:'',observaciones:''}); setShowRepForm(false); load();
-    Alert.alert('✅',`Reproducción registrada.${fechaParto?` Parto probable: ${formatDate(fechaParto)}`:''}` );
+    Alert.alert('Listo',`Reproducción registrada.${fechaParto?` Parto probable: ${formatDate(fechaParto)}`:''}` );
   };
 
   const guardarCamada = async () => {
@@ -154,7 +154,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
     const numCam = (camadas.length || 0) + 1;
     await insertRecord('porcicola_camadas',{cerda_id:id,usuario_id:usuario.id,numero_camada:numCam,fecha_servicio:camF.fecha_servicio,tipo_servicio:'monta_natural',fecha_probable_parto:parto,fecha_parto_real:camF.fecha_parto_real||null,lechones_nacidos_vivos:camF.lechones_nacidos_vivos?parseEntero(camF.lechones_nacidos_vivos):null,lechones_nacidos_muertos:parseEntero(camF.lechones_nacidos_muertos)||0,observaciones:camF.observaciones||null,pendiente_sync:1,creado_en:nowISO()});
     setCamF({fecha_servicio:todayISO(),fecha_probable_parto:'',fecha_parto_real:'',lechones_nacidos_vivos:'',lechones_nacidos_muertos:'0',observaciones:''}); setShowCamForm(false); load();
-    Alert.alert('✅',`Camada #${numCam} registrada.${parto?` Parto probable: ${formatDate(parto)}`:''}` );
+    Alert.alert('Listo',`Camada #${numCam} registrada.${parto?` Parto probable: ${formatDate(parto)}`:''}` );
   };
 
   if (!animal) return <View style={st.container}/>;
@@ -178,9 +178,9 @@ export default function AnimalDetailScreen({ navigation, route }) {
       {/* Banner */}
       {animal.foto
         ? <Image source={{uri:animal.foto}} style={st.foto}/>
-        : <View style={[st.banner,{backgroundColor:ec}]}>
-            <Text style={st.bannerEmoji}>{especieAnimalEmoji(animal.especie)}</Text>
-            {animal.favorito===1&&<Text style={st.fav}>⭐ Favorito</Text>}
+        : <View style={st.banner}>
+            <Icono name={iconoEspecie(animal.especie)} size={56} color={Colors.white}/>
+            {animal.favorito===1&&<Text style={st.fav}>Favorito</Text>}
           </View>
       }
 
@@ -227,7 +227,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
                 </View>
               ))}
             </View>
-            {animal.notas&&<Card style={{marginBottom:12}}><Text style={st.notasTxt}>📝 {animal.notas}</Text></Card>}
+            {animal.notas&&<Card style={{marginBottom:12}}><Text style={st.notasTxt}>{animal.notas}</Text></Card>}
             <View style={{flexDirection:'row',gap:10,marginBottom:24}}>
               <Button title="Editar" icon="pencil-outline" variant="outline" style={{flex:1}} onPress={()=>navigation.navigate('AnimalForm',{id})}/>
               <Button title="Eliminar" icon="trash-outline" variant="danger" style={{flex:1}} onPress={eliminar}/>
@@ -239,7 +239,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
         {tab==='pesos'&&(
           <>
             <View style={st.secRow}>
-              <Text style={st.secTit}>⚖️ Registro de pesos</Text>
+              <Text style={st.secTit}>Registro de pesos</Text>
               <TouchableOpacity style={st.addBtn} onPress={()=>setShowPesoForm(v=>!v)}>
                 <Ionicons name={showPesoForm?'close':'add'} size={20} color="#fff"/>
               </TouchableOpacity>
@@ -268,7 +268,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
         {tab==='ordenos'&&(
           <>
             <View style={st.secRow}>
-              <Text style={st.secTit}>🥛 Ordeños</Text>
+              <Text style={st.secTit}>Ordeños</Text>
               <TouchableOpacity style={[st.addBtn,{backgroundColor:Colors.success}]} onPress={()=>setShowOrdForm(v=>!v)}>
                 <Ionicons name={showOrdForm?'close':'add'} size={20} color="#fff"/>
               </TouchableOpacity>
@@ -281,7 +281,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
                 </View>
                 <Text style={st.fldLbl}>Sesión</Text>
                 <View style={{flexDirection:'row',gap:8,marginBottom:10}}>
-                  {[['am','Mañana 🌅'],['pm','Tarde 🌇'],['unica','Única']].map(([k,l])=>(
+                  {[['am','Mañana'],['pm','Tarde'],['unica','Única']].map(([k,l])=>(
                     <TouchableOpacity key={k} style={[st.sesBtn,ordF.sesion===k&&st.sesBtnActive]} onPress={()=>setOrdF(p=>({...p,sesion:k}))}>
                       <Text style={[st.sesTxt,ordF.sesion===k&&{color:Colors.white}]}>{l}</Text>
                     </TouchableOpacity>
@@ -294,7 +294,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
             {ordenos.length===0&&<Text style={st.empty}>Sin ordeños registrados</Text>}
             {ordenos.map(o=>(
               <View key={o.id} style={st.ordItem}>
-                <Text style={st.ordEmoji}>{o.sesion==='am'?'🌅':'🌇'}</Text>
+                <Icono name={o.sesion==='am'?'weather-sunset-up':o.sesion==='pm'?'weather-sunset':'cup-water'}/>
                 <View style={{flex:1}}>
                   <Text style={st.ordLitros}>{formatNumber(o.litros,1)} L</Text>
                   <Text style={st.ordMeta}>{o.sesion.toUpperCase()} · {formatDate(o.fecha)}</Text>
@@ -309,7 +309,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
         {tab==='repro'&&(
           <>
             <View style={st.secRow}>
-              <Text style={st.secTit}>🐄 Reproducción</Text>
+              <Text style={st.secTit}>Reproducción</Text>
               <TouchableOpacity style={[st.addBtn,{backgroundColor:'#8E44AD'}]} onPress={()=>setShowRepForm(v=>!v)}>
                 <Ionicons name={showRepForm?'close':'add'} size={20} color="#fff"/>
               </TouchableOpacity>
@@ -329,7 +329,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
                   <Fld label="Toro / semen" value={repF.macho_descripcion} onChange={v=>setRepF(p=>({...p,macho_descripcion:v}))} placeholder="Toro Simón" style={{flex:1}}/>
                 </View>
                 <Fld label="Observaciones" value={repF.observaciones} onChange={v=>setRepF(p=>({...p,observaciones:v}))} placeholder="Ej: Se llevó al potrero 2 días"/>
-                <Text style={st.hint}>📅 Parto probable se calcula automáticamente (+283 días)</Text>
+                <Text style={st.hint}>Parto probable se calcula automáticamente (+283 días)</Text>
                 <Button title="Registrar servicio" onPress={guardarReproduccion} size="sm" style={{marginTop:8}}/>
               </Card>
             )}
@@ -337,17 +337,17 @@ export default function AnimalDetailScreen({ navigation, route }) {
             {reproduccion.map(r=>(
               <View key={r.id} style={st.reproItem}>
                 <View style={{flexDirection:'row',justifyContent:'space-between',marginBottom:6}}>
-                  <Text style={st.reproTipo}>{r.tipo_servicio==='inseminacion_artificial'?'🧪 IA':'🐄 Monta natural'}</Text>
+                  <Text style={st.reproTipo}>{r.tipo_servicio==='inseminacion_artificial'?'Inseminación artificial':'Monta natural'}</Text>
                   <View style={[st.reproBadge,{backgroundColor:r.resultado_diagnostico==='positivo'?Colors.success+'20':r.resultado_diagnostico==='negativo'?Colors.danger+'20':Colors.warning+'20'}]}>
                     <Text style={[st.reproBadgeTxt,{color:r.resultado_diagnostico==='positivo'?Colors.success:r.resultado_diagnostico==='negativo'?Colors.danger:Colors.warning}]}>
-                      {r.resultado_diagnostico==='positivo'?'✅ Preñada':r.resultado_diagnostico==='negativo'?'❌ Negativo':'⏳ Pendiente'}
+                      {r.resultado_diagnostico==='positivo'?'Preñada':r.resultado_diagnostico==='negativo'?'Negativo':'Pendiente'}
                     </Text>
                   </View>
                 </View>
-                <Text style={st.reproFecha}>🗓 Servicio: {formatDate(r.fecha_servicio)}</Text>
-                {r.macho_descripcion&&<Text style={st.reproSub}>🐂 {r.macho_descripcion}</Text>}
-                {r.fecha_probable_parto&&<Text style={[st.reproFecha,{color:Colors.secondary}]}>🐣 Parto probable: {formatDate(r.fecha_probable_parto)}</Text>}
-                {r.fecha_parto_real&&<Text style={[st.reproFecha,{color:Colors.success}]}>✅ Parto real: {formatDate(r.fecha_parto_real)}</Text>}
+                <Text style={st.reproFecha}>Servicio: {formatDate(r.fecha_servicio)}</Text>
+                {r.macho_descripcion&&<Text style={st.reproSub}>{r.macho_descripcion}</Text>}
+                {r.fecha_probable_parto&&<Text style={[st.reproFecha,{color:Colors.secondary}]}>Parto probable: {formatDate(r.fecha_probable_parto)}</Text>}
+                {r.fecha_parto_real&&<Text style={[st.reproFecha,{color:Colors.success}]}>Parto real: {formatDate(r.fecha_parto_real)}</Text>}
                 {r.observaciones&&<Text style={st.reproSub}>{r.observaciones}</Text>}
               </View>
             ))}
@@ -358,7 +358,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
         {tab==='postura'&&(
           <>
             <View style={st.secRow}>
-              <Text style={st.secTit}>🥚 Postura diaria</Text>
+              <Text style={st.secTit}>Postura diaria</Text>
               <TouchableOpacity style={[st.addBtn,{backgroundColor:'#F39C12'}]} onPress={()=>setShowPostForm(v=>!v)}>
                 <Ionicons name={showPostForm?'close':'add'} size={20} color="#fff"/>
               </TouchableOpacity>
@@ -380,7 +380,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
             {postura.length===0&&<Text style={st.empty}>Sin registros de postura</Text>}
             {postura.map(p=>(
               <View key={p.id} style={st.postItem}>
-                <Text style={st.postEmoji}>🥚</Text>
+                <Icono name="egg-outline"/>
                 <View style={{flex:1}}>
                   <Text style={st.postTotal}>{p.huevos_total} huevos</Text>
                   <Text style={st.postMeta}>{formatDate(p.fecha)}{p.porcentaje_postura?` · ${p.porcentaje_postura}% postura`:''}</Text>
@@ -396,7 +396,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
         {tab==='camadas'&&(
           <>
             <View style={st.secRow}>
-              <Text style={st.secTit}>🐷 Camadas / Reproducción</Text>
+              <Text style={st.secTit}>Camadas / Reproducción</Text>
               <TouchableOpacity style={[st.addBtn,{backgroundColor:'#E67E22'}]} onPress={()=>setShowCamForm(v=>!v)}>
                 <Ionicons name={showCamForm?'close':'add'} size={20} color="#fff"/>
               </TouchableOpacity>
@@ -407,7 +407,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
                   <DateField label="Fecha de servicio" value={camF.fecha_servicio} onChange={v=>setCamF(p=>({...p,fecha_servicio:v}))} style={{flex:1}} />
                   <Fld label="Verraco" value={camF.verraco_descripcion||''} onChange={v=>setCamF(p=>({...p,verraco_descripcion:v}))} placeholder="Nombre" style={{flex:1}}/>
                 </View>
-                <Text style={st.hint}>📅 Parto probable calculado (+114 días)</Text>
+                <Text style={st.hint}>Parto probable calculado (+114 días)</Text>
                 <Text style={[st.fldLbl,{marginTop:8}]}>Si el parto ya ocurrió</Text>
                 <View style={{flexDirection:'row',gap:8}}>
                   <DateField label="Fecha real del parto" value={camF.fecha_parto_real} onChange={v=>setCamF(p=>({...p,fecha_parto_real:v}))} opcional style={{flex:1}} />
@@ -423,11 +423,11 @@ export default function AnimalDetailScreen({ navigation, route }) {
               <View key={c.id} style={st.camItem}>
                 <View style={{flexDirection:'row',justifyContent:'space-between',marginBottom:4}}>
                   <Text style={st.camTit}>Camada #{c.numero_camada}</Text>
-                  {c.lechones_nacidos_vivos&&<Text style={st.camLech}>{c.lechones_nacidos_vivos} lechones vivos 🐷</Text>}
+                  {c.lechones_nacidos_vivos!=null&&<Text style={st.camLech}>{c.lechones_nacidos_vivos} lechones vivos</Text>}
                 </View>
                 <Text style={st.camFecha}>Servicio: {formatDate(c.fecha_servicio)}</Text>
                 {c.fecha_probable_parto&&!c.fecha_parto_real&&<Text style={[st.camFecha,{color:Colors.secondary}]}>Parto probable: {formatDate(c.fecha_probable_parto)}</Text>}
-                {c.fecha_parto_real&&<Text style={[st.camFecha,{color:Colors.success}]}>✅ Parto: {formatDate(c.fecha_parto_real)}</Text>}
+                {c.fecha_parto_real&&<Text style={[st.camFecha,{color:Colors.success}]}>Parto: {formatDate(c.fecha_parto_real)}</Text>}
                 {c.observaciones&&<Text style={st.camNote}>{c.observaciones}</Text>}
               </View>
             ))}
@@ -438,7 +438,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
         {tab==='eventos'&&(
           <>
             <View style={st.secRow}>
-              <Text style={st.secTit}>📋 Historial de eventos</Text>
+              <Text style={st.secTit}>Historial de eventos</Text>
               <TouchableOpacity style={[st.addBtn,{backgroundColor:Colors.tareas}]} onPress={()=>setShowEvtForm(v=>!v)}>
                 <Ionicons name={showEvtForm?'close':'add'} size={20} color="#fff"/>
               </TouchableOpacity>
@@ -464,7 +464,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
               {eventos.map((e,i)=>(
                 <View key={e.id} style={st.tlItem}>
                   <View style={st.tlLeft}>
-                    <View style={st.tlDot}><Text style={{fontSize:18}}>{EVT_EMOJI[e.tipo]||'📋'}</Text></View>
+                    <View style={st.tlDot}><Icono name={ICONO_EVENTO[e.tipo]||ICONO_EVENTO.otro} size={18}/></View>
                     {i<eventos.length-1&&<View style={st.tlLine}/>}
                   </View>
                   <View style={st.tlContent}>
@@ -489,7 +489,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
 const st = StyleSheet.create({
   container:{flex:1,backgroundColor:Colors.background},
   foto:{width:'100%',height:200},
-  banner:{height:120,alignItems:'center',justifyContent:'center',gap:4},
+  banner:{backgroundColor:Colors.primaryLight,height:120,alignItems:'center',justifyContent:'center',gap:4},
   bannerEmoji:{fontSize:50},
   fav:{fontSize:14,color:Colors.white,fontWeight:'700'},
   header:{flexDirection:'row',alignItems:'flex-start',gap:8,padding:Spacing.base,backgroundColor:Colors.surface,borderBottomWidth:1,borderBottomColor:Colors.borderLight},

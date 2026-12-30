@@ -9,19 +9,20 @@ import { useSync } from '../../context/SyncContext';
 import { Input, Button } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
 import { dbQuery, dbRun, insertRecord } from '../../database/db';
+import { Icono, ICONO_LINEA } from '../../components/common/Icono';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
 
 const LINEAS_TODAS = [
-  {codigo:'cultivos',nombre:'Cultivos',emoji:'🌱'},
-  {codigo:'bovino',nombre:'Vacuno',emoji:'🐄'},
-  {codigo:'porcino',nombre:'Porcícola',emoji:'🐷'},
-  {codigo:'avicola',nombre:'Avícola',emoji:'🐔'},
-  {codigo:'piscicola',nombre:'Piscícola',emoji:'🐟'},
-  {codigo:'caprino_ovino',nombre:'Cabras/Ovejas',emoji:'🐐'},
-  {codigo:'apicola',nombre:'Apícola',emoji:'🐝'},
-  {codigo:'equino',nombre:'Equinos',emoji:'🐴'},
-  {codigo:'cunicola',nombre:'Cunícola',emoji:'🐰'},
+  {codigo:'cultivos',nombre:'Cultivos'},
+  {codigo:'bovino',nombre:'Vacuno'},
+  {codigo:'porcino',nombre:'Porcícola'},
+  {codigo:'avicola',nombre:'Avícola'},
+  {codigo:'piscicola',nombre:'Piscícola'},
+  {codigo:'caprino_ovino',nombre:'Cabras/Ovejas'},
+  {codigo:'apicola',nombre:'Apícola'},
+  {codigo:'equino',nombre:'Equinos'},
+  {codigo:'cunicola',nombre:'Cunícola'},
 ];
 
 export default function PerfilScreen({ navigation }) {
@@ -78,14 +79,14 @@ export default function PerfilScreen({ navigation }) {
         hectareas_total: form.hectareas_total ? parseNumero(form.hectareas_total) : null,
         foto_perfil: form.foto_perfil,
       });
-      Alert.alert('✅','Perfil guardado.');
+      Alert.alert('Listo','Perfil guardado.');
     } catch { Alert.alert('Error','No se pudo guardar.'); }
     finally { setSaving(false); }
   };
 
   const handleSync = async () => {
     const r = await syncAll(usuario);
-    if (r) Alert.alert('Sincronización',`✅ ${r.ok} registros enviados a la nube${r.err>0?`\n❌ ${r.err} errores`:'.'}`);
+    if (r) Alert.alert('Sincronización',`${r.ok} registros enviados a la nube${r.err>0?`\n${r.err} errores`:'.'}`);
   };
 
   const handleLogout = () => Alert.alert('Cerrar sesión','¿Confirmar?',[
@@ -153,11 +154,11 @@ export default function PerfilScreen({ navigation }) {
                 return (
                   <TouchableOpacity key={l.codigo} style={[s.lineaCard, activa&&s.lineaCardSel]}
                     onPress={()=>toggleLinea(l.codigo)} activeOpacity={0.75}>
-                    <Text style={s.lineaEmoji}>{l.emoji}</Text>
+                    <Icono name={ICONO_LINEA[l.codigo]} size={28} />
                     <Text style={[s.lineaNombre, activa&&s.lineaNombreSel]}>{l.nombre}</Text>
                     {activa&&(
                       <View style={s.checkBadge}>
-                        <Text style={{fontSize:9,color:'#fff',fontWeight:'800'}}>✓</Text>
+                        <Text style={{fontSize:9,color:'#fff',fontWeight:'800'}}><Icono name="check" size={11} color={Colors.white} /></Text>
                       </View>
                     )}
                   </TouchableOpacity>
@@ -188,7 +189,7 @@ export default function PerfilScreen({ navigation }) {
             </View>
 
             <Button
-              title={syncing?'Sincronizando...':'☁️ Sincronizar ahora'}
+              title={syncing?'Sincronizando...':'Sincronizar ahora'}
               onPress={handleSync}
               loading={syncing}
               style={{marginBottom:Spacing.md}}/>
@@ -199,7 +200,7 @@ export default function PerfilScreen({ navigation }) {
             </Text>
 
             <View style={s.tablasInfo}>
-              <Text style={s.tablasInfoTit}>📋 Datos que se sincronizan</Text>
+              <Text style={s.tablasInfoTit}>Datos que se sincronizan</Text>
               {['Animales','Cultivos','Gastos','Ingresos','Cosechas','Inventario','Tareas','Personas','Eventos animales','Ordeños','Postura avícola','Reproducción','Camadas porcinas','Eventos cultivos'].map((t,i)=>(
                 <Text key={i} style={s.tablaItem}>• {t}</Text>
               ))}

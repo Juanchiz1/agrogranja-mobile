@@ -10,9 +10,9 @@ import { Colors, Spacing } from '../../utils/theme';
 import { todayISO, nowISO, parseNumero, parseEntero, numeroATexto } from '../../utils/helpers';
 
 const ESTADOS = [
-  { value: 'activo', label: '✅ Activo' },
-  { value: 'vendido', label: '💰 Vendido' },
-  { value: 'muerte', label: '💀 Fallecido' },
+  { value: 'activo', label: 'Activo' },
+  { value: 'vendido', label: 'Vendido' },
+  { value: 'muerte', label: 'Fallecido' },
 ];
 const ETAPAS = [
   { value: 'cria', label: 'Cría' }, { value: 'juvenil', label: 'Juvenil' },

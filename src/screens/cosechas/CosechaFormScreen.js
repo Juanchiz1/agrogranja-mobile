@@ -11,9 +11,9 @@ import { todayISO, nowISO, parseNumero, numeroATexto } from '../../utils/helpers
 
 const CALIDADES = ['excelente','buena','regular','mala'].map(c => ({ value: c, label: c.charAt(0).toUpperCase() + c.slice(1) }));
 const DESTINOS = [
-  { value: 'venta', label: '💰 Venta' }, { value: 'plaza_mercado', label: '🏪 Plaza de mercado' },
-  { value: 'autoconsumo', label: '🏠 Autoconsumo' }, { value: 'almacenamiento', label: '📦 Almacenamiento' },
-  { value: 'exportacion', label: '✈️ Exportación' }, { value: 'otro', label: '📋 Otro' },
+  { value: 'venta', label: 'Venta' }, { value: 'plaza_mercado', label: 'Plaza de mercado' },
+  { value: 'autoconsumo', label: 'Autoconsumo' }, { value: 'almacenamiento', label: 'Almacenamiento' },
+  { value: 'exportacion', label: 'Exportación' }, { value: 'otro', label: 'Otro' },
 ];
 
 export default function CosechaFormScreen({ navigation, route }) {

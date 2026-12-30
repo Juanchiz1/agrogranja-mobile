@@ -266,7 +266,7 @@ export default function EncuestaScreen({ navigation }) {
             :<View style={s.envInner}><Ionicons name="send" size={20} color="#fff"/><Text style={s.envTxt}>Enviar encuesta</Text></View>
           }
         </TouchableOpacity>
-        <Text style={s.priv}>🔒 Tus respuestas se usan solo para mejorar AgroGranja.</Text>
+        <Text style={s.priv}>Tus respuestas se usan solo para mejorar AgroGranja.</Text>
         <View style={{height:40}}/>
       </ScrollView>
     </View>

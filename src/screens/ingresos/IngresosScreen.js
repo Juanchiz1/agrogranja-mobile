@@ -9,12 +9,13 @@ import { useRoute } from '@react-navigation/native';
 import { dbQuery, dbRun, dbGet } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { DateField } from '../../components/common/DateField';
+import { IconoCaja, ICONO_INGRESO } from '../../components/common/Icono';
+import { FinanzasTabs } from '../../components/common/FinanzasTabs';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { formatCurrency, formatDate } from '../../utils/helpers';
 
 const TIPOS = ['Todos','venta','cosecha_propia','animal','produccion_animal','otro'];
 const TIPO_LBL = { Todos:'Todos', venta:'Venta', cosecha_propia:'Cosecha', animal:'Animal', produccion_animal:'Producción', otro:'Otro' };
-const TIPO_EMOJI = { venta:'💰', cosecha_propia:'🌾', animal:'🐾', produccion_animal:'🥛', otro:'📦' };
 
 export default function IngresosScreen({ navigation }) {
   const { usuario } = useAuth();
@@ -106,11 +107,9 @@ export default function IngresosScreen({ navigation }) {
     <View style={s.item}>
       <TouchableOpacity style={s.itemContent}
         onPress={() => navigation.navigate(formScreen, { ingreso: item })} activeOpacity={0.8}>
-        <View style={s.icon}>
-          <Text style={s.emoji}>{TIPO_EMOJI[item.tipo] || '💰'}</Text>
-        </View>
+        <IconoCaja name={ICONO_INGRESO[item.tipo]} />
         <View style={s.body}>
-          <Text style={s.desc} numberOfLines={1}>{item.descripcion}</Text>
+          <Text style={s.desc} numberOfLines={2}>{item.descripcion}</Text>
           <Text style={s.meta}>{TIPO_LBL[item.tipo]||item.tipo} · {formatDate(item.fecha)}</Text>
           {item.comprador ? <Text style={s.sub}>{item.comprador}</Text> : null}
         </View>
@@ -124,6 +123,7 @@ export default function IngresosScreen({ navigation }) {
 
   return (
     <View style={s.container}>
+      <FinanzasTabs />
       {/* Resumen */}
       <View style={s.summary}>
         <View style={s.sumBlock}>
@@ -134,7 +134,7 @@ export default function IngresosScreen({ navigation }) {
               <Ionicons name={parseFloat(variacion) >= 0 ? 'trending-up' : 'trending-down'} size={11}
                 color={parseFloat(variacion) >= 0 ? Colors.success : Colors.danger} />
               <Text style={[s.varTxt, { color: parseFloat(variacion) >= 0 ? Colors.success : Colors.danger }]}>
-                {Math.abs(variacion)}% frente al mes pasado
+                {Math.abs(variacion)}% vs. mes pasado
               </Text>
             </View>
           )}
@@ -205,7 +205,7 @@ export default function IngresosScreen({ navigation }) {
           <Text style={s.grafTit}>Ingresos este mes por tipo</Text>
           {porTipo.map((t, i) => (
             <View key={i} style={s.barRow}>
-              <Text style={s.barLbl} numberOfLines={1}>{TIPO_EMOJI[t.tipo]||'💰'} {TIPO_LBL[t.tipo]||t.tipo}</Text>
+              <Text style={s.barLbl} numberOfLines={1}>{TIPO_LBL[t.tipo]||t.tipo}</Text>
               <View style={s.barTrack}>
                 <View style={[s.barFill, { width: `${(t.total/maxTipo)*100}%` }]} />
               </View>
@@ -262,7 +262,7 @@ const s = StyleSheet.create({
   filtroInput: { borderWidth: 1.5, borderColor: Colors.border, borderRadius: BorderRadius.md, paddingHorizontal: 10, paddingVertical: 8, fontSize: 13, color: Colors.textPrimary, backgroundColor: '#F8FAF8' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: Colors.surfaceAlt, borderWidth: 1, borderColor: Colors.border },
-  chipActive: { backgroundColor: Colors.success, borderColor: Colors.success },
+  chipActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
   chipTxt: { fontSize: 12, color: Colors.textSecondary, fontWeight: '600' },
   chipTxtActive: { color: '#fff' },
   limpiarBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
@@ -290,5 +290,5 @@ const s = StyleSheet.create({
   empty: { alignItems: 'center', paddingVertical: 50, gap: 8 },
   emptyTit: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
   emptySub: { fontSize: 13, color: Colors.textMuted },
-  fab: { position: 'absolute', right: Spacing.base, bottom: Spacing.xl, width: 56, height: 56, borderRadius: 28, backgroundColor: Colors.success, alignItems: 'center', justifyContent: 'center', ...Shadows.large },
+  fab: { position: 'absolute', right: Spacing.base, bottom: Spacing.xl, width: 56, height: 56, borderRadius: 28, backgroundColor: Colors.secondary, alignItems: 'center', justifyContent: 'center', ...Shadows.large },
 });

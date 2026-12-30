@@ -5,8 +5,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { dbQuery, dbGet, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { DateField } from '../../components/common/DateField';
+import { Icono } from '../../components/common/Icono';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { formatDate, nowISO, todayISO, parseNumero, parseEntero } from '../../utils/helpers';
+import { formatDate, nowISO, todayISO, parseNumero, parseEntero, plural } from '../../utils/helpers';
 
 export default function AvicolaScreen({ navigation }) {
   const { usuario } = useAuth();
@@ -61,7 +62,7 @@ export default function AvicolaScreen({ navigation }) {
       });
       setF({animal_id:'',huevos_total:'',huevos_rotos:'0',alimento_kg:'',fecha:todayISO()});
       setShowForm(false); load();
-      Alert.alert('✅',`Postura registrada.${pct?` Postura del día: ${pct}%`:''}`);
+      Alert.alert('Listo',`Postura registrada.${pct?` Postura del día: ${pct}%`:''}`);
     } catch(e) { Alert.alert('Error',e.message); }
   };
 
@@ -69,21 +70,21 @@ export default function AvicolaScreen({ navigation }) {
     <ScrollView style={s.c} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       <View style={s.statsRow}>
         {[
-          {l:'Aves activas',v:stats.aves,c:'#F39C12'},
-          {l:'Huevos hoy',v:stats.huevosHoy,c:Colors.success},
-          {l:'Postura hoy',v:stats.posturaPct+'%',c:'#3498DB'},
-          {l:'Huevos este mes',v:stats.huevosMes,c:'#9B59B6'},
+          {l:'Aves activas',v:stats.aves},
+          {l:'Huevos hoy',v:stats.huevosHoy},
+          {l:'Postura hoy',v:stats.posturaPct+'%'},
+          {l:'Huevos este mes',v:stats.huevosMes},
         ].map((st,i)=>(
-          <View key={i} style={[s.statCard,{borderTopColor:st.c}]}>
-            <Text style={[s.statVal,{color:st.c}]}>{st.v}</Text>
+          <View key={i} style={s.statCard}>
+            <Text style={s.statVal}>{st.v}</Text>
             <Text style={s.statLbl}>{st.l}</Text>
           </View>
         ))}
       </View>
 
       <View style={s.secRow}>
-        <Text style={s.secTit}>🥚 Registrar postura</Text>
-        <TouchableOpacity style={[s.addBtn,{backgroundColor:'#F39C12'}]} onPress={()=>setShowForm(v=>!v)}>
+        <Text style={s.secTit}>Registrar postura</Text>
+        <TouchableOpacity style={[s.addBtn,{backgroundColor:Colors.secondary}]} onPress={()=>setShowForm(v=>!v)}>
           <Ionicons name={showForm?'close':'add'} size={22} color="#fff"/>
         </TouchableOpacity>
       </View>
@@ -97,7 +98,7 @@ export default function AvicolaScreen({ navigation }) {
                 <TouchableOpacity key={l.id} style={[s.loteBtn,f.animal_id===String(l.id)&&s.loteBtnSel]}
                   onPress={()=>setF(p=>({...p,animal_id:String(l.id)}))}>
                   <Text style={[s.loteBtnTxt,f.animal_id===String(l.id)&&{color:'#fff'}]}>
-                    🐔 {l.nombre_lote||l.especie} ({l.cantidad})
+                    {l.nombre_lote||l.especie} ({l.cantidad})
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -127,24 +128,24 @@ export default function AvicolaScreen({ navigation }) {
               <DateField value={f.fecha} onChange={v=>setF(p=>({...p,fecha:v}))} compacto />
             </View>
           </View>
-          <TouchableOpacity style={[s.guardarBtn,{backgroundColor:'#F39C12'}]} onPress={guardar}>
-            <Text style={s.guardarTxt}>💾 Guardar postura</Text>
+          <TouchableOpacity style={[s.guardarBtn,{backgroundColor:Colors.secondary}]} onPress={guardar}>
+            <Text style={s.guardarTxt}>Guardar postura</Text>
           </TouchableOpacity>
         </View>
       )}
 
-      <Text style={s.secTit}>📋 Historial de postura</Text>
+      <Text style={s.secTit}>Historial de postura</Text>
       {registros.length===0
         ? <Text style={s.empty}>Sin registros. Toca + para empezar.</Text>
         : registros.map(r=>(
           <View key={r.id} style={s.regRow}>
-            <Text style={s.regEmoji}>🥚</Text>
+            <Icono name="egg-outline" />
             <View style={{flex:1}}>
               <Text style={s.regLote}>{r.nombre_lote||'Lote'}</Text>
               <Text style={s.regFecha}>{formatDate(r.fecha)}{r.porcentaje_postura?` · ${r.porcentaje_postura}% postura`:''}</Text>
-              {r.huevos_rotos>0&&<Text style={s.regRoto}>{r.huevos_rotos} rotos/sucios</Text>}
+              {r.huevos_rotos>0&&<Text style={s.regRoto}>{plural(r.huevos_rotos,'roto o sucio','rotos o sucios')}</Text>}
             </View>
-            <Text style={s.regTotal}>{r.huevos_total} 🥚</Text>
+            <Text style={s.regTotal}>{plural(r.huevos_total,'huevo','huevos')}</Text>
           </View>
         ))
       }
@@ -156,17 +157,17 @@ export default function AvicolaScreen({ navigation }) {
 const s = StyleSheet.create({
   c:{flex:1,backgroundColor:Colors.background},
   statsRow:{flexDirection:'row',flexWrap:'wrap',gap:10,padding:Spacing.base},
-  statCard:{width:'47%',backgroundColor:Colors.surface,borderRadius:BorderRadius.lg,padding:Spacing.md,alignItems:'center',borderTopWidth:3,...Shadows.small,gap:4},
-  statVal:{fontSize:20,fontWeight:'800'},
+  statCard:{width:'47%',backgroundColor:Colors.surface,borderRadius:BorderRadius.lg,padding:Spacing.md,alignItems:'center',...Shadows.small,gap:4},
+  statVal:{color:Colors.textPrimary,fontSize:20,fontWeight:'800'},
   statLbl:{fontSize:11,color:Colors.textMuted,textAlign:'center'},
-  secRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:Spacing.base,marginBottom:Spacing.md,marginTop:4},
+  secRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:Spacing.sm,marginTop:4},
   secTit:{fontSize:16,fontWeight:'700',color:Colors.textPrimary,paddingHorizontal:Spacing.base,marginBottom:10,marginTop:4},
   addBtn:{width:34,height:34,borderRadius:17,alignItems:'center',justifyContent:'center',marginRight:Spacing.base},
   form:{backgroundColor:Colors.surface,marginHorizontal:Spacing.base,borderRadius:BorderRadius.xl,padding:Spacing.base,...Shadows.small,marginBottom:16},
   fldLbl:{fontSize:12,fontWeight:'600',color:Colors.textSecondary,marginBottom:4},
   fld:{borderWidth:1.5,borderColor:Colors.border,borderRadius:BorderRadius.md,paddingHorizontal:10,paddingVertical:9,fontSize:14,color:Colors.textPrimary,backgroundColor:'#F8FAF8'},
   loteBtn:{paddingHorizontal:12,paddingVertical:8,borderRadius:BorderRadius.full,borderWidth:1.5,borderColor:Colors.border,backgroundColor:Colors.surfaceAlt},
-  loteBtnSel:{backgroundColor:'#F39C12',borderColor:'#F39C12'},
+  loteBtnSel:{backgroundColor:Colors.secondary,borderColor:Colors.secondary},
   loteBtnTxt:{fontSize:13,fontWeight:'600',color:Colors.textPrimary},
   guardarBtn:{borderRadius:BorderRadius.xl,paddingVertical:13,alignItems:'center'},
   guardarTxt:{fontSize:15,fontWeight:'800',color:'#fff'},
@@ -175,6 +176,6 @@ const s = StyleSheet.create({
   regLote:{fontSize:14,fontWeight:'600',color:Colors.textPrimary},
   regFecha:{fontSize:12,color:Colors.textMuted},
   regRoto:{fontSize:11,color:Colors.danger},
-  regTotal:{fontSize:17,fontWeight:'800',color:'#F39C12'},
+  regTotal:{fontSize:17,fontWeight:'800',color:Colors.secondary},
   empty:{fontSize:13,color:Colors.textMuted,textAlign:'center',paddingVertical:24},
 });

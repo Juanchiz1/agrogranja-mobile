@@ -9,11 +9,11 @@ import { Colors, Spacing } from '../../utils/theme';
 import { todayISO, nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
 
 const TIPOS = [
-  { value: 'venta', label: '💰 Venta general' },
-  { value: 'cosecha_propia', label: '🌾 Venta cosecha' },
-  { value: 'animal', label: '🐾 Venta animal' },
-  { value: 'produccion_animal', label: '🥛 Producción animal' },
-  { value: 'otro', label: '📋 Otro' },
+  { value: 'venta', label: 'Venta general' },
+  { value: 'cosecha_propia', label: 'Venta cosecha' },
+  { value: 'animal', label: 'Venta animal' },
+  { value: 'produccion_animal', label: 'Producción animal' },
+  { value: 'otro', label: 'Otro' },
 ];
 
 export default function IngresoFormScreen({ navigation, route }) {

@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { dbQuery, dbGet, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { DateField } from '../../components/common/DateField';
+import { Icono } from '../../components/common/Icono';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { formatDate, formatNumber, nowISO, todayISO, parseNumero } from '../../utils/helpers';
 
@@ -59,24 +60,24 @@ export default function BovinoScreen({ navigation }) {
       });
       setOrdF({animal_id:'',litros:'',sesion:'am',fecha:todayISO(),observaciones:''});
       setShowOrdForm(false); load();
-      Alert.alert('✅','Ordeño registrado.');
+      Alert.alert('Listo','Ordeño registrado.');
     } catch(e) { Alert.alert('Error',e.message); }
   };
 
-  const SESIONES = [['am','🌅 Mañana'],['pm','🌇 Tarde'],['unica','🔄 Única']];
+  const SESIONES = [['am','Mañana'],['pm','Tarde'],['unica','Única']];
 
   return (
     <ScrollView style={s.c} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       {/* Stats */}
       <View style={s.statsRow}>
         {[
-          {l:'Bovinos activos',v:stats.total,c:Colors.success},
-          {l:'En gestación',v:stats.gestacion,c:'#9B59B6'},
-          {l:'Litros hoy',v:formatNumber(totalLeche.hoy,1)+' L',c:Colors.warning},
-          {l:'Litros este mes',v:formatNumber(totalLeche.mes,1)+' L',c:'#3498DB'},
+          {l:'Bovinos activos',v:stats.total},
+          {l:'En gestación',v:stats.gestacion},
+          {l:'Litros hoy',v:formatNumber(totalLeche.hoy,1)+' L'},
+          {l:'Litros este mes',v:formatNumber(totalLeche.mes,1)+' L'},
         ].map((st,i)=>(
-          <View key={i} style={[s.statCard,{borderTopColor:st.c}]}>
-            <Text style={[s.statVal,{color:st.c}]}>{st.v}</Text>
+          <View key={i} style={s.statCard}>
+            <Text style={s.statVal}>{st.v}</Text>
             <Text style={s.statLbl}>{st.l}</Text>
           </View>
         ))}
@@ -84,8 +85,8 @@ export default function BovinoScreen({ navigation }) {
 
       {/* Registrar ordeño */}
       <View style={s.secRow}>
-        <Text style={s.secTit}>🥛 Registrar ordeño</Text>
-        <TouchableOpacity style={[s.addBtn,{backgroundColor:Colors.success}]} onPress={()=>setShowOrdForm(v=>!v)}>
+        <Text style={s.secTit}>Registrar ordeño</Text>
+        <TouchableOpacity style={[s.addBtn,{backgroundColor:Colors.secondary}]} onPress={()=>setShowOrdForm(v=>!v)}>
           <Ionicons name={showOrdForm?'close':'add'} size={22} color="#fff"/>
         </TouchableOpacity>
       </View>
@@ -100,7 +101,7 @@ export default function BovinoScreen({ navigation }) {
                   style={[s.vacaBtn, ordF.animal_id===String(v.id)&&s.vacaBtnSel]}
                   onPress={()=>setOrdF(p=>({...p,animal_id:String(v.id)}))}>
                   <Text style={[s.vacaBtnTxt,ordF.animal_id===String(v.id)&&{color:'#fff'}]}>
-                    🐄 {v.nombre_lote||v.especie}
+                    {v.nombre_lote||v.especie}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -135,18 +136,18 @@ export default function BovinoScreen({ navigation }) {
             placeholder="Observaciones (opcional)" placeholderTextColor={Colors.textMuted}/>
 
           <TouchableOpacity style={s.guardarBtn} onPress={guardarOrdeno}>
-            <Text style={s.guardarTxt}>💾 Guardar ordeño</Text>
+            <Text style={s.guardarTxt}>Guardar ordeño</Text>
           </TouchableOpacity>
         </View>
       )}
 
       {/* Historial */}
-      <Text style={s.secTit}>📋 Últimos ordeños</Text>
+      <Text style={s.secTit}>Últimos ordeños</Text>
       {ordenos.length===0
         ? <Text style={s.empty}>Sin ordeños registrados. Toca + para empezar.</Text>
         : ordenos.map(o=>(
           <View key={o.id} style={s.ordRow}>
-            <Text style={s.ordSes}>{o.sesion==='am'?'🌅':'🌇'}</Text>
+            <Icono name={o.sesion==='am'?'weather-sunset-up':o.sesion==='pm'?'weather-sunset':'cup-water'} />
             <View style={{flex:1}}>
               <Text style={s.ordNombre}>{o.nombre_lote||'Animal #'+o.animal_id}</Text>
               <Text style={s.ordFecha}>{formatDate(o.fecha)} · {o.sesion.toUpperCase()}</Text>
@@ -157,11 +158,11 @@ export default function BovinoScreen({ navigation }) {
       }
 
       {/* Accesos */}
-      <Text style={[s.secTit,{marginTop:20}]}>🐄 Módulos</Text>
+      <Text style={[s.secTit,{marginTop:20}]}>Módulos</Text>
       <View style={s.modsRow}>
         {[
-          {l:'Ver animales',i:'paw-outline',c:Colors.animales,nav:()=>navigation.navigate('Animales')},
-          {l:'Reportes',i:'bar-chart-outline',c:Colors.reportes,nav:()=>navigation.navigate('Mas',{screen:'ReportesMas'})},
+          {l:'Ver animales',i:'paw-outline',c:Colors.secondary,nav:()=>navigation.navigate('Animales')},
+          {l:'Reportes',i:'bar-chart-outline',c:Colors.secondary,nav:()=>navigation.navigate('Mas',{screen:'ReportesMas'})},
         ].map((m,i)=>(
           <TouchableOpacity key={i} style={[s.modBtn,{borderTopColor:m.c}]} onPress={m.nav}>
             <Ionicons name={m.i} size={22} color={m.c}/>
@@ -177,10 +178,10 @@ export default function BovinoScreen({ navigation }) {
 const s = StyleSheet.create({
   c:{flex:1,backgroundColor:Colors.background},
   statsRow:{flexDirection:'row',flexWrap:'wrap',gap:10,padding:Spacing.base},
-  statCard:{width:'47%',backgroundColor:Colors.surface,borderRadius:BorderRadius.lg,padding:Spacing.md,alignItems:'center',borderTopWidth:3,...Shadows.small,gap:4},
-  statVal:{fontSize:20,fontWeight:'800'},
+  statCard:{width:'47%',backgroundColor:Colors.surface,borderRadius:BorderRadius.lg,padding:Spacing.md,alignItems:'center',...Shadows.small,gap:4},
+  statVal:{color:Colors.textPrimary,fontSize:20,fontWeight:'800'},
   statLbl:{fontSize:11,color:Colors.textMuted,textAlign:'center'},
-  secRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:Spacing.base,marginBottom:Spacing.md,marginTop:4},
+  secRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:Spacing.sm,marginTop:4},
   secTit:{fontSize:16,fontWeight:'700',color:Colors.textPrimary,paddingHorizontal:Spacing.base,marginBottom:10,marginTop:8},
   addBtn:{width:34,height:34,borderRadius:17,alignItems:'center',justifyContent:'center',marginRight:Spacing.base},
   form:{backgroundColor:Colors.surface,marginHorizontal:Spacing.base,borderRadius:BorderRadius.xl,padding:Spacing.base,...Shadows.small,marginBottom:16},
@@ -201,6 +202,6 @@ const s = StyleSheet.create({
   ordLitros:{fontSize:17,fontWeight:'800',color:Colors.success},
   empty:{fontSize:13,color:Colors.textMuted,textAlign:'center',paddingVertical:24,paddingHorizontal:32},
   modsRow:{flexDirection:'row',gap:12,paddingHorizontal:Spacing.base,marginBottom:12},
-  modBtn:{flex:1,backgroundColor:Colors.surface,borderRadius:BorderRadius.xl,padding:Spacing.base,alignItems:'center',gap:8,borderTopWidth:3,...Shadows.small},
+  modBtn:{flex:1,backgroundColor:Colors.surface,borderRadius:BorderRadius.xl,padding:Spacing.base,alignItems:'center',gap:8,...Shadows.small},
   modLbl:{fontSize:13,fontWeight:'700',color:Colors.textPrimary,textAlign:'center'},
 });

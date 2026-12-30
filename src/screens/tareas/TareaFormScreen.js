@@ -9,14 +9,14 @@ import { Colors, Spacing } from '../../utils/theme';
 import { todayISO, nowISO } from '../../utils/helpers';
 
 const TIPOS = [
-  { value: 'riego', label: '💧 Riego' }, { value: 'fertilizacion', label: '🌱 Fertilización' },
-  { value: 'fumigacion', label: '🌿 Fumigación' }, { value: 'cosecha', label: '🌾 Cosecha' },
-  { value: 'poda', label: '✂️ Poda' }, { value: 'vacunacion', label: '💉 Vacunación' },
-  { value: 'visita_veterinario', label: '🩺 Veterinario' }, { value: 'siembra', label: '🌱 Siembra' },
-  { value: 'otro', label: '📋 Otro' },
+  { value: 'riego', label: 'Riego' }, { value: 'fertilizacion', label: 'Fertilización' },
+  { value: 'fumigacion', label: 'Fumigación' }, { value: 'cosecha', label: 'Cosecha' },
+  { value: 'poda', label: 'Poda' }, { value: 'vacunacion', label: 'Vacunación' },
+  { value: 'visita_veterinario', label: 'Veterinario' }, { value: 'siembra', label: 'Siembra' },
+  { value: 'otro', label: 'Otro' },
 ];
 const PRIORIDADES = [
-  { value: 'baja', label: '🟢 Baja' }, { value: 'media', label: '🟡 Media' }, { value: 'alta', label: '🔴 Alta' },
+  { value: 'baja', label: 'Baja' }, { value: 'media', label: 'Media' }, { value: 'alta', label: 'Alta' },
 ];
 
 export default function TareaFormScreen({ navigation, route }) {

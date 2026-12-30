@@ -30,7 +30,7 @@ export default function RegisterScreen({ navigation }) {
     try {
       await register(form);
     } catch (err) {
-      Alert.alert('Error', err.message || 'No se pudo crear la cuenta.');
+      Alert.alert('No pudimos crear la cuenta', err.message || 'No se pudo crear la cuenta.');
     } finally {
       setLoading(false);
     }
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: Colors.white,
     borderTopLeftRadius: 24, borderTopRightRadius: 24,
-    padding: Spacing.xl, paddingBottom: 40,
+    padding: Spacing.xl, paddingBottom: 40, flexGrow: 1,
   },
   logoRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: Spacing.lg },
   logo: { width: 28, height: 28 },

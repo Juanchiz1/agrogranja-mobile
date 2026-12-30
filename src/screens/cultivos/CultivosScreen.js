@@ -81,7 +81,7 @@ export default function CultivosScreen({ navigation }) {
               <Text style={styles.meta}>{formatNumber(item.area, 1)} {unidadCultivoLabel[item.unidad] || item.unidad}</Text>
             </> : null}
           </View>
-          {item.notas ? <Text style={styles.notas} numberOfLines={1}>📝 {item.notas}</Text> : null}
+          {item.notas ? <Text style={styles.notas} numberOfLines={1}>{item.notas}</Text> : null}
         </View>
         <View style={styles.actions}>
           <TouchableOpacity style={styles.editBtn}
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12, paddingVertical: 6, borderRadius: BorderRadius.full,
     backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border,
   },
-  chipActive: { backgroundColor: Colors.cultivos, borderColor: Colors.cultivos },
+  chipActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
   chipTxt: { fontSize: 13, color: Colors.textSecondary, fontWeight: '600' },
   chipTxtActive: { color: Colors.white },
   list: { paddingHorizontal: Spacing.base, paddingBottom: 100 },
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
   fab: {
     position: 'absolute', right: Spacing.base, bottom: Spacing.xl,
     width: 56, height: 56, borderRadius: 28,
-    backgroundColor: Colors.cultivos, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: Colors.secondary, alignItems: 'center', justifyContent: 'center',
     ...Shadows.large,
   },
 });

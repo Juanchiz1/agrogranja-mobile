@@ -7,6 +7,7 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { dbQuery, dbGet } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
+import { FinanzasTabs } from '../../components/common/FinanzasTabs';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { formatCurrency, formatNumber, formatDate, todayISO } from '../../utils/helpers';
 
@@ -115,7 +116,7 @@ export default function ReportesScreen() {
       </tr>`).join('');
 
       const evolucionHTML = data.evolucion.length > 1 ? `
-        <div class="section-title">📈 Evolución mensual</div>
+        <div class="section-title">Evolución mensual</div>
         <table><thead><tr><th>Mes</th><th>Ingresos</th><th>Gastos</th><th>Utilidad</th></tr></thead><tbody>
         ${data.evolucion.map(e=>`<tr>
           <td>${e.mes}</td>
@@ -188,35 +189,34 @@ export default function ReportesScreen() {
 <body>
 
 <div class="portada">
-  <div class="logo">🌱</div>
   <h1>AgroGranja</h1>
   <div class="subtitulo">Reporte financiero y productivo</div>
   <div class="chips">
-    <span class="chip">📅 ${periodoLabel}</span>
-    <span class="chip">🏡 ${finca}</span>
-    <span class="chip">👤 ${nombreUsuario}</span>
+    <span class="chip">${periodoLabel}</span>
+    <span class="chip">${finca}</span>
+    <span class="chip">${nombreUsuario}</span>
   </div>
 </div>
 
 <div class="contenido">
 
   <div class="meta-row">
-    <div class="meta-item">📅 Generado: <strong>${fechaHoy}</strong></div>
-    <div class="meta-item">📊 Período: <strong>${periodoLabel}</strong></div>
-    <div class="meta-item">🏡 Finca: <strong>${finca}</strong></div>
+    <div class="meta-item">Generado: <strong>${fechaHoy}</strong></div>
+    <div class="meta-item">Período: <strong>${periodoLabel}</strong></div>
+    <div class="meta-item">Finca: <strong>${finca}</strong></div>
   </div>
 
   <div class="resumen-grid">
     <div class="resumen-card ingresos">
-      <div class="lbl">💰 Ingresos</div>
+      <div class="lbl">Ingresos</div>
       <div class="val">${formatCurrency(data.totalIngresos)}</div>
     </div>
     <div class="resumen-card gastos">
-      <div class="lbl">💸 Gastos</div>
+      <div class="lbl">Gastos</div>
       <div class="val">${formatCurrency(data.totalGastos)}</div>
     </div>
     <div class="resumen-card utilidad">
-      <div class="lbl">📈 Utilidad neta</div>
+      <div class="lbl">Utilidad neta</div>
       <div class="val">${formatCurrency(data.utilidad)}</div>
     </div>
   </div>
@@ -228,7 +228,7 @@ export default function ReportesScreen() {
       <div class="barra-margen" style="width:${barraMgW}%"></div>
     </div>
     <div class="margen-vals">
-      <span style="color:#E74C3C">💸 Gastos ${barraGastosW}%</span>
+      <span style="color:#E74C3C">Gastos ${barraGastosW}%</span>
       <span style="color:#27AE60">Margen ${formatNumber(data.margen, 1)}%</span>
     </div>
   </div>
@@ -236,35 +236,35 @@ export default function ReportesScreen() {
   ${evolucionHTML}
 
   ${data.topGastos.length ? `
-  <div class="section-title">💸 Gastos por categoría</div>
+  <div class="section-title">Gastos por categoría</div>
   <table>
     <thead><tr><th>Categoría</th><th>Barra</th><th>Monto</th><th>%</th></tr></thead>
     <tbody>${filasGastos}</tbody>
   </table>` : ''}
 
   ${data.topIngresos.length ? `
-  <div class="section-title">💰 Ingresos por tipo</div>
+  <div class="section-title">Ingresos por tipo</div>
   <table>
     <thead><tr><th>Tipo</th><th>Barra</th><th>Monto</th><th>%</th></tr></thead>
     <tbody>${filasIngresos}</tbody>
   </table>` : ''}
 
   ${data.cultivos.length ? `
-  <div class="section-title">🌱 Rentabilidad por cultivo</div>
+  <div class="section-title">Rentabilidad por cultivo</div>
   <table>
     <thead><tr><th>Cultivo</th><th>Tipo</th><th>Gastos</th><th>Ingresos</th><th>Utilidad</th><th>ROI</th></tr></thead>
     <tbody>${filasCultivos}</tbody>
   </table>` : ''}
 
   ${data.cosechas.length ? `
-  <div class="section-title">🌾 Cosechas del período</div>
+  <div class="section-title">Cosechas del período</div>
   <table>
     <thead><tr><th>Producto</th><th>Cantidad</th><th>Valor estimado</th></tr></thead>
     <tbody>${filasCosechas}</tbody>
   </table>` : ''}
 
   ${data.animales.length ? `
-  <div class="section-title">🐾 Inventario animal activo</div>
+  <div class="section-title">Inventario animal activo</div>
   <table>
     <thead><tr><th>Especie</th><th>Lote</th><th>Cabezas</th></tr></thead>
     <tbody>${data.animales.map(a=>`<tr><td>${a.especie}</td><td>${a.nombre_lote||'—'}</td><td style="font-weight:700">${a.cantidad}</td></tr>`).join('')}</tbody>
@@ -299,7 +299,6 @@ export default function ReportesScreen() {
   };
 
   const TIPO_ING = { venta:'Venta', cosecha_propia:'Cosecha', animal:'Animal', produccion_animal:'Producción', otro:'Otro' };
-  const CAT_EMOJI = { 'Semillas':'🌱','Fertilizantes':'🧪','Plaguicidas':'🌿','Mano de obra':'👷','Veterinario':'🩺','Alimento animal':'🌾','Medicamentos animales':'💊','Herramientas':'🔧','Transporte':'🚛','Servicios':'💡','Otro':'📦' };
   const maxG = data.topGastos.length ? Math.max(...data.topGastos.map(g=>g.total)) : 1;
   const maxI = data.topIngresos.length ? Math.max(...data.topIngresos.map(i=>i.total)) : 1;
   const maxE = data.evolucion.length ? Math.max(...data.evolucion.flatMap(e=>[e.ingresos,e.gastos])) : 1;
@@ -307,6 +306,7 @@ export default function ReportesScreen() {
 
   return (
     <ScrollView style={st.container} showsVerticalScrollIndicator={false}>
+      <FinanzasTabs />
       {/* Selector período + PDF */}
       <View style={st.periodos}>
         {[['mes','Mes'],['trimestre','Trimestre'],['año','Año'],['total','Total']].map(([k,l]) => (
@@ -327,15 +327,15 @@ export default function ReportesScreen() {
         <View style={st.resumen}>
           <Text style={st.resumenLbl}>RESUMEN FINANCIERO</Text>
           <View style={st.resumenRow}>
-            <View style={st.rItem}><Text style={st.rLbl}>Ingresos</Text><Text style={[st.rVal,{color:Colors.success}]}>{formatCurrency(data.totalIngresos)}</Text></View>
+            <View style={st.rItem}><Text style={st.rLbl}>Ingresos</Text><Text style={[st.rVal,{color:Colors.positivoOscuro}]}>{formatCurrency(data.totalIngresos)}</Text></View>
             <View style={st.rDiv}/>
-            <View style={st.rItem}><Text style={st.rLbl}>Gastos</Text><Text style={[st.rVal,{color:Colors.danger}]}>{formatCurrency(data.totalGastos)}</Text></View>
+            <View style={st.rItem}><Text style={st.rLbl}>Gastos</Text><Text style={[st.rVal,{color:Colors.negativoOscuro}]}>{formatCurrency(data.totalGastos)}</Text></View>
           </View>
           <View style={st.utilRow}>
-            <View><Text style={st.utilLbl}>Utilidad neta</Text><Text style={[st.utilVal,{color:data.utilidad>=0?Colors.success:Colors.danger}]}>{formatCurrency(data.utilidad)}</Text></View>
-            <View style={[st.margenBox,{backgroundColor:(data.margen>=0?Colors.success:Colors.danger)+'30'}]}>
+            <View><Text style={st.utilLbl}>Utilidad neta</Text><Text style={[st.utilVal,{color:data.utilidad>=0?Colors.positivoOscuro:Colors.negativoOscuro}]}>{formatCurrency(data.utilidad)}</Text></View>
+            <View style={[st.margenBox,{backgroundColor:(data.margen>=0?Colors.positivoOscuro:Colors.negativoOscuro)+'30'}]}>
               <Text style={st.margenLbl}>Margen</Text>
-              <Text style={[st.margenVal,{color:data.margen>=0?Colors.success:Colors.danger}]}>{formatNumber(data.margen,1)}%</Text>
+              <Text style={[st.margenVal,{color:data.margen>=0?Colors.positivoOscuro:Colors.negativoOscuro}]}>{formatNumber(data.margen,1)}%</Text>
             </View>
           </View>
           {/* Barra: sin movimientos no hay margen que mostrar */}
@@ -345,8 +345,8 @@ export default function ReportesScreen() {
             <View style={[st.barraM,{width:`${100-barraGW}%`}]}/>
           </View>
           <View style={st.barraLbls}>
-            <Text style={[st.barraLbl,{color:Colors.danger}]}>Gastos {barraGW}%</Text>
-            <Text style={[st.barraLbl,{color:Colors.success}]}>Margen {Math.max(0,100-barraGW)}%</Text>
+            <Text style={[st.barraLbl,{color:Colors.negativoOscuro}]}>Gastos {barraGW}%</Text>
+            <Text style={[st.barraLbl,{color:Colors.positivoOscuro}]}>Margen {Math.max(0,100-barraGW)}%</Text>
           </View>
           </>}
         </View>
@@ -354,7 +354,7 @@ export default function ReportesScreen() {
         {/* Evolución */}
         {data.evolucion.length > 1 && (
           <>
-            <Text style={st.secTit}>📈 Evolución mensual</Text>
+            <Text style={st.secTit}>Evolución mensual</Text>
             <View style={st.card}>
               <View style={st.evLeg}>
                 <View style={st.evLegItem}><View style={[st.evDot,{backgroundColor:Colors.success}]}/><Text style={st.evLegTxt}>Ingresos</Text></View>
@@ -379,11 +379,11 @@ export default function ReportesScreen() {
 
         {data.topGastos.length > 0 && (
           <>
-            <Text style={st.secTit}>💸 Gastos por categoría</Text>
+            <Text style={st.secTit}>Gastos por categoría</Text>
             <View style={st.card}>
               {data.topGastos.map((g,i) => (
                 <View key={i} style={st.barItem}>
-                  <Text style={st.barLbl} numberOfLines={1}>{CAT_EMOJI[g.categoria]||'📦'} {g.categoria}</Text>
+                  <Text style={st.barLbl} numberOfLines={1}>{g.categoria}</Text>
                   <View style={st.barTrack}><View style={[st.barFillR,{width:`${(g.total/maxG)*100}%`}]}/></View>
                   <Text style={[st.barVal,{color:Colors.danger}]}>{formatCurrency(g.total)}</Text>
                 </View>
@@ -394,11 +394,11 @@ export default function ReportesScreen() {
 
         {data.topIngresos.length > 0 && (
           <>
-            <Text style={st.secTit}>💰 Ingresos por tipo</Text>
+            <Text style={st.secTit}>Ingresos por tipo</Text>
             <View style={st.card}>
               {data.topIngresos.map((ing,i) => (
                 <View key={i} style={st.barItem}>
-                  <Text style={st.barLbl} numberOfLines={1}>💰 {TIPO_ING[ing.tipo]||ing.tipo}</Text>
+                  <Text style={st.barLbl} numberOfLines={1}>{TIPO_ING[ing.tipo]||ing.tipo}</Text>
                   <View style={st.barTrack}><View style={[st.barFillG,{width:`${(ing.total/maxI)*100}%`}]}/></View>
                   <Text style={[st.barVal,{color:Colors.success}]}>{formatCurrency(ing.total)}</Text>
                 </View>
@@ -409,11 +409,11 @@ export default function ReportesScreen() {
 
         {data.cosechas.length > 0 && (
           <>
-            <Text style={st.secTit}>🌾 Cosechas del período</Text>
+            <Text style={st.secTit}>Cosechas del período</Text>
             <View style={st.card}>
               {data.cosechas.map((c,i) => (
                 <View key={i} style={st.cosItem}>
-                  <Text style={st.cosProd}>🌿 {c.producto}</Text>
+                  <Text style={st.cosProd}>{c.producto}</Text>
                   <Text style={st.cosSub}>{formatNumber(c.qty)} {c.unidad}</Text>
                   {c.val?<Text style={st.cosVal}>{formatCurrency(c.val)}</Text>:null}
                 </View>
@@ -424,7 +424,7 @@ export default function ReportesScreen() {
 
         {data.cultivos.length > 0 && (
           <>
-            <Text style={st.secTit}>🌱 Rentabilidad por cultivo</Text>
+            <Text style={st.secTit}>Rentabilidad por cultivo</Text>
             {data.cultivos.map((c,i) => {
               const roi = c.gastos>0?((c.ingresos-c.gastos)/c.gastos*100):0;
               const pos = c.ingresos>=c.gastos;
@@ -448,7 +448,7 @@ export default function ReportesScreen() {
 
         {data.animales.length > 0 && (
           <>
-            <Text style={st.secTit}>🐾 Inventario animal activo</Text>
+            <Text style={st.secTit}>Inventario animal activo</Text>
             <View style={st.card}>
               {data.animales.map((a,i) => (
                 <View key={i} style={st.barItem}>

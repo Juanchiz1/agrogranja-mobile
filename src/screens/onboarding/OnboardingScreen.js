@@ -7,19 +7,20 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { dbGet, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
+import { Icono, ICONO_LINEA } from '../../components/common/Icono';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { nowISO, parseNumero, parseEntero, numeroATexto } from '../../utils/helpers';
 
 const LINEAS = [
-  { codigo:'cultivos', nombre:'Cultivos', emoji:'🌱', desc:'Maíz, yuca, plátano, hortalizas, frutales' },
-  { codigo:'bovino', nombre:'Vacuno', emoji:'🐄', desc:'Ganado para leche o carne' },
-  { codigo:'porcino', nombre:'Porcícola', emoji:'🐷', desc:'Cerdos para engorde o cría' },
-  { codigo:'avicola', nombre:'Avícola', emoji:'🐔', desc:'Gallinas ponedoras o pollos de engorde' },
-  { codigo:'piscicola', nombre:'Piscícola', emoji:'🐟', desc:'Tilapia, cachama en estanques' },
-  { codigo:'caprino_ovino', nombre:'Cabras / Ovejas', emoji:'🐐', desc:'Caprinos y ovinos' },
-  { codigo:'apicola', nombre:'Apícola', emoji:'🐝', desc:'Colmenas y producción de miel' },
-  { codigo:'equino', nombre:'Equinos', emoji:'🐴', desc:'Caballos y mulas de trabajo' },
-  { codigo:'cunicola', nombre:'Cunícola', emoji:'🐰', desc:'Conejos para carne' },
+  { codigo:'cultivos', nombre:'Cultivos', desc:'Maíz, yuca, plátano, hortalizas, frutales' },
+  { codigo:'bovino', nombre:'Vacuno', desc:'Ganado para leche o carne' },
+  { codigo:'porcino', nombre:'Porcícola', desc:'Cerdos para engorde o cría' },
+  { codigo:'avicola', nombre:'Avícola', desc:'Gallinas ponedoras o pollos de engorde' },
+  { codigo:'piscicola', nombre:'Piscícola', desc:'Tilapia, cachama en estanques' },
+  { codigo:'caprino_ovino', nombre:'Cabras / Ovejas', desc:'Caprinos y ovinos' },
+  { codigo:'apicola', nombre:'Apícola', desc:'Colmenas y producción de miel' },
+  { codigo:'equino', nombre:'Equinos', desc:'Caballos y mulas de trabajo' },
+  { codigo:'cunicola', nombre:'Cunícola', desc:'Conejos para carne' },
 ];
 
 const PASOS = ['Bienvenida','Tu finca','Líneas productivas','¡Listo!'];
@@ -91,14 +92,14 @@ export default function OnboardingScreen({ onComplete, onSkip }) {
   // ── Pasos ────────────────────────────────────────────
   const renderPaso0 = () => (
     <View style={s.pasoWrap}>
-      <Text style={s.bigEmoji}>🌾</Text>
+      <Icono name="sprout" size={64} color={Colors.secondary} />
       <Text style={s.pasoTit}>¡Bienvenido a AgroGranja!</Text>
       <Text style={s.pasoDesc}>
         Vamos a configurar tu finca en 3 pasos.{'\n'}
         La aplicación se adaptará a lo que tú produces.
       </Text>
       <View style={s.features}>
-        {['📊 Gestión de cultivos y animales','💰 Control de gastos e ingresos','📋 Tareas y recordatorios','🌾 Registro de cosechas'].map((f,i) => (
+        {['Gestión de cultivos y animales','Control de gastos e ingresos','Tareas y recordatorios','Registro de cosechas'].map((f,i) => (
           <View key={i} style={s.featureRow}>
             <Text style={s.featureTxt}>{f}</Text>
           </View>
@@ -109,7 +110,7 @@ export default function OnboardingScreen({ onComplete, onSkip }) {
 
   const renderPaso1 = () => (
     <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-      <Text style={s.bigEmoji}>🏡</Text>
+      <Icono name="barn" size={64} color={Colors.secondary} />
       <Text style={s.pasoTit}>Cuéntanos de tu finca</Text>
       <Text style={s.pasoDesc}>Esto personaliza tus reportes y recomendaciones.</Text>
 
@@ -140,7 +141,7 @@ export default function OnboardingScreen({ onComplete, onSkip }) {
 
   const renderPaso2 = () => (
     <ScrollView showsVerticalScrollIndicator={false}>
-      <Text style={s.bigEmoji}>🚜</Text>
+      <Icono name="tractor-variant" size={64} color={Colors.secondary} />
       <Text style={s.pasoTit}>¿Qué manejas en tu finca?</Text>
       <Text style={s.pasoDesc}>Selecciona todo lo que aplique. Puedes cambiarlo después.</Text>
 
@@ -152,7 +153,7 @@ export default function OnboardingScreen({ onComplete, onSkip }) {
               style={[s.lineaCard, sel && s.lineaCardSel]}
               onPress={() => toggleLinea(l.codigo)}
               activeOpacity={0.75}>
-              <Text style={s.lineaEmoji}>{l.emoji}</Text>
+              <Icono name={ICONO_LINEA[l.codigo]} size={28} />
               <Text style={[s.lineaNombre, sel && s.lineaNombreSel]}>{l.nombre}</Text>
               <Text style={s.lineaDesc}>{l.desc}</Text>
               {sel && (
@@ -173,7 +174,7 @@ export default function OnboardingScreen({ onComplete, onSkip }) {
             const lbl = codigo === 'cultivos' ? 'Hectáreas' : codigo === 'piscicola' ? 'Estanques' : 'Cabezas / colmenas';
             return (
               <View key={codigo} style={s.cantRow}>
-                <Text style={s.cantLbl}>{linea.emoji} {linea.nombre}</Text>
+                <Text style={s.cantLbl}>{linea.nombre}</Text>
                 <TextInput style={s.cantInput} value={cantidades[codigo] || ''}
                   onChangeText={v => setCantidades(p => ({ ...p, [codigo]: v }))}
                   placeholder={`# ${lbl}`} keyboardType="numeric" />
@@ -187,7 +188,7 @@ export default function OnboardingScreen({ onComplete, onSkip }) {
 
   const renderPaso3 = () => (
     <View style={s.pasoWrap}>
-      <Text style={s.bigEmoji}>✅</Text>
+      <Icono name="check-circle-outline" size={64} color={Colors.secondary} />
       <Text style={s.pasoTit}>¡Todo listo!</Text>
       <Text style={s.pasoDesc}>
         Tu finca está configurada con {lineasSel.length} línea{lineasSel.length !== 1 ? 's' : ''} productiva{lineasSel.length !== 1 ? 's' : ''}.
@@ -197,7 +198,7 @@ export default function OnboardingScreen({ onComplete, onSkip }) {
           const l = LINEAS.find(x => x.codigo === c);
           return (
             <View key={c} style={s.resumenItem}>
-              <Text style={s.resumenEmoji}>{l?.emoji}</Text>
+              <Icono name={ICONO_LINEA[l?.codigo]} />
               <Text style={s.resumenNombre}>{l?.nombre}</Text>
               {cantidades[c] && <Text style={s.resumenCant}>{cantidades[c]}</Text>}
             </View>

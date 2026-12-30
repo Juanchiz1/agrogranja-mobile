@@ -10,7 +10,7 @@ import { Colors, Spacing } from '../../utils/theme';
 import { nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
 
 const CATEGORIAS = ['Semillas','Fertilizantes','Plaguicidas','Herramientas','Medicamentos veterinarios','Alimento animal','Equipos','Otro'].map(c => ({ value: c, label: c }));
-const USOS = [{ value: 'cultivo', label: '🌱 Cultivo' }, { value: 'animal', label: '🐾 Animal' }, { value: 'general', label: '📦 General' }];
+const USOS = [{ value: 'cultivo', label: 'Cultivo' }, { value: 'animal', label: 'Animal' }, { value: 'general', label: 'General' }];
 
 export default function InventarioFormScreen({ navigation, route }) {
   const { usuario } = useAuth();

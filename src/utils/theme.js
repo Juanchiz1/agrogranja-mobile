@@ -5,7 +5,7 @@ export const Colors = {
   primary: '#0D3320',        // Verde muy oscuro (fondo logo)
   primaryDark: '#081F14',    // Verde más oscuro
   primaryLight: '#1A5C3A',   // Verde medio
-  secondary: '#2ECC71',      // Verde brillante (hojas)
+  secondary: '#1A8449',      // Verde de acción: contraste suficiente con blanco al sol
   secondaryLight: '#A8E6C3', // Verde claro
   accent: '#F0A500',         // Ámbar/dorado (semilla)
   accentLight: '#FDD068',    // Ámbar claro
@@ -21,13 +21,13 @@ export const Colors = {
   // Texto
   textPrimary: '#0D2218',
   textSecondary: '#4A6E56',
-  textMuted: '#7A9E88',
+  textMuted: '#5B7A67',
   textLight: '#FFFFFF',
 
   // Estado
-  success: '#27AE60',
-  warning: '#F39C12',
-  danger: '#E74C3C',
+  success: '#1A8449',
+  warning: '#B9770E',
+  danger: '#C0392B',
   info: '#2980B9',
 
   // Módulos (colores únicos por sección)
@@ -40,6 +40,10 @@ export const Colors = {
   tareas: '#16A085',
   personas: '#D35400',
   reportes: '#8E44AD',
+
+  // Sobre fondo verde oscuro
+  positivoOscuro: '#7FE0A8',
+  negativoOscuro: '#FFB4A8',
 
   // Offline/sync
   offline: '#7F8C8D',

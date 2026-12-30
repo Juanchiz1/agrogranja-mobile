@@ -96,7 +96,7 @@ export default function DiagnosticoScreen({ onComplete, onSkip }) {
 
         {/* Intro */}
         <View style={s.intro}>
-          <Text style={s.introTit}>🌱 Ayúdanos a conocerte mejor</Text>
+          <Text style={s.introTit}>Ayúdanos a conocerte mejor</Text>
           <Text style={s.introDesc}>
             Antes de continuar, responde 6 preguntas rápidas sobre tu situación{' '}
             <Text style={{ fontWeight:'700' }}>antes</Text> de usar AgroGranja.

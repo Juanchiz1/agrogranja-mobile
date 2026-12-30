@@ -10,9 +10,9 @@ import { Colors, Spacing } from '../../utils/theme';
 import { todayISO, nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
 
 const ESTADOS = [
-  { value: 'activo', label: '🌱 Activo' },
-  { value: 'cosechado', label: '🌾 Cosechado' },
-  { value: 'vendido', label: '💰 Vendido' },
+  { value: 'activo', label: 'Activo' },
+  { value: 'cosechado', label: 'Cosechado' },
+  { value: 'vendido', label: 'Vendido' },
 ];
 
 const UNIDADES = [

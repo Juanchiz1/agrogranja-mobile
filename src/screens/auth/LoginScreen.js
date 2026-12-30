@@ -7,30 +7,35 @@ import {
 } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button } from '../../components/common';
+import { Icono } from '../../components/common/Icono';
 import { Colors, Spacing, BorderRadius } from '../../utils/theme';
 
 const { width, height } = Dimensions.get('window');
 
 export default function LoginScreen({ navigation }) {
   const { login } = useAuth();
-  const [email, setEmail] = useState('demo@demo.com');
-  const [password, setPassword] = useState('demo');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleLogin = async () => {
+  const entrar = async (credenciales) => {
+    setLoading(true);
+    try {
+      await login(credenciales);
+    } catch (err) {
+      Alert.alert('No pudimos entrar', err.message || 'Inténtalo de nuevo.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLogin = () => {
     if (!email.trim() || !password.trim()) {
       Alert.alert('Campos requeridos', 'Ingresa tu correo y contraseña.');
       return;
     }
-    setLoading(true);
-    try {
-      await login({ email: email.trim().toLowerCase(), password });
-    } catch (err) {
-      Alert.alert('Error', err.message || 'No se pudo iniciar sesión.');
-    } finally {
-      setLoading(false);
-    }
+    entrar({ email: email.trim().toLowerCase(), password });
   };
 
   return (
@@ -53,8 +58,11 @@ export default function LoginScreen({ navigation }) {
         <Text style={styles.taglineSmall}>PARA PEQUEÑOS PRODUCTORES</Text>
         <Text style={styles.tagline}>Gestiona tu finca{'\n'}como nunca antes</Text>
         <View style={styles.chips}>
-          {['🌱 Cultivos','🐾 Animales','💰 Finanzas','📋 Tareas'].map(c => (
-            <View key={c} style={styles.chip}><Text style={styles.chipText}>{c}</Text></View>
+          {[['sprout','Cultivos'],['cow','Animales'],['cash','Finanzas'],['calendar-check','Tareas']].map(([icono, texto]) => (
+            <View key={texto} style={styles.chip}>
+              <Icono name={icono} size={14} color={Colors.white} />
+              <Text style={styles.chipText}>{texto}</Text>
+            </View>
           ))}
         </View>
       </View>
@@ -90,6 +98,9 @@ export default function LoginScreen({ navigation }) {
 
           <Button title="Ingresar" onPress={handleLogin} loading={loading} style={styles.btn} />
 
+          <Button title="Probar con datos de ejemplo" variant="secondary" icon="play-circle-outline" disabled={loading}
+            onPress={() => entrar({ email: 'demo@demo.com', password: 'demo' })} style={{ marginTop: Spacing.sm }} />
+
           <View style={styles.divider}>
             <View style={styles.line} />
             <Text style={styles.dividerText}>¿No tienes cuenta?</Text>
@@ -112,14 +123,14 @@ const styles = StyleSheet.create({
   bgContainer: { position: 'absolute', top: 0, left: 0, right: 0, height: height * 0.52 },
   bgGrid: { flex: 1, flexDirection: 'row', flexWrap: 'wrap' },
   bgImg: { width: width / 2, height: height * 0.26 },
-  bgOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(13,51,32,0.55)' },
+  bgOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(13,51,32,0.68)' },
 
   // Tagline
   taglineWrap: { paddingTop: 56, paddingHorizontal: Spacing.base, paddingBottom: Spacing.lg },
   taglineSmall: { fontSize: 11, color: Colors.secondaryLight, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 8 },
   tagline: { fontSize: 26, fontWeight: '800', color: Colors.white, lineHeight: 32, marginBottom: 14 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: BorderRadius.full, paddingHorizontal: 10, paddingVertical: 4 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: BorderRadius.full, paddingHorizontal: 10, paddingVertical: 4 },
   chipText: { color: Colors.white, fontSize: 12, fontWeight: '600' },
 
   // Card
@@ -127,7 +138,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: Colors.white,
     borderTopLeftRadius: 24, borderTopRightRadius: 24,
-    padding: Spacing.xl,
+    padding: Spacing.xl, flexGrow: 1,
     paddingBottom: 40,
     minHeight: height * 0.55,
   },

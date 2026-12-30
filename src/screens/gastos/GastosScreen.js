@@ -8,8 +8,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { dbQuery, dbRun, dbGet } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { DateField } from '../../components/common/DateField';
+import { IconoCaja, ICONO_CATEGORIA } from '../../components/common/Icono';
+import { FinanzasTabs } from '../../components/common/FinanzasTabs';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { formatCurrency, formatDate, categoriaGastoEmoji } from '../../utils/helpers';
+import { formatCurrency, formatDate } from '../../utils/helpers';
 
 const CATEGORIAS = [
   'Todas','Semillas','Fertilizantes','Plaguicidas','Mano de obra',
@@ -120,11 +122,9 @@ export default function GastosScreen({ navigation }) {
     <View style={s.item}>
       <TouchableOpacity style={s.itemContent}
         onPress={() => navigation.navigate('GastoForm', { gasto: item })} activeOpacity={0.8}>
-        <View style={s.icon}>
-          <Text style={s.emoji}>{categoriaGastoEmoji[item.categoria] || '📦'}</Text>
-        </View>
+        <IconoCaja name={ICONO_CATEGORIA[item.categoria]} />
         <View style={s.body}>
-          <Text style={s.desc} numberOfLines={1}>{item.descripcion}</Text>
+          <Text style={s.desc} numberOfLines={2}>{item.descripcion}</Text>
           <Text style={s.meta}>{item.categoria} · {formatDate(item.fecha)}</Text>
           {item.proveedor ? <Text style={s.sub}>{item.proveedor}</Text> : null}
         </View>
@@ -138,6 +138,7 @@ export default function GastosScreen({ navigation }) {
 
   return (
     <View style={s.container}>
+      <FinanzasTabs />
       {/* Resumen */}
       <View style={s.summary}>
         <View style={s.sumBlock}>
@@ -148,7 +149,7 @@ export default function GastosScreen({ navigation }) {
               <Ionicons name={parseFloat(variacion) > 0 ? 'trending-up' : 'trending-down'} size={11}
                 color={parseFloat(variacion) > 0 ? Colors.danger : Colors.success} />
               <Text style={[s.varTxt, { color: parseFloat(variacion) > 0 ? Colors.danger : Colors.success }]}>
-                {Math.abs(variacion)}% frente al mes pasado
+                {Math.abs(variacion)}% vs. mes pasado
               </Text>
             </View>
           )}
@@ -220,7 +221,7 @@ export default function GastosScreen({ navigation }) {
           <Text style={s.grafTit}>Gastos este mes por categoría</Text>
           {porCategoria.map((c, i) => (
             <View key={i} style={s.barRow}>
-              <Text style={s.barLbl} numberOfLines={1}>{categoriaGastoEmoji[c.categoria]||'📦'} {c.categoria}</Text>
+              <Text style={s.barLbl} numberOfLines={1}>{c.categoria}</Text>
               <View style={s.barTrack}>
                 <View style={[s.barFill, { width: `${(c.total/maxCat)*100}%` }]} />
               </View>
@@ -278,7 +279,7 @@ const s = StyleSheet.create({
   filtroInput: { borderWidth: 1.5, borderColor: Colors.border, borderRadius: BorderRadius.md, paddingHorizontal: 10, paddingVertical: 8, fontSize: 13, color: Colors.textPrimary, backgroundColor: '#F8FAF8' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: Colors.surfaceAlt, borderWidth: 1, borderColor: Colors.border },
-  chipActive: { backgroundColor: Colors.danger, borderColor: Colors.danger },
+  chipActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
   chipTxt: { fontSize: 12, color: Colors.textSecondary, fontWeight: '600' },
   chipTxtActive: { color: '#fff' },
   limpiarBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 4 },
@@ -306,5 +307,5 @@ const s = StyleSheet.create({
   empty: { alignItems: 'center', paddingVertical: 50, gap: 8 },
   emptyTit: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
   emptySub: { fontSize: 13, color: Colors.textMuted },
-  fab: { position: 'absolute', right: Spacing.base, bottom: Spacing.xl, width: 56, height: 56, borderRadius: 28, backgroundColor: Colors.danger, alignItems: 'center', justifyContent: 'center', ...Shadows.large },
+  fab: { position: 'absolute', right: Spacing.base, bottom: Spacing.xl, width: 56, height: 56, borderRadius: 28, backgroundColor: Colors.secondary, alignItems: 'center', justifyContent: 'center', ...Shadows.large },
 });

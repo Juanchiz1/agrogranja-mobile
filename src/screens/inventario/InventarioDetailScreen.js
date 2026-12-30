@@ -7,6 +7,7 @@ import { dbGet, dbQuery, dbRun, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Card, Button, Input, SelectField } from '../../components/common';
 import { DateField } from '../../components/common/DateField';
+import { Icono, ICONO_CATEGORIA } from '../../components/common/Icono';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { formatCurrency, formatDate, formatNumber, todayISO, nowISO, parseNumero } from '../../utils/helpers';
 
@@ -65,8 +66,8 @@ export default function InventarioDetailScreen({ navigation, route }) {
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      <View style={[styles.banner, { backgroundColor: Colors.inventario }]}>
-        <Text style={styles.bannerEmoji}>📦</Text>
+      <View style={[styles.banner, { backgroundColor: Colors.primaryLight }]}>
+        <Icono name={ICONO_CATEGORIA[item.categoria]} size={52} color={Colors.white} />
         <Text style={styles.bannerNombre}>{item.nombre}</Text>
         <Text style={styles.bannerCat}>{item.categoria}</Text>
       </View>

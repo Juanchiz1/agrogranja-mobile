@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { dbQuery } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { EmptyState } from '../../components/common';
+import { FinanzasTabs } from '../../components/common/FinanzasTabs';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { formatCurrency, formatDate, formatNumber, destinoCosechaLabel } from '../../utils/helpers';
 
@@ -51,6 +52,7 @@ export default function CosechasScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
+      <FinanzasTabs />
       <FlatList data={cosechas} keyExtractor={i => String(i.id)} renderItem={renderItem}
         contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}
         ListEmptyComponent={<EmptyState icon="leaf-outline" title="Sin cosechas"
@@ -78,5 +80,5 @@ const styles = StyleSheet.create({
   right: { padding: Spacing.md, alignItems: 'flex-end', justifyContent: 'center' },
   calBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
   calTxt: { fontSize: 11, fontWeight: '700', textTransform: 'capitalize' },
-  fab: { position: 'absolute', right: Spacing.base, bottom: Spacing.xl, width: 56, height: 56, borderRadius: 28, backgroundColor: Colors.cosechas, alignItems: 'center', justifyContent: 'center', ...Shadows.large },
+  fab: { position: 'absolute', right: Spacing.base, bottom: Spacing.xl, width: 56, height: 56, borderRadius: 28, backgroundColor: Colors.secondary, alignItems: 'center', justifyContent: 'center', ...Shadows.large },
 });

@@ -60,7 +60,7 @@ export default function PorcicolaScreen({ navigation }) {
       });
       setF({cerda_id:'',fecha_servicio:todayISO(),fecha_parto_real:'',lechones_vivos:'',lechones_muertos:'0',observaciones:''});
       setShowForm(false); load();
-      Alert.alert('✅',`Camada #${numCam} registrada. Parto probable: ${formatDate(partoProbable)}`);
+      Alert.alert('Listo',`Camada #${numCam} registrada. Parto probable: ${formatDate(partoProbable)}`);
     } catch(e) { Alert.alert('Error',e.message); }
   };
 
@@ -68,20 +68,20 @@ export default function PorcicolaScreen({ navigation }) {
     <ScrollView style={s.c} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       <View style={s.statsRow}>
         {[
-          {l:'Cerdos activos',v:stats.total,c:'#E67E22'},
-          {l:'Camadas registradas',v:camadas.length,c:Colors.success},
-          {l:'En gestación',v:stats.gestacion,c:'#9B59B6'},
+          {l:'Cerdos activos',v:stats.total},
+          {l:'Camadas registradas',v:camadas.length},
+          {l:'En gestación',v:stats.gestacion},
         ].map((st,i)=>(
-          <View key={i} style={[s.statCard,{borderTopColor:st.c,width:'30%'}]}>
-            <Text style={[s.statVal,{color:st.c}]}>{st.v}</Text>
+          <View key={i} style={[s.statCard,{width:'30%'}]}>
+            <Text style={s.statVal}>{st.v}</Text>
             <Text style={s.statLbl}>{st.l}</Text>
           </View>
         ))}
       </View>
 
       <View style={s.secRow}>
-        <Text style={s.secTit}>🐷 Registrar camada</Text>
-        <TouchableOpacity style={[s.addBtn,{backgroundColor:'#E67E22'}]} onPress={()=>setShowForm(v=>!v)}>
+        <Text style={s.secTit}>Registrar camada</Text>
+        <TouchableOpacity style={[s.addBtn,{backgroundColor:Colors.secondary}]} onPress={()=>setShowForm(v=>!v)}>
           <Ionicons name={showForm?'close':'add'} size={22} color="#fff"/>
         </TouchableOpacity>
       </View>
@@ -95,7 +95,7 @@ export default function PorcicolaScreen({ navigation }) {
                 <TouchableOpacity key={c.id} style={[s.loteBtn,f.cerda_id===String(c.id)&&s.loteBtnSel]}
                   onPress={()=>setF(p=>({...p,cerda_id:String(c.id)}))}>
                   <Text style={[s.loteBtnTxt,f.cerda_id===String(c.id)&&{color:'#fff'}]}>
-                    🐷 {c.nombre_lote||c.especie}
+                    {c.nombre_lote||c.especie}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -121,14 +121,14 @@ export default function PorcicolaScreen({ navigation }) {
               <TextInput style={s.fld} value={f.lechones_muertos} onChangeText={v=>setF(p=>({...p,lechones_muertos:v}))} keyboardType="number-pad" placeholder="0" placeholderTextColor={Colors.textMuted}/>
             </View>
           </View>
-          <Text style={{fontSize:11,color:Colors.textMuted,marginBottom:10}}>📅 El parto probable se calcula automáticamente (+114 días desde el servicio)</Text>
-          <TouchableOpacity style={[s.guardarBtn,{backgroundColor:'#E67E22'}]} onPress={guardar}>
-            <Text style={s.guardarTxt}>💾 Registrar camada</Text>
+          <Text style={{fontSize:11,color:Colors.textMuted,marginBottom:10}}>El parto probable se calcula automáticamente (+114 días desde el servicio)</Text>
+          <TouchableOpacity style={[s.guardarBtn,{backgroundColor:Colors.secondary}]} onPress={guardar}>
+            <Text style={s.guardarTxt}>Registrar camada</Text>
           </TouchableOpacity>
         </View>
       )}
 
-      <Text style={s.secTit}>📋 Historial de camadas</Text>
+      <Text style={s.secTit}>Historial de camadas</Text>
       {camadas.length===0 ? <Text style={s.empty}>Sin camadas registradas.</Text>
         : camadas.map(c=>(
           <View key={c.id} style={s.camRow}>
@@ -139,10 +139,10 @@ export default function PorcicolaScreen({ navigation }) {
                 <Text style={[s.camFecha,{color:Colors.secondary}]}>Parto probable: {formatDate(c.fecha_probable_parto)}</Text>
               )}
               {c.fecha_parto_real&&(
-                <Text style={[s.camFecha,{color:Colors.success}]}>✅ Parto: {formatDate(c.fecha_parto_real)}</Text>
+                <Text style={[s.camFecha,{color:Colors.success}]}>Parto: {formatDate(c.fecha_parto_real)}</Text>
               )}
             </View>
-            {c.lechones_nacidos_vivos&&<Text style={s.camLech}>{c.lechones_nacidos_vivos} 🐷</Text>}
+            {c.lechones_nacidos_vivos!=null&&<Text style={s.camLech}>{c.lechones_nacidos_vivos} vivos</Text>}
           </View>
         ))
       }
@@ -154,23 +154,23 @@ export default function PorcicolaScreen({ navigation }) {
 const s = StyleSheet.create({
   c:{flex:1,backgroundColor:Colors.background},
   statsRow:{flexDirection:'row',gap:10,padding:Spacing.base,justifyContent:'space-between'},
-  statCard:{backgroundColor:Colors.surface,borderRadius:BorderRadius.lg,padding:Spacing.md,alignItems:'center',borderTopWidth:3,...Shadows.small,gap:4},
-  statVal:{fontSize:20,fontWeight:'800'},
+  statCard:{backgroundColor:Colors.surface,borderRadius:BorderRadius.lg,padding:Spacing.md,alignItems:'center',...Shadows.small,gap:4},
+  statVal:{color:Colors.textPrimary,fontSize:20,fontWeight:'800'},
   statLbl:{fontSize:10,color:Colors.textMuted,textAlign:'center'},
-  secRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:Spacing.base,marginBottom:Spacing.md,marginTop:4},
+  secRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:Spacing.sm,marginTop:4},
   secTit:{fontSize:16,fontWeight:'700',color:Colors.textPrimary,paddingHorizontal:Spacing.base,marginBottom:10,marginTop:4},
   addBtn:{width:34,height:34,borderRadius:17,alignItems:'center',justifyContent:'center',marginRight:Spacing.base},
   form:{backgroundColor:Colors.surface,marginHorizontal:Spacing.base,borderRadius:BorderRadius.xl,padding:Spacing.base,...Shadows.small,marginBottom:16},
   fldLbl:{fontSize:12,fontWeight:'600',color:Colors.textSecondary,marginBottom:4},
   fld:{borderWidth:1.5,borderColor:Colors.border,borderRadius:BorderRadius.md,paddingHorizontal:10,paddingVertical:9,fontSize:14,color:Colors.textPrimary,backgroundColor:'#F8FAF8'},
   loteBtn:{paddingHorizontal:12,paddingVertical:8,borderRadius:BorderRadius.full,borderWidth:1.5,borderColor:Colors.border,backgroundColor:Colors.surfaceAlt},
-  loteBtnSel:{backgroundColor:'#E67E22',borderColor:'#E67E22'},
+  loteBtnSel:{backgroundColor:Colors.secondary,borderColor:Colors.secondary},
   loteBtnTxt:{fontSize:13,fontWeight:'600',color:Colors.textPrimary},
   guardarBtn:{borderRadius:BorderRadius.xl,paddingVertical:13,alignItems:'center'},
   guardarTxt:{fontSize:15,fontWeight:'800',color:'#fff'},
   camRow:{flexDirection:'row',alignItems:'center',paddingVertical:12,paddingHorizontal:Spacing.base,borderBottomWidth:1,borderBottomColor:Colors.borderLight,backgroundColor:Colors.surface},
   camTit:{fontSize:14,fontWeight:'700',color:Colors.textPrimary},
   camFecha:{fontSize:12,color:Colors.textMuted,marginTop:2},
-  camLech:{fontSize:18,fontWeight:'800',color:'#E67E22'},
+  camLech:{fontSize:18,fontWeight:'800',color:Colors.secondary},
   empty:{fontSize:13,color:Colors.textMuted,textAlign:'center',paddingVertical:24},
 });
