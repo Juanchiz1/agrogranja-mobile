@@ -1,12 +1,12 @@
 // src/screens/perfil/PerfilScreen.js
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View, Text, ScrollView, StyleSheet, TouchableOpacity,
   Alert, Image,
 } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
 import { useSync } from '../../context/SyncContext';
-import { Input, Button, SelectField } from '../../components/common';
+import { Input, Button } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
 import { dbQuery, dbRun, insertRecord } from '../../database/db';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';

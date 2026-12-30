@@ -2,10 +2,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { dbQuery, dbGet } from '../../database/db';
+import { dbQuery } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { formatNumber } from '../../utils/helpers';
 
 const LINEAS_CONFIG = {
   cultivos:    { color:'#27AE60', nav:'Cultivos', screen:'Cultivos',    desc:'Ver cultivos' },

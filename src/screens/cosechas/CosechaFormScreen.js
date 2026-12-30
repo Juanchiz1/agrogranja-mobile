@@ -1,6 +1,6 @@
 // src/screens/cosechas/CosechaFormScreen.js
 import React, { useState, useEffect } from 'react';
-import { Alert, ScrollView, View, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
+import { Alert, ScrollView, View, KeyboardAvoidingView, Platform } from 'react-native';
 import { dbQuery, insertRecord, updateRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';

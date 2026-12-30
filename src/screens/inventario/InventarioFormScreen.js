@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
 import { Colors, Spacing } from '../../utils/theme';
-import { todayISO, nowISO } from '../../utils/helpers';
+import { nowISO } from '../../utils/helpers';
 
 const CATEGORIAS = ['Semillas','Fertilizantes','Plaguicidas','Herramientas','Medicamentos veterinarios','Alimento animal','Equipos','Otro'].map(c => ({ value: c, label: c }));
 const USOS = [{ value: 'cultivo', label: '🌱 Cultivo' }, { value: 'animal', label: '🐾 Animal' }, { value: 'general', label: '📦 General' }];

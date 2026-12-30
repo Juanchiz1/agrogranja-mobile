@@ -135,7 +135,7 @@ export const initDatabase = () => {
           actualizado_en TEXT DEFAULT (datetime('now','localtime'))
         )`);
 
-        // cultivo_eventos
+        // persona_labores / persona_pagos
         tx.executeSql(`CREATE TABLE IF NOT EXISTS persona_labores (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           persona_id INTEGER NOT NULL, usuario_id INTEGER NOT NULL,
@@ -152,6 +152,8 @@ export const initDatabase = () => {
           observaciones TEXT, pendiente_sync INTEGER DEFAULT 1,
           creado_en TEXT DEFAULT (datetime('now','localtime'))
         )`);
+
+        // cultivo_eventos
         tx.executeSql(`CREATE TABLE IF NOT EXISTS cultivo_eventos (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           cultivo_id INTEGER NOT NULL,
@@ -289,29 +291,6 @@ export const initDatabase = () => {
           pendiente_sync INTEGER DEFAULT 1, server_id INTEGER,
           creado_en TEXT DEFAULT (datetime('now','localtime')),
           actualizado_en TEXT DEFAULT (datetime('now','localtime'))
-        )`);
-
-        // persona_labores
-        tx.executeSql(`CREATE TABLE IF NOT EXISTS persona_labores (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          persona_id INTEGER NOT NULL, usuario_id INTEGER NOT NULL,
-          fecha TEXT NOT NULL, descripcion TEXT NOT NULL,
-          cultivo_id INTEGER, animal_id INTEGER,
-          horas REAL, insumos_usados TEXT, notas TEXT,
-          pendiente_sync INTEGER DEFAULT 1, server_id INTEGER,
-          creado_en TEXT DEFAULT (datetime('now','localtime'))
-        )`);
-
-        // persona_pagos
-        tx.executeSql(`CREATE TABLE IF NOT EXISTS persona_pagos (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          persona_id INTEGER NOT NULL, usuario_id INTEGER NOT NULL,
-          tipo_pago TEXT DEFAULT 'jornal', dias REAL,
-          valor REAL NOT NULL, fecha TEXT NOT NULL,
-          cultivo_id INTEGER, animal_id INTEGER,
-          concepto TEXT, notas TEXT,
-          pendiente_sync INTEGER DEFAULT 1, server_id INTEGER,
-          creado_en TEXT DEFAULT (datetime('now','localtime'))
         )`);
 
         // tareas

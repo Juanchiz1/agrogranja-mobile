@@ -1,7 +1,7 @@
 // src/screens/ingresos/IngresoFormScreen.js
 import React, { useState, useEffect } from 'react';
-import { Alert, ScrollView, View, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
-import { dbQuery, insertRecord, updateRecord } from '../../database/db';
+import { Alert, ScrollView, View, KeyboardAvoidingView, Platform } from 'react-native';
+import { insertRecord, updateRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
 import { Colors, Spacing } from '../../utils/theme';

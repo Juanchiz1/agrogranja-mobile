@@ -1,16 +1,14 @@
 // src/screens/onboarding/OnboardingScreen.js
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView,
-  TextInput, Dimensions, Alert,
+  TextInput, Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { dbQuery, dbGet, insertRecord } from '../../database/db';
+import { dbGet, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { nowISO } from '../../utils/helpers';
-
-const { width } = Dimensions.get('window');
 
 const LINEAS = [
   { codigo:'cultivos', nombre:'Cultivos', emoji:'🌱', desc:'Maíz, yuca, plátano, hortalizas, frutales' },

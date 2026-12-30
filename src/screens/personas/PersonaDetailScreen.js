@@ -1,5 +1,5 @@
 // src/screens/personas/PersonaDetailScreen.js
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View, Text, ScrollView, StyleSheet, TouchableOpacity,
   Alert, Linking, Image, TextInput,
@@ -8,7 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { dbGet, dbQuery, dbRun, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Card, Button } from '../../components/common';
-import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
+import { Colors, Spacing, BorderRadius } from '../../utils/theme';
 import { formatDate, formatCurrency, tipoPersonaLabel, nowISO, todayISO } from '../../utils/helpers';
 
 const TIPO_COLOR = {

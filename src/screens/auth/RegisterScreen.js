@@ -7,7 +7,7 @@ import {
 } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button } from '../../components/common';
-import { Colors, Spacing, BorderRadius } from '../../utils/theme';
+import { Colors, Spacing } from '../../utils/theme';
 
 const { width, height } = Dimensions.get('window');
 

@@ -4,7 +4,7 @@ import {
   View, Text, TouchableOpacity, TextInput, ActivityIndicator,
   StyleSheet, Platform, KeyboardAvoidingView, ScrollView,
 } from 'react-native';
-import { Colors, Typography, Spacing, BorderRadius, Shadows } from '../../utils/theme';
+import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { Ionicons } from '@expo/vector-icons';
 
 // ─── Card ─────────────────────────────────────────────────

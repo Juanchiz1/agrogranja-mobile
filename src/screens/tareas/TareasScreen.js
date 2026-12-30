@@ -2,13 +2,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, Alert,
-  ScrollView, FlatList, TextInput,
+  ScrollView, FlatList, 
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { dbQuery, dbRun } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { formatDate, prioridadColor, tipoTareaLabel, nowISO, todayISO } from '../../utils/helpers';
+import { formatDate, tipoTareaLabel, nowISO, todayISO } from '../../utils/helpers';
 
 const DIAS = ['D','L','M','M','J','V','S'];
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',

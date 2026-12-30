@@ -1,13 +1,13 @@
 // src/screens/animales/AnimalesScreen.js
 import React, { useState, useCallback } from 'react';
-import { View, Text, FlatList, StyleSheet, TouchableOpacity, TextInput, Image, Alert } from 'react-native';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, TextInput, Image } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { dbQuery, dbRun } from '../../database/db';
+import { dbQuery } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { EmptyState } from '../../components/common';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { formatDate, estadoAnimalLabel, especieAnimalEmoji, formatNumber } from '../../utils/helpers';
+import { estadoAnimalLabel, especieAnimalEmoji, formatNumber } from '../../utils/helpers';
 
 const ESTADO_COLORS = { activo: Colors.success, vendido: Colors.info, muerte: Colors.danger };
 

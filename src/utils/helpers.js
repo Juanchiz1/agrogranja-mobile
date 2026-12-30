@@ -14,7 +14,6 @@ export const formatCurrency = (value, currency = 'COP') => {
 };
 
 // ─── Formateo de fechas ───────────────────────────────────
-const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const MESES_LARGO = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 
 export const formatDate = (dateStr) => {

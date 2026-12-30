@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { dbQuery, dbGet, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { formatDate, formatNumber, formatCurrency, nowISO, todayISO } from '../../utils/helpers';
+import { formatDate, nowISO, todayISO } from '../../utils/helpers';
 
 export default function PorcicolaScreen({ navigation }) {
   const { usuario } = useAuth();

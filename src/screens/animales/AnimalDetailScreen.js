@@ -11,7 +11,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Card, Button, SelectField } from '../../components/common';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import {
-  formatCurrency, formatDate, formatNumber,
+  formatDate, formatNumber,
   estadoAnimalLabel, especieAnimalEmoji, nowISO, todayISO,
 } from '../../utils/helpers';
 

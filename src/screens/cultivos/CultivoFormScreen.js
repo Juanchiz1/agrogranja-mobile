@@ -1,6 +1,6 @@
 // src/screens/cultivos/CultivoFormScreen.js
 import React, { useState, useEffect } from 'react';
-import { Alert, ScrollView, View, Text, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
+import { Alert, ScrollView, View, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 import { dbGet, insertRecord, updateRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';

@@ -165,7 +165,7 @@ agrogranja-mobile/
 │   └── logo.png
 └── src/
     ├── database/
-    │   ├── db.js             # SQLite - todas las tablas
+    │   └── db.js             # SQLite - todas las tablas
     │   └── sync.js           # Sincronización con Laravel
     ├── context/
     │   ├── AuthContext.js    # Sesión de usuario
@@ -188,8 +188,7 @@ agrogranja-mobile/
     │   ├── perfil/           # Perfil + Sync config
     │   └── MasScreen.js      # Menú secundario
     ├── components/
-    │   ├── common/           # Card, Button, Input, etc.
-    │   └── sync/             # SyncBar
+    │   └── common/           # Card, Button, Input, etc.
     └── utils/
         ├── theme.js          # Colores, tipografía, espaciado
         └── helpers.js        # Formateadores, helpers

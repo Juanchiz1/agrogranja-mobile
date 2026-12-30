@@ -10,7 +10,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useSync } from '../../context/SyncContext';
 import { dbQuery, dbGet } from '../../database/db';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { formatCurrency, formatNumber, todayISO } from '../../utils/helpers';
+import { formatCurrency, todayISO } from '../../utils/helpers';
 
 export default function DashboardScreen({ navigation }) {
   const { usuario } = useAuth();
