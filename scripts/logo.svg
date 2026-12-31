@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <g id="marca">
+    <path d="M256 338C176 338 110 292 96 204c86-6 146 42 160 134Z" fill="#2ECC71"/>
+    <path d="M256 338c80 0 146-46 160-134-86-6-146 42-160 134Z" fill="#7FE0A8"/>
+    <path d="M256 82c34 32 52 66 52 100 0 36-22 62-52 62s-52-26-52-62c0-34 18-68 52-100Z" fill="#F5B02E"/>
+    <path d="M256 236v170" stroke="#2ECC71" stroke-width="22" stroke-linecap="round"/>
+    <path d="M150 424c34-22 70-32 106-32s72 10 106 32" fill="none" stroke="#7FE0A8" stroke-width="22" stroke-linecap="round"/>
+  </g>
+</svg>

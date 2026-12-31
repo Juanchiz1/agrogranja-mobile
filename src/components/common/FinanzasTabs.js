@@ -6,13 +6,9 @@ import { Colors } from '../../utils/theme';
 
 const SECCIONES = ['Gastos', 'Ingresos', 'Cosechas', 'Reportes'];
 
-// Solo aparece dentro del tab Finanzas; desde "Más" las mismas pantallas usan
-// otras rutas (IngresosMas, CosechasMas...) y tienen botón de volver.
 export const FinanzasTabs = () => {
   const navigation = useNavigation();
   const { name } = useRoute();
-  if (!SECCIONES.includes(name)) return null;
-
   return (
     <View style={styles.barra}>
       {SECCIONES.map(seccion => {
