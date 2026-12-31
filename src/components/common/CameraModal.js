@@ -1,110 +1,38 @@
 // src/components/common/CameraModal.js
-import React, { useState } from 'react';
-import {
-  View, Text, TouchableOpacity, Image, StyleSheet,
-  Alert, ActionSheetIOS, Platform,
-} from 'react-native';
+import React from 'react';
+import { View, Text, TouchableOpacity, Image, StyleSheet, Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import * as FileSystem from 'expo-file-system';
 import { Ionicons } from '@expo/vector-icons';
+import { guardarFotoLocal } from '../../utils/archivos';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 
-const PHOTO_DIR = FileSystem.documentDirectory + 'fotos/';
+// Calidad media: se ve bien en el celular y la copia de seguridad no pesa tanto
+const OPCIONES = { mediaTypes: ['images'], quality: 0.5 };
 
-const ensurePhotoDir = async () => {
-  const info = await FileSystem.getInfoAsync(PHOTO_DIR);
-  if (!info.exists) {
-    await FileSystem.makeDirectoryAsync(PHOTO_DIR, { intermediates: true });
-  }
-};
-
-export const savePhotoLocally = async (uri) => {
-  await ensurePhotoDir();
-  const filename = `foto_${Date.now()}.jpg`;
-  const dest = PHOTO_DIR + filename;
-  await FileSystem.copyAsync({ from: uri, to: dest });
-  return dest;
-};
-
-export const CameraButton = ({ onPhotoSelected, currentPhoto, label = 'Agregar foto', style }) => {
-  const [preview, setPreview] = useState(currentPhoto || null);
-
-  const requestPermission = async (type) => {
-    if (type === 'camera') {
-      const { status } = await ImagePicker.requestCameraPermissionsAsync();
-      return status === 'granted';
-    } else {
-      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      return status === 'granted';
+export const CameraButton = ({ onPhotoSelected, currentPhoto: preview, label = 'Agregar foto', style }) => {
+  const recibir = async (resultado) => {
+    if (resultado.canceled || !resultado.assets?.[0]) return;
+    try { onPhotoSelected(await guardarFotoLocal(resultado.assets[0].uri)); } catch (e) {
+      console.warn('[foto]', e.message);
+      Alert.alert('No se pudo guardar la foto', 'Revisa que el celular tenga espacio.');
     }
   };
 
-  const pickFromGallery = async () => {
-    const ok = await requestPermission('gallery');
-    if (!ok) {
-      Alert.alert('Permiso denegado', 'Se necesita acceso a la galería para seleccionar fotos.');
-      return;
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      quality: 0.8,
-    });
-    if (!result.canceled && result.assets?.[0]) {
-      const localPath = await savePhotoLocally(result.assets[0].uri);
-      setPreview(localPath);
-      onPhotoSelected?.(localPath);
-    }
+  const tomarFoto = async () => {
+    const { granted } = await ImagePicker.requestCameraPermissionsAsync();
+    if (!granted) { Alert.alert('Sin permiso', 'Activa la cámara para AgroGranja en los ajustes del celular.'); return; }
+    recibir(await ImagePicker.launchCameraAsync(OPCIONES));
   };
 
-  const takePhoto = async () => {
-    const ok = await requestPermission('camera');
-    if (!ok) {
-      Alert.alert('Permiso denegado', 'Se necesita acceso a la cámara para tomar fotos.');
-      return;
-    }
-    const result = await ImagePicker.launchCameraAsync({
-      allowsEditing: true,
-      quality: 0.8,
-    });
-    if (!result.canceled && result.assets?.[0]) {
-      const localPath = await savePhotoLocally(result.assets[0].uri);
-      setPreview(localPath);
-      onPhotoSelected?.(localPath);
-    }
-  };
+  // El selector de Android no necesita permiso: la app solo recibe la foto elegida
+  const elegirFoto = async () => recibir(await ImagePicker.launchImageLibraryAsync(OPCIONES));
 
-  const showOptions = () => {
-    if (Platform.OS === 'ios') {
-      ActionSheetIOS.showActionSheetWithOptions(
-        {
-          options: ['Cancelar', 'Tomar foto', 'Elegir de la galería', preview ? 'Quitar foto' : null].filter(Boolean),
-          cancelButtonIndex: 0,
-          destructiveButtonIndex: preview ? 3 : undefined,
-        },
-        (idx) => {
-          if (idx === 1) takePhoto();
-          else if (idx === 2) pickFromGallery();
-          else if (idx === 3 && preview) removePhoto();
-        }
-      );
-    } else {
-      // Android: show simple alert
-      const options = ['Tomar foto', 'Elegir de galería'];
-      if (preview) options.push('Quitar foto');
-      Alert.alert('Foto', 'Selecciona una opción', [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Tomar foto', onPress: takePhoto },
-        { text: 'Galería', onPress: pickFromGallery },
-        ...(preview ? [{ text: 'Quitar foto', style: 'destructive', onPress: removePhoto }] : []),
-      ]);
-    }
-  };
-
-  const removePhoto = () => {
-    setPreview(null);
-    onPhotoSelected?.(null);
-  };
+  // Alert en Android muestra máximo tres botones; tocar afuera cancela
+  const showOptions = () => Alert.alert('Foto', undefined, [
+    preview ? { text: 'Quitar', style: 'destructive', onPress: () => onPhotoSelected(null) } : { text: 'Cancelar', style: 'cancel' },
+    { text: 'Galería', onPress: elegirFoto },
+    { text: 'Cámara', onPress: tomarFoto },
+  ], { cancelable: true });
 
   if (preview) {
     return (
@@ -135,7 +63,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.secondary + '60',
     borderStyle: 'dashed',
     borderRadius: BorderRadius.lg,
-    paddingVertical: Spacing.xl,
+    paddingVertical: Spacing.lg,
     backgroundColor: Colors.secondary + '08',
     marginBottom: Spacing.md,
   },
