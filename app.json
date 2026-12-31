@@ -3,47 +3,59 @@
     "name": "AgroGranja",
     "slug": "agrogranja-mobile",
     "version": "1.0.0",
+    "description": "Cuentas, animales y cultivos de la finca, sin internet.",
     "orientation": "portrait",
-    "icon": "./assets/logo.png",
-    "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/logo.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#0D3320"
-    },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "icon": "./assets/icon.png",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.agrogranja.app",
-      "infoPlist": {
-        "NSCameraUsageDescription": "AgroGranja necesita la cámara para fotos de cultivos y animales.",
-        "NSPhotoLibraryUsageDescription": "AgroGranja necesita acceso a la galería de fotos.",
-        "NSPhotoLibraryAddUsageDescription": "AgroGranja guarda fotos en tu galería."
-      }
+      "bundleIdentifier": "com.agrogranja.app"
     },
     "android": {
+      "package": "com.agrogranja.app",
+      "allowBackup": false,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/logo.png",
+        "foregroundImage": "./assets/adaptive-foreground.png",
+        "monochromeImage": "./assets/adaptive-monochrome.png",
         "backgroundColor": "#0D3320"
       },
-      "package": "com.agrogranja.app",
-      "permissions": [
-        "android.permission.CAMERA",
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.INTERNET",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ]
     },
     "plugins": [
       [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 180,
+          "backgroundColor": "#0D3320"
+        }
+      ],
+      [
         "expo-image-picker",
         {
-          "photosPermission": "AgroGranja necesita acceso a tus fotos."
+          "photosPermission": "AgroGranja usa la foto que elijas para tus animales, cultivos y facturas.",
+          "cameraPermission": "AgroGranja usa la cámara para tomar fotos de tus animales, cultivos y facturas.",
+          "microphonePermission": false
         }
-      ]
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "AgroGranja usa Face ID para abrir la app bloqueada."
+        }
+      ],
+      "expo-sqlite",
+      "expo-font",
+      "expo-asset",
+      "expo-sharing"
     ],
     "extra": {
       "eas": {
