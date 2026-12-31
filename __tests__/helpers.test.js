@@ -1,4 +1,5 @@
-import { conMiles, conUnidad, diasEntre, formatCurrency, numeroATexto, parseNumero, primerDiaDelMes, sumarDias } from '../src/utils/helpers';
+import { diasEntre, primerDiaDelMes, sumarDias } from '../src/utils/fechas';
+import { conMiles, conUnidad, formatCurrency, numeroATexto, parseNumero } from '../src/utils/numeros';
 
 describe('números como se escriben en Colombia', () => {
   test.each([

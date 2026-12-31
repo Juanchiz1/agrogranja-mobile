@@ -4,7 +4,7 @@ import { File, Directory, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { armarRespaldo, restaurarRespaldo, validarRespaldo, fotosEnUso } from '../database/respaldo';
 import { updateRecord } from '../database/db';
-import { nowISO, todayISO } from './helpers';
+import { nowISO, todayISO } from './fechas';
 
 const carpetaFotos = () => {
   const carpeta = new Directory(Paths.document, 'fotos');

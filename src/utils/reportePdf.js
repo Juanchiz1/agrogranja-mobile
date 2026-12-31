@@ -1,5 +1,10 @@
 // src/utils/reportePdf.js
-import { formatCurrency, formatNumber, formatDate, nombreMes, tipoIngresoLabel, todayISO } from './helpers';
+// Documentos PDF que se comparten: el reporte de la finca y el cuadre del ganado en compañía.
+import * as Print from 'expo-print';
+import * as Sharing from 'expo-sharing';
+import { MOVIMIENTO_COMPANIA, TIPO_INGRESO } from '../datos/catalogos';
+import { formatDate, nombreMes, todayISO } from './fechas';
+import { conUnidad, formatCurrency, formatNumber } from './numeros';
 
 // Los nombres los escribe la persona: sin esto, un "<" rompería el documento
 const e = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -13,7 +18,7 @@ const tabla = (titulo, columnas, filas) => (filas.length ? `
 
 const pct = (parte, total) => (total > 0 ? `${Math.round((parte / total) * 100)}%` : '');
 
-export const htmlReporte = ({ data, usuario, periodo }) => `<!DOCTYPE html>
+const documento = ({ titulo, detalle, resumen, cuerpo }) => `<!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"/><style>
   @page { margin: 18mm 16mm; }
   * { box-sizing: border-box; }
@@ -33,26 +38,45 @@ export const htmlReporte = ({ data, usuario, periodo }) => `<!DOCTYPE html>
   .n { text-align: right; padding-right: 0; padding-left: 8px; }
   footer { margin-top: 24px; color: #5B7A67; }
 </style></head><body>
-  <header>
-    <h1>${e(usuario.nombre_finca || 'Mi finca')}</h1>
-    <p>${e([periodo, usuario.nombre, [usuario.municipio, usuario.departamento].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</p>
-  </header>
-  <div class="resumen">
-    <div><span>Ingresos</span><strong>${formatCurrency(data.totalIngresos)}</strong></div>
-    <div><span>Gastos</span><strong>${formatCurrency(data.totalGastos)}</strong></div>
-    <div><span>Utilidad</span><strong>${formatCurrency(data.utilidad)}</strong></div>
-  </div>
-  ${tabla('Mes por mes', [['Mes'], ['Ingresos', 1], ['Gastos', 1], ['Utilidad', 1]],
-    data.evolucion.map(m => [`${nombreMes(m.mes)} ${m.mes.slice(0, 4)}`, formatCurrency(m.ingresos), formatCurrency(m.gastos), formatCurrency(m.ingresos - m.gastos)]))}
-  ${tabla('Gastos por categoría', [['Categoría'], ['Valor', 1], ['Parte', 1]],
-    data.topGastos.map(g => [g.categoria, formatCurrency(g.total), pct(g.total, data.totalGastos)]))}
-  ${tabla('Ingresos por tipo', [['Tipo'], ['Valor', 1], ['Parte', 1]],
-    data.topIngresos.map(i => [tipoIngresoLabel[i.tipo] || i.tipo, formatCurrency(i.total), pct(i.total, data.totalIngresos)]))}
-  ${tabla('Cultivos', [['Cultivo'], ['Gastos', 1], ['Ingresos', 1], ['Utilidad', 1]],
-    data.cultivos.map(c => [c.nombre, formatCurrency(c.gastos), formatCurrency(c.ingresos), formatCurrency(c.ingresos - c.gastos)]))}
-  ${tabla('Cosechas', [['Producto'], ['Cantidad', 1], ['Valor', 1]],
-    data.cosechas.map(c => [c.producto, `${formatNumber(c.qty)} ${c.unidad}`, c.val ? formatCurrency(c.val) : '']))}
-  ${tabla('Animales', [['Lote o nombre'], ['Especie'], ['Cantidad', 1]],
-    data.animales.map(a => [a.nombre_lote || a.especie, a.especie, a.cantidad]))}
+  <header><h1>${e(titulo)}</h1><p>${e(detalle.filter(Boolean).join(' · '))}</p></header>
+  <div class="resumen">${resumen.map(([nombre, valor]) => `<div><span>${e(nombre)}</span><strong>${e(valor)}</strong></div>`).join('')}</div>
+  ${cuerpo.join('')}
   <footer>Hecho con AgroGranja el ${formatDate(todayISO())}</footer>
 </body></html>`;
+
+// reporte: lo que devuelve datosReporte, más meses, animales y utilidad
+export const htmlReporte = ({ reporte: r, usuario, periodo }) => documento({
+  titulo: usuario.nombre_finca || 'Mi finca',
+  detalle: [periodo, usuario.nombre, [usuario.municipio, usuario.departamento].filter(Boolean).join(', ')],
+  resumen: [['Ingresos', formatCurrency(r.ingresos)], ['Gastos', formatCurrency(r.gastos)], ['Utilidad', formatCurrency(r.utilidad)]],
+  cuerpo: [
+    tabla('Mes por mes', [['Mes'], ['Ingresos', 1], ['Gastos', 1], ['Utilidad', 1]],
+      r.meses.map(m => [`${nombreMes(m.mes)} ${m.mes.slice(0, 4)}`, formatCurrency(m.ingresos), formatCurrency(m.gastos), formatCurrency(m.ingresos - m.gastos)])),
+    tabla('Gastos por categoría', [['Categoría'], ['Valor', 1], ['Parte', 1]], r.porCategoria.map(g => [g.g, formatCurrency(g.t), pct(g.t, r.gastos)])),
+    tabla('Ingresos por tipo', [['Tipo'], ['Valor', 1], ['Parte', 1]], r.porTipo.map(i => [TIPO_INGRESO[i.g] || i.g, formatCurrency(i.t), pct(i.t, r.ingresos)])),
+    tabla('Cultivos', [['Cultivo'], ['Gastos', 1], ['Ingresos', 1], ['Utilidad', 1]], r.cultivos.map(c => [c.nombre, formatCurrency(c.gastos), formatCurrency(c.ingresos), formatCurrency(c.ingresos - c.gastos)])),
+    tabla('Cosechas', [['Producto'], ['Cantidad', 1], ['Valor', 1]], r.cosechas.map(c => [c.producto, conUnidad(c.qty, c.unidad), c.val ? formatCurrency(c.val) : ''])),
+    tabla('Animales', [['Lote o nombre'], ['Especie'], ['Cantidad', 1]], r.animales.map(a => [a.nombre_lote || a.especie, a.especie, a.cantidad])),
+  ],
+});
+
+// compania: lo que devuelve leerCompania
+export const htmlCompania = ({ compania: c, usuario }) => {
+  const { total, costo, costoPorAnimal, animales, cuadres, movimientos } = c.cuentas;
+  return documento({
+    titulo: `Ganado en compañía: ${c.nombre}`,
+    detalle: [usuario.nombre_finca, c.ubicacion, `Socio: ${c.socio}`, `${formatNumber(c.socio_pct)}% para quien cuida y ${formatNumber(100 - c.socio_pct)}% para quien pone la plata`],
+    resumen: [['Animales', formatNumber(animales)], ['Plata en el lote', formatCurrency(costo)], ['Costo por animal', costoPorAnimal ? formatCurrency(costoPorAnimal) : 'Sin animales'], ['Utilidad repartida', formatCurrency(total.utilidad)]],
+    cuerpo: [
+      tabla('Ventas cuadradas', [['Fecha'], ['Animales', 1], ['Venta', 1], ['Plante', 1], ['Utilidad', 1], ['Quien cuida', 1], ['Quien pone la plata', 1]],
+        cuadres.map(({ fecha, cuadre: q }) => [formatDate(fecha), q.animales, formatCurrency(q.valor), formatCurrency(q.plante), formatCurrency(q.utilidad), formatCurrency(q.socio), formatCurrency(q.capital)])),
+      tabla('Movimientos', [['Fecha'], ['Qué'], ['Detalle'], ['Animales', 1], ['Valor', 1], ['Quedan', 1]],
+        movimientos.map(m => [formatDate(m.fecha), MOVIMIENTO_COMPANIA[m.tipo], m.detalle, m.animales || '', m.valor ? formatCurrency(m.valor) : '', m.quedan])),
+    ],
+  });
+};
+
+export const compartirPdf = async (html) => {
+  const { uri } = await Print.printToFileAsync({ html });
+  await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: 'Compartir PDF', UTI: 'com.adobe.pdf' });
+};

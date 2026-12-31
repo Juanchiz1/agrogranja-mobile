@@ -1,8 +1,8 @@
-// src/database/deudas.js
+// src/datos/deudas.js
 // Fiados: lo que le deben a la finca y lo que la finca debe.
 // Fiar no mueve plata. El ingreso o el gasto se anota cuando se paga, para que las cuentas del mes sean las reales.
-import { dbGet, dbQuery, dbRun, deleteRecord, enTransaccion, insertRecord } from './db';
-import { nowISO } from '../utils/helpers';
+import { dbGet, dbQuery, dbRun, deleteRecord, eliminarConHistorial, enTransaccion, insertRecord, updateRecord } from '../database/db';
+import { nowISO } from '../utils/fechas';
 
 const CON_SALDO = `SELECT d.*, d.valor - COALESCE((SELECT SUM(valor) FROM deuda_abonos WHERE deuda_id = d.id), 0) AS saldo FROM deudas d`;
 
@@ -39,3 +39,14 @@ export const borrarAbono = (id) => enTransaccion(async () => {
   await dbRun('DELETE FROM gastos WHERE id = ?', [abono.gasto_id]);
   await deleteRecord('deuda_abonos', id);
 });
+
+export const guardarDeuda = (uid, id, datos) => (id
+  ? updateRecord('deudas', id, { ...datos, actualizado_en: nowISO() })
+  : insertRecord('deudas', { ...datos, usuario_id: uid, creado_en: nowISO() }));
+
+export const eliminarDeuda = (id) => eliminarConHistorial('deudas', id);
+
+// Con quién se ha fiado últimamente, y luego los contactos
+export const nombresConocidos = async (uid) => (await dbQuery(
+  `SELECT nombre FROM (SELECT persona AS nombre, MAX(fecha) AS f FROM deudas WHERE usuario_id=? GROUP BY persona
+   UNION ALL SELECT nombre, '' FROM personas WHERE usuario_id=?) GROUP BY nombre ORDER BY MAX(f) DESC LIMIT 6`, [uid, uid])).map(p => p.nombre);

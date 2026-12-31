@@ -34,7 +34,7 @@ export const TABLAS = {
     persona_id INTEGER NOT NULL, usuario_id INTEGER NOT NULL,
     concepto TEXT NOT NULL, valor REAL NOT NULL,
     fecha TEXT NOT NULL, metodo_pago TEXT DEFAULT 'efectivo',
-    observaciones TEXT, creado_en TEXT DEFAULT (datetime('now','localtime'))`,
+    observaciones TEXT, gasto_id INTEGER, creado_en TEXT DEFAULT (datetime('now','localtime'))`,
   cultivo_eventos: `
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     cultivo_id INTEGER NOT NULL,
@@ -42,7 +42,7 @@ export const TABLAS = {
     tipo TEXT DEFAULT 'nota',
     titulo TEXT NOT NULL,
     descripcion TEXT, foto_ruta TEXT,
-    fecha TEXT NOT NULL, persona_id INTEGER,
+    fecha TEXT NOT NULL, persona_id INTEGER, gasto_id INTEGER,
     creado_en TEXT DEFAULT (datetime('now','localtime'))`,
   animales: `
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -68,7 +68,7 @@ export const TABLAS = {
     tipo TEXT DEFAULT 'nota', titulo TEXT NOT NULL,
     descripcion TEXT, foto_ruta TEXT,
     fecha TEXT NOT NULL, dosis TEXT, proxima_dosis TEXT,
-    persona_id INTEGER,
+    persona_id INTEGER, gasto_id INTEGER, ingreso_id INTEGER,
     creado_en TEXT DEFAULT (datetime('now','localtime'))`,
   animal_pesos: `
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -144,6 +144,24 @@ export const TABLAS = {
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     usuario_id INTEGER NOT NULL,
     fecha TEXT NOT NULL, mm REAL NOT NULL, notas TEXT,
+    creado_en TEXT DEFAULT (datetime('now','localtime'))`,
+  // Ganado en compañía: uno pone la plata, otro la finca, y al vender se reparte la utilidad
+  companias: `
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    usuario_id INTEGER NOT NULL,
+    nombre TEXT NOT NULL, ubicacion TEXT,
+    socio TEXT, socio_telefono TEXT,
+    rol TEXT DEFAULT 'capital', socio_pct REAL NOT NULL DEFAULT 50,
+    cerrada INTEGER DEFAULT 0, notas TEXT,
+    creado_en TEXT DEFAULT (datetime('now','localtime')),
+    actualizado_en TEXT DEFAULT (datetime('now','localtime'))`,
+  // plante: solo si el dueño lo fijó a mano en una venta. parte_de: el 4 por mil de una compra o la entrada de un traslado. Se borran con su movimiento
+  compania_movimientos: `
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    compania_id INTEGER NOT NULL, usuario_id INTEGER NOT NULL,
+    tipo TEXT NOT NULL, fecha TEXT NOT NULL,
+    animales INTEGER, kilos REAL, precio_kilo REAL, valor REAL, plante REAL,
+    detalle TEXT, otra_compania_id INTEGER, ingreso_id INTEGER, parte_de INTEGER,
     creado_en TEXT DEFAULT (datetime('now','localtime'))`,
   personas: `
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -240,7 +258,17 @@ const INDICES = [
   ['tareas', 'usuario_id, fecha'], ['animal_ordenos', 'animal_id, fecha'], ['avicola_postura', 'animal_id, fecha'],
   ['animal_eventos', 'animal_id'], ['cultivo_eventos', 'cultivo_id'], ['inventario_movimientos', 'inventario_id'],
   ['deudas', 'usuario_id'], ['deuda_abonos', 'deuda_id'], ['lluvias', 'usuario_id, fecha'],
+  ['compania_movimientos', 'compania_id, fecha'],
 ];
+
+// Columnas que se agregaron a tablas que ya existían en algún celular
+const COLUMNAS_NUEVAS = {
+  animales: ['raza TEXT', 'categoria_bovino TEXT', 'tipo_ave TEXT', 'linea_ave TEXT', 'categoria_porcina TEXT',
+    'num_partos INTEGER DEFAULT 0', 'peso_entrada_kg REAL', 'peso_meta_kg REAL'],
+  animal_eventos: ['gasto_id INTEGER', 'ingreso_id INTEGER'],
+  cultivo_eventos: ['gasto_id INTEGER'],
+  persona_pagos: ['gasto_id INTEGER'],
+};
 
 const columnasDe = async (db, tabla) =>
   (await db.getAllAsync(`PRAGMA table_info(${tabla})`)).map(c => c.name);
@@ -250,10 +278,11 @@ const crearTablas = async (db) => {
   for (const [tabla, columnas] of Object.entries(TABLAS)) {
     await db.execAsync(`CREATE TABLE IF NOT EXISTS ${tabla} (${columnas})`);
   }
-  const animales = await columnasDe(db, 'animales');
-  for (const c of ['raza TEXT', 'categoria_bovino TEXT', 'tipo_ave TEXT', 'linea_ave TEXT', 'categoria_porcina TEXT',
-    'num_partos INTEGER DEFAULT 0', 'peso_entrada_kg REAL', 'peso_meta_kg REAL']) {
-    if (!animales.includes(c.split(' ')[0])) await db.execAsync(`ALTER TABLE animales ADD COLUMN ${c}`);
+  for (const [tabla, columnas] of Object.entries(COLUMNAS_NUEVAS)) {
+    const actuales = await columnasDe(db, tabla);
+    for (const c of columnas) {
+      if (!actuales.includes(c.split(' ')[0])) await db.execAsync(`ALTER TABLE ${tabla} ADD COLUMN ${c}`);
+    }
   }
   for (const [tabla, columnas] of INDICES) {
     await db.execAsync(`CREATE INDEX IF NOT EXISTS idx_${tabla} ON ${tabla} (${columnas})`);
@@ -286,8 +315,19 @@ const guardarLineas = async (db) => {
   }
 };
 
-// v4 repite crearTablas para agregar deudas, deuda_abonos y lluvias
-const MIGRACIONES = [crearTablas, quitarContrasenas, guardarLineas, crearTablas];
+// Los ordeños registrados desde la ficha del animal creaban un ingreso de $0 que ensuciaba las cuentas
+const quitarIngresosEnCero = (db) => db.execAsync("DELETE FROM ingresos WHERE valor_total = 0 AND tipo = 'produccion_animal' AND descripcion LIKE 'Ordeño %'");
+
+// Cada posición es una versión. Nunca se edita ni se reordena un paso publicado: se agrega otro al final.
+// Para tablas o columnas nuevas basta declararlas arriba y agregar crearTablas otra vez.
+const MIGRACIONES = [
+  crearTablas,          // 1
+  quitarContrasenas,    // 2
+  guardarLineas,        // 3
+  crearTablas,          // 4: deudas, deuda_abonos, lluvias
+  crearTablas,          // 5: companias, compania_movimientos, gasto_id e ingreso_id en los historiales
+  quitarIngresosEnCero, // 6
+];
 
 export const migrar = async (db) => {
   const { user_version: actual } = await db.getFirstAsync('PRAGMA user_version');

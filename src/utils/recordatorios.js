@@ -8,7 +8,7 @@ import { setNotificationHandler } from 'expo-notifications/build/NotificationsHa
 import { scheduleNotificationAsync } from 'expo-notifications/build/scheduleNotificationAsync';
 import { setNotificationChannelAsync } from 'expo-notifications/build/setNotificationChannelAsync';
 import { armarAvisos } from './avisosAgenda';
-import { todayISO } from './helpers';
+import { todayISO } from './fechas';
 
 const CLAVE = '@agrogranja_recordatorios';
 const CANAL = 'agenda';

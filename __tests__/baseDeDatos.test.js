@@ -14,7 +14,7 @@ describe('migraciones', () => {
     await db.initDatabase();
     await db.initDatabase();
     expect(await contar('lineas_productivas')).toBe(9);
-    expect((await db.dbGet('PRAGMA user_version')).user_version).toBe(4);
+    expect((await db.dbGet('PRAGMA user_version')).user_version).toBe(6);
   });
 
   test('una base vieja pierde correos y contraseñas, pero conserva las fincas', async () => {

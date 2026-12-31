@@ -9,6 +9,11 @@ module.exports = defineConfig([
     languageOptions: { globals: { jest: 'readonly', describe: 'readonly', test: 'readonly', expect: 'readonly', beforeEach: 'readonly' } },
   },
   {
+    // Las pantallas no consultan la base de datos: piden y guardan por src/datos
+    files: ['src/screens/**', 'src/components/**', 'src/hooks/**', 'src/navigation/**'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [{ group: ['**/database/db', '**/database/respaldo'], message: 'Usa o agrega una función en src/datos.' }] }] },
+  },
+  {
     rules: {
       // Reglas del compilador de React, que esta app no usa
       'react-hooks/immutability': 'off', 'react-hooks/set-state-in-effect': 'off',
