@@ -16,10 +16,14 @@ const vacio = () => ({
 export default function IngresoFormScreen({ navigation, route }) {
   const { usuario } = useAuth();
   const ingreso = route.params?.ingreso;
-  const [form, setForm] = useState(() => (ingreso ? {
-    ...vacio(), ...Object.fromEntries(Object.keys(vacio()).map(k => [k, ingreso[k] ?? vacio()[k]])),
-    valor_total: numeroATexto(ingreso.valor_total), cantidad: numeroATexto(ingreso.cantidad),
-  } : vacio()));
+  const [form, setForm] = useState(() => {
+    // inicial: lo que entendió Flor, para terminarlo a mano
+    const base = ingreso || route.params?.inicial || {};
+    return {
+      ...vacio(), ...Object.fromEntries(Object.keys(vacio()).map(k => [k, base[k] ?? vacio()[k]])),
+      valor_total: numeroATexto(base.valor_total ?? base.valor), cantidad: numeroATexto(base.cantidad),
+    };
+  });
   const [frecuentes, setFrecuentes] = useState([]);
   const [cultivos, setCultivos] = useState([]);
   const [animales, setAnimales] = useState([]);
@@ -83,7 +87,7 @@ export default function IngresoFormScreen({ navigation, route }) {
       {!ingreso && <Button title="Guardar y otro" variant="secondary" disabled={saving} onPress={() => guardar(true)} style={styles.boton} />}
       <Button title={ingreso ? 'Guardar cambios' : 'Guardar'} loading={saving} onPress={() => guardar(false)} style={styles.boton} />
     </>}>
-      <CampoValor label="¿Cuánto recibiste?" value={form.valor_total} onChange={set('valor_total')} autoFocus={!ingreso} />
+      <CampoValor label="¿Cuánto recibiste?" value={form.valor_total} onChange={set('valor_total')} autoFocus={!ingreso && !route.params?.inicial} />
       <Opciones label="¿Por qué?" value={form.tipo} onChange={set('tipo')}
         opciones={Object.entries(tipoIngresoLabel).map(([value, label]) => ({ value, label, icono: ICONO_INGRESO[value] }))} />
       {sugeridos.length > 0 && !ingreso && (

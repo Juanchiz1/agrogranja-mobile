@@ -1,10 +1,14 @@
 // src/navigation/AppNavigator.js
-import React from 'react';
+import React, { useEffect } from 'react';
+import { AppState } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { useAuth } from '../context/AuthContext';
 import { ConTeclado } from '../components/common/ConTeclado';
+import { BotonFlor } from '../components/common/Flor';
+import { programarRecordatorios } from '../utils/recordatorios';
 import { Colors } from '../utils/theme';
 
 import DashboardScreen from '../screens/dashboard/DashboardScreen';
@@ -32,11 +36,18 @@ import PerfilScreen from '../screens/perfil/PerfilScreen';
 import MasScreen from '../screens/MasScreen';
 import CopiaScreen from '../screens/ajustes/CopiaScreen';
 import PrivacidadScreen from '../screens/ajustes/PrivacidadScreen';
+import RecordatoriosScreen from '../screens/ajustes/RecordatoriosScreen';
+import FlorScreen from '../screens/flor/FlorScreen';
+import DeudasScreen from '../screens/deudas/DeudasScreen';
+import DeudaFormScreen from '../screens/deudas/DeudaFormScreen';
+import DeudaDetailScreen from '../screens/deudas/DeudaDetailScreen';
+import LluviaLunaScreen from '../screens/clima/LluviaLunaScreen';
 import LineasScreen from '../screens/lineas/LineasScreen';
 import BovinoScreen from '../screens/lineas/BovinoScreen';
 import AvicolaScreen from '../screens/lineas/AvicolaScreen';
 import PorcicolaScreen from '../screens/lineas/PorcicolaScreen';
 
+const Raiz = createNativeStackNavigator();
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
@@ -45,6 +56,7 @@ const H = (title) => ({
   headerStyle: { backgroundColor: Colors.primary },
   headerTintColor: Colors.white,
   headerTitleStyle: { fontWeight: '700', fontSize: 16 },
+  headerRight: () => <BotonFlor />,
 });
 
 // Secciones de Finanzas: cambian entre sí sin animación y con pestañas propias
@@ -116,6 +128,12 @@ const MasStack = () => (
     <Stack.Screen name="PersonaDetail" component={PersonaDetailScreen} options={H('Persona')} />
     <Stack.Screen name="PersonaForm" component={PersonaFormScreen}
       options={({ route }) => H(route.params?.id ? 'Editar persona' : 'Nueva persona')} />
+    {/* Fiados */}
+    <Stack.Screen name="Deudas" component={DeudasScreen} options={H('Fiados y deudas')} />
+    <Stack.Screen name="DeudaDetail" component={DeudaDetailScreen} options={H('Fiado')} />
+    <Stack.Screen name="DeudaForm" component={DeudaFormScreen}
+      options={({ route }) => H(route.params?.deuda ? 'Editar fiado' : 'Anotar fiado')} />
+    <Stack.Screen name="LluviaLuna" component={LluviaLunaScreen} options={H('Lluvia y luna')} />
     {/* Líneas productivas */}
     <Stack.Screen name="LineasMenu" component={LineasScreen} options={H('Producción')} />
     <Stack.Screen name="LineasBovino" component={BovinoScreen} options={H('Ganado y leche')} />
@@ -124,12 +142,13 @@ const MasStack = () => (
     {/* Ajustes */}
     <Stack.Screen name="Perfil" component={PerfilScreen} options={H('Mi finca')} />
     <Stack.Screen name="Copia" component={CopiaScreen} options={H('Copia y seguridad')} />
+    <Stack.Screen name="Recordatorios" component={RecordatoriosScreen} options={H('Recordatorios')} />
     <Stack.Screen name="Privacidad" component={PrivacidadScreen} options={H('Privacidad')} />
   </Stack.Navigator>
 );
 
 // ── Tabs principales ──────────────────────────────────────
-export const AppNavigator = () => {
+const Pestanas = () => {
   const { bottom } = useSafeAreaInsets();
   return (
   <Tab.Navigator
@@ -168,5 +187,22 @@ export const AppNavigator = () => {
       options={{ tabBarLabel: 'Más', tabBarIcon: ({ focused, color }) =>
         <Ionicons name={focused ? 'menu' : 'menu-outline'} size={24} color={color} /> }} />
   </Tab.Navigator>
+  );
+};
+
+// Flor va por encima de las pestañas: se abre desde cualquier pantalla y al volver todo sigue igual
+export const AppNavigator = () => {
+  const { usuario } = useAuth();
+  useEffect(() => {
+    programarRecordatorios(usuario.id);
+    const oyente = AppState.addEventListener('change', estado => { if (estado === 'background') programarRecordatorios(usuario.id); });
+    return () => oyente.remove();
+  }, [usuario.id]);
+
+  return (
+    <Raiz.Navigator screenLayout={({ children, route }) => (route.name === 'Flor' ? <ConTeclado>{children}</ConTeclado> : children)}>
+      <Raiz.Screen name="Tabs" component={Pestanas} options={{ headerShown: false }} />
+      <Raiz.Screen name="Flor" component={FlorScreen} options={{ ...H('Flor del Campo'), headerRight: undefined }} />
+    </Raiz.Navigator>
   );
 };

@@ -10,7 +10,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
 import { dbQuery, dbGet, dbRun } from '../../database/db';
 import { Icono, IconoCaja, ICONO_LINEA, ICONO_EVENTO, iconoEspecie } from '../../components/common/Icono';
+import { FlorRedonda } from '../../components/common/Flor';
 import { BarrasMeses } from '../../components/common/Graficos';
+import { cargarContexto } from '../../flor/contexto';
+import { observar } from '../../flor/responder';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { diasEntre, formatCurrency, nombreMes, nowISO, plural, primerDiaDelMes, sumarDias, todayISO } from '../../utils/helpers';
 
@@ -33,6 +36,7 @@ export default function DashboardScreen({ navigation }) {
   const [partos, setPartos] = useState([]);
   const [lineas, setLineas] = useState([]);
   const [meses, setMeses] = useState([]);
+  const [observacion, setObservacion] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
@@ -82,6 +86,8 @@ export default function DashboardScreen({ navigation }) {
       const fila = pm.find(x => x.mes === m.slice(0, 7));
       return { etiqueta: nombreMes(m).slice(0, 3), etiquetaLarga: `Te quedó en ${nombreMes(m)}`, ingresos: fila?.ingresos || 0, gastos: fila?.gastos || 0 };
     }));
+    // Lo de Flor va aparte: si falla, el inicio sigue completo
+    cargarContexto(uid).then(observar).then(o => setObservacion(o[0] || null)).catch(e => console.warn('[flor]', e.message));
   }, [usuario]);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
@@ -179,6 +185,15 @@ export default function DashboardScreen({ navigation }) {
               <Text style={s.balanceSub}>Salió</Text>
               <Text style={[s.balanceMonto, { color: Colors.negativoOscuro }]}>{formatCurrency(stats.gastosMes)}</Text>
             </View>
+          </View>
+        </TouchableOpacity>
+
+        {/* Flor */}
+        <TouchableOpacity style={s.flor} activeOpacity={0.8} onPress={() => navigation.navigate('Flor')} accessibilityLabel="Hablar con Flor">
+          <FlorRedonda size={62} />
+          <View style={{ flex: 1, gap: 8 }}>
+            <Text style={s.florTxt}>{observacion?.texto || '¿Qué pasó hoy en la finca? Cuéntame y lo anoto.'}</Text>
+            <View style={s.florCampo}><Text style={s.florPista} numberOfLines={1}>Gasté 85 mil en abono…</Text><Ionicons name="arrow-forward" size={18} color={Colors.secondary} /></View>
           </View>
         </TouchableOpacity>
 
@@ -291,6 +306,10 @@ const s = StyleSheet.create({
   balanceFila: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.16)', paddingTop: Spacing.md },
   balanceSub: { fontSize: 13, color: Colors.secondaryLight },
   balanceMonto: { fontSize: 17, fontWeight: '700', marginTop: 2 },
+  flor: { flexDirection: 'row', gap: 12, marginTop: Spacing.md, padding: Spacing.md, backgroundColor: Colors.surface, borderRadius: BorderRadius.lg, ...Shadows.small },
+  florTxt: { fontSize: 15, lineHeight: 21, color: Colors.textPrimary },
+  florCampo: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 42, paddingHorizontal: 14, borderRadius: 21, backgroundColor: Colors.surfaceAlt },
+  florPista: { flex: 1, fontSize: 14, color: Colors.textMuted },
   titulo: { fontSize: 17, fontWeight: '700', color: Colors.textPrimary, marginTop: Spacing.xl, marginBottom: Spacing.sm },
   tituloFila: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   enlace: { fontSize: 14, fontWeight: '600', color: Colors.secondary },

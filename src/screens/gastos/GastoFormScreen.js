@@ -5,14 +5,10 @@ import { dbQuery, dbRun, insertRecord, updateRecord, deleteRecord, enTransaccion
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
+import { CATEGORIAS_GASTO as CATEGORIAS } from '../../flor/contexto';
 import { ICONO_CATEGORIA } from '../../components/common/Icono';
 import { PantallaFormulario, CampoValor, Opciones, Chips, FechaRapida, MasDetalles, Interruptor } from '../../components/common/Registro';
 import { todayISO, nowISO, parseNumero, numeroATexto, formatCurrency } from '../../utils/helpers';
-
-const CATEGORIAS = [
-  'Alimento animal', 'Mano de obra', 'Fertilizantes', 'Semillas', 'Plaguicidas', 'Veterinario', 'Medicamentos animales',
-  'Transporte', 'Combustible', 'Herramientas', 'Servicios', 'Arriendo', 'Impuestos', 'Otro',
-];
 
 // Categorías que se guardan en bodega y su nombre en Inventario
 const EN_INVENTARIO = {
@@ -29,10 +25,14 @@ const vacio = () => ({
 export default function GastoFormScreen({ navigation, route }) {
   const { usuario } = useAuth();
   const gasto = route.params?.gasto;
-  const [form, setForm] = useState(() => (gasto ? {
-    ...vacio(), ...Object.fromEntries(Object.keys(vacio()).map(k => [k, gasto[k] ?? vacio()[k]])),
-    valor: numeroATexto(gasto.valor), cantidad: numeroATexto(gasto.cantidad),
-  } : vacio()));
+  const [form, setForm] = useState(() => {
+    // inicial: lo que entendió Flor, para terminarlo a mano
+    const base = gasto || route.params?.inicial || {};
+    return {
+      ...vacio(), ...Object.fromEntries(Object.keys(vacio()).map(k => [k, base[k] ?? vacio()[k]])),
+      valor: numeroATexto(base.valor), cantidad: numeroATexto(base.cantidad), unidad_cantidad: base.unidad_cantidad || base.unidad || '',
+    };
+  });
   const [categorias, setCategorias] = useState(CATEGORIAS);
   const [frecuentes, setFrecuentes] = useState([]);
   const [cultivos, setCultivos] = useState([]);
@@ -135,7 +135,7 @@ export default function GastoFormScreen({ navigation, route }) {
       {!gasto && <Button title="Guardar y otro" variant="secondary" disabled={saving} onPress={() => guardar(true)} style={styles.boton} />}
       <Button title={gasto ? 'Guardar cambios' : 'Guardar'} loading={saving} onPress={() => guardar(false)} style={styles.boton} />
     </>}>
-      <CampoValor value={form.valor} onChange={set('valor')} autoFocus={!gasto} />
+      <CampoValor value={form.valor} onChange={set('valor')} autoFocus={!gasto && !route.params?.inicial} />
       <Opciones label="¿En qué?" value={form.categoria} onChange={elegirCategoria} visibles={9}
         opciones={categorias.map(c => ({ value: c, label: c, icono: ICONO_CATEGORIA[c] }))} />
       {sugeridos.length > 0 && !gasto && (

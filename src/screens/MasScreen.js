@@ -4,12 +4,16 @@ import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Image } from 'rea
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { IconoCaja } from '../components/common/Icono';
+import { FlorRedonda } from '../components/common/Flor';
 import { Colors, Spacing, BorderRadius, Shadows } from '../utils/theme';
 
 const SECCIONES = [
   { titulo: 'Finca', modulos: [
+    { label: 'Flor del Campo', desc: 'Tu asistente: anota y responde', flor: true, screen: 'Flor' },
+    { label: 'Fiados y deudas', desc: 'Quién te debe y a quién le debes', icono: 'fiado', screen: 'Deudas' },
     { label: 'Producción', desc: 'Leche, huevos, camadas y más', icono: 'vaca', screen: 'LineasMenu' },
     { label: 'Inventario', desc: 'Insumos, herramientas y stock', icono: 'caja', screen: 'Inventario' },
+    { label: 'Lluvia y luna', desc: 'Milímetros por mes y fases de la luna', icono: 'lluvia', screen: 'LluviaLuna' },
   ]},
   { titulo: 'Trabajo', modulos: [
     { label: 'Tareas', desc: 'Agenda y calendario', icono: 'calendario', screen: 'Tareas' },
@@ -17,6 +21,7 @@ const SECCIONES = [
   ]},
   { titulo: 'Ajustes', modulos: [
     { label: 'Mi finca', desc: 'Nombre, ubicación y lo que produces', icono: 'granero', screen: 'Perfil' },
+    { label: 'Recordatorios', desc: 'Avisos de tareas, vacunas y pagos', icono: 'campana', screen: 'Recordatorios' },
     { label: 'Copia y seguridad', desc: 'Guardar, restaurar y bloquear', icono: 'escudo', screen: 'Copia' },
     { label: 'Privacidad', desc: 'Qué pasa con tus datos', icono: 'impuestos', screen: 'Privacidad' },
   ]},
@@ -46,7 +51,7 @@ export default function MasScreen({ navigation }) {
             {modulos.map((m, i) => (
               <TouchableOpacity key={m.screen} style={[styles.fila, i > 0 && styles.filaBorde]}
                 onPress={() => navigation.navigate(m.screen)} activeOpacity={0.7}>
-                <IconoCaja name={m.icono} />
+                {m.flor ? <FlorRedonda /> : <IconoCaja name={m.icono} />}
                 <View style={{ flex: 1 }}>
                   <Text style={styles.label}>{m.label}</Text>
                   <Text style={styles.desc}>{m.desc}</Text>
