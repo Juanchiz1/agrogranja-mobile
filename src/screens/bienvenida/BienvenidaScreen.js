@@ -47,7 +47,7 @@ export default function BienvenidaScreen() {
         <ImageBackground source={require('../../../assets/finca.jpg')} style={[styles.portada, { paddingTop: insets.top + 40 }]}>
           <View style={styles.velo} />
           <Image source={require('../../../assets/logo-marca.png')} style={styles.logo} />
-          <Text style={styles.lema}>Las cuentas de tu finca, en tu bolsillo</Text>
+          <Text style={styles.lema}>Soy Flor y te ayudo con la finca</Text>
           <Text style={styles.sub}>Funciona sin internet y sin crear cuentas.</Text>
         </ImageBackground>
 

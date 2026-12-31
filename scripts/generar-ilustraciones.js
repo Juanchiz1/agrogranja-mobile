@@ -25,11 +25,17 @@ const DIBUJOS = {
   // Personas y app
   agricultor: 'farmer', tienda: 'convenience-store', trato: 'handshake', vecino: 'house-with-garden', personas: 'busts-in-silhouette',
   contacto: 'card-index', granero: 'hut', grafica: 'bar-chart', calendario: 'spiral-calendar', copia: 'floppy-disk', escudo: 'shield',
+  campana: 'bell', lluvia: 'cloud-with-rain', luna: 'crescent-moon', fiado: 'ledger',
   alerta: 'warning', listo: 'check-mark-button', ajustes: 'gear',
 };
 
 const faltan = Object.entries(DIBUJOS).filter(([, origen]) => !icons[origen]);
 if (faltan.length) throw new Error(`No existen: ${faltan.map(f => f[1]).join(', ')}`);
+
+// Flor del Campo es un dibujo propio: sus partes están en scripts/flor.svg
+const flor = fs.readFileSync(path.join(__dirname, 'flor.svg'), 'utf8');
+const parte = (id) => flor.match(new RegExp(`<g id="${id}"[^>]*>([\\s\\S]*?)</g>`))[1].replace(/\n/g, '');
+const FLOR = Object.fromEntries(['base', 'normal', 'feliz', 'pensando'].map(id => [id, parte(id)]));
 
 const lineas = Object.entries(DIBUJOS).map(([nombre, origen]) => `  ${nombre}: ${JSON.stringify(icons[origen].body)},`);
 fs.writeFileSync(path.join(__dirname, '../src/components/common/ilustraciones.js'), `// Archivo generado por scripts/generar-ilustraciones.js. No editar a mano.
@@ -38,5 +44,8 @@ fs.writeFileSync(path.join(__dirname, '../src/components/common/ilustraciones.js
 export const ILUSTRACIONES = {
 ${lineas.join('\n')}
 };
+
+// Dibujo propio de la app
+export const FLOR = ${JSON.stringify(FLOR, null, 2)};
 `);
 console.log(`${lineas.length} ilustraciones`);
