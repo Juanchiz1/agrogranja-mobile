@@ -2,7 +2,8 @@
 // Lee cantidades, fechas y períodos de una frase en español de Colombia.
 // Todo trabaja sobre el texto normalizado, que mide lo mismo que el original:
 // una posición encontrada en uno sirve para recortar el otro.
-import { parseNumero, primerDiaDelMes, sumarDias } from '../utils/helpers';
+import { primerDiaDelMes, sumarDias } from '../utils/fechas';
+import { parseNumero } from '../utils/numeros';
 
 const SIN_TILDE = { á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u', ü: 'u', ñ: 'n' };
 export const normalizar = (texto) => texto.toLowerCase().replace(/[áéíóúüñ]/g, c => SIN_TILDE[c]);

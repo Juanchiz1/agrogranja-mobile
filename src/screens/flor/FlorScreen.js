@@ -12,27 +12,36 @@ import { cargarContexto } from '../../flor/contexto';
 import { continuar, entender } from '../../flor/entender';
 import { describir, registrar, revisar } from '../../flor/registrar';
 import { observar, responder } from '../../flor/responder';
-import { insertRecord } from '../../database/db';
+import { guardarTarea } from '../../datos/tareas';
 import { BorderRadius, Colors, Shadows, Spacing } from '../../utils/theme';
 import { programarRecordatorios } from '../../utils/recordatorios';
-import { nowISO, todayISO } from '../../utils/helpers';
+import { todayISO } from '../../utils/fechas';
 
 const PREGUNTAS = {
   valor: '¿Cuánto fue?', categoria: '¿En qué fue el gasto?', persona: '¿Con quién es?', animal: '¿De cuál animal?',
   mm: '¿Cuántos milímetros marcó el pluviómetro?', titulo: '¿Qué te recuerdo?',
+  vivas: '¿Cuántas crías nacieron vivas?', jornal: '¿A cuánto le pagas el día?',
 };
 const EJEMPLOS = ['Gasté 85 mil en abono', '¿Cómo voy este mes?', 'Le fié 50 mil a Carlos', '¿Quién me debe?'];
 const AYUDA = {
   texto: 'Cuéntame lo que pasó en la finca y lo anoto. También respondo con tus cuentas. Por ejemplo:',
-  filas: [['Cuentas', 'Vendí 10 litros de leche a 2.000'], ['Producción', 'Recogí 21 huevos'], ['Bodega', 'Usé 20 kilos de urea'], ['Fiados', 'Carlos me abonó 30 mil'], ['Tareas', 'Recuérdame vacunar el lunes a las 6'], ['Lluvia', 'Llovió 20 milímetros']],
+  filas: [['Cuentas', 'Vendí 10 litros de leche a 2.000'], ['Producción', 'Recogí 21 huevos'], ['Bodega', 'Usé 20 kilos de urea'], ['Fiados', 'Carlos me abonó 30 mil'], ['Jornales', 'José trabajó 2 días a 60 mil'], ['Animales', 'Parió la Canela'], ['Tareas', 'Recuérdame vacunar el lunes a las 6'], ['Lluvia', 'Llovió 20 milímetros']],
   sugerencias: ['¿Cuánto gasté este mes?', '¿Qué tareas tengo?', '¿Qué cultivo deja más?'],
 };
 const SUCESOS = {
-  muerte: ['Lo siento mucho. Cámbiale el estado en su ficha para que las cuentas de animales queden bien.', 'Animales'],
-  nacimiento: ['¡Qué buena noticia! Agrégalo a tus animales.', 'Animales', 'AnimalForm', 'Agregar animal'],
-  siembra: ['¡Buena siembra! Anota el cultivo para seguirle los gastos y la cosecha.', 'Cultivos', 'CultivoForm', 'Agregar cultivo'],
+  muerte: { texto: 'Lo siento mucho. Dime cuál fue y lo anoto, o búscalo en Animales.', animo: 'preocupada', ir: { label: 'Ver animales', tab: 'Animales' } },
+  nacimiento: { texto: '¡Qué buena noticia! Agrégalo a tus animales.', animo: 'feliz', ir: { label: 'Agregar animal', tab: 'Animales', screen: 'AnimalForm' } },
+  siembra: { texto: '¡Buena siembra! Anota el cultivo para seguirle los gastos y la cosecha.', animo: 'feliz', ir: { label: 'Agregar cultivo', tab: 'Cultivos', screen: 'CultivoForm' } },
 };
-const FORMULARIO = { gasto: ['Finanzas', 'GastoForm'], ingreso: ['Finanzas', 'IngresoForm'], tarea: ['Mas', 'TareaForm'], deuda: ['Mas', 'DeudaForm'] };
+// Pantalla para terminar a mano lo que Flor entendió
+const enFormulario = (tab, screen) => (datos) => ({ tab, screen, params: { inicial: datos } });
+const enFicha = (ver) => (datos) => ({ tab: 'Animales', screen: 'AnimalDetail', params: { id: datos.animal_id, ver } });
+const CAMBIAR = {
+  gasto: enFormulario('Finanzas', 'GastoForm'), ingreso: enFormulario('Finanzas', 'IngresoForm'), tarea: enFormulario('Mas', 'TareaForm'), deuda: enFormulario('Mas', 'DeudaForm'),
+  venta: enFicha('ficha'), muerte: enFicha('ficha'), parto: enFicha('crias'), labor: (d) => ({ tab: 'Mas', screen: 'PersonaDetail', params: { id: d.persona_id } }),
+};
+// La cara que pone Flor al proponer o guardar
+const ANIMO = { muerte: 'preocupada', parto: 'feliz', gasto: 'guino', ingreso: 'feliz' };
 
 let siguienteId = 1;
 
@@ -58,7 +67,7 @@ export default function FlorScreen({ navigation, route }) {
       const avisos = await observar(await cargarContexto(usuario.id)).catch(e => { console.warn('[flor]', e.message); return []; });
       if (!activa) return;
       agregar({ texto: `Hola, ${usuario.nombre.split(' ')[0]}. Soy Flor del Campo. Cuéntame qué pasó hoy en la finca o pregúntame por tus cuentas.`, sugerencias: avisos.length ? [] : EJEMPLOS });
-      if (avisos.length) agregar({ texto: 'Esto me llamó la atención:', avisos: avisos.slice(0, 3), sugerencias: EJEMPLOS });
+      if (avisos.length) agregar({ texto: 'Esto me llamó la atención:', animo: avisos[0].animo, avisos: avisos.slice(0, 3), sugerencias: EJEMPLOS });
       if (route.params?.decir) enviar(route.params.decir);
     })();
     return () => { activa = false; Speech.stop(); };
@@ -72,13 +81,13 @@ export default function FlorScreen({ navigation, route }) {
   const proponer = (p, ctx) => {
     if (p.falta) {
       const sugerencias = p.falta === 'categoria' ? ctx.categorias.slice(0, 6) : p.falta === 'animal' ? p.opciones.map(a => a.nombre_lote || a.especie) : p.falta === 'persona' ? ctx.personas.slice(0, 5).map(x => x.nombre) : [];
-      agregar({ texto: PREGUNTAS[p.falta], sugerencias });
+      agregar({ texto: PREGUNTAS[p.falta], animo: 'pensando', sugerencias });
       setPendiente(p);
       return;
     }
     const problema = revisar(p);
-    if (problema) { agregar({ texto: problema }); setPendiente(null); return; }
-    const mensajeId = agregar({ texto: '¿Lo anoto así?', propuesta: p });
+    if (problema) { agregar({ texto: problema, animo: 'sorprendida' }); setPendiente(null); return; }
+    const mensajeId = agregar({ texto: p.clase === 'muerte' ? 'Lo siento mucho. ¿Lo anoto así?' : p.clase === 'parto' ? '¡Qué alegría! ¿Lo anoto así?' : '¿Lo anoto así?', animo: ANIMO[p.clase], propuesta: p });
     setPendiente({ ...p, mensajeId });
   };
 
@@ -87,7 +96,7 @@ export default function FlorScreen({ navigation, route }) {
     try {
       const { texto: listo, deshacer } = await registrar(usuario.id, p);
       cambiar(p.mensajeId, { estado: 'guardado' });
-      agregar({ texto: listo, animo: 'feliz', deshacer });
+      agregar({ texto: listo, animo: p.clase === 'muerte' ? 'preocupada' : 'feliz', deshacer });
       setPendiente(null);
       programarRecordatorios(usuario.id);
     } catch (e) {
@@ -103,9 +112,8 @@ export default function FlorScreen({ navigation, route }) {
   };
 
   const llamarVeterinario = async (animal) => {
-    const id = await insertRecord('tareas', {
-      usuario_id: usuario.id, titulo: `Llamar al veterinario${animal ? ` por ${animal.nombre_lote || animal.especie}` : ''}`, tipo: 'visita_veterinario',
-      fecha: todayISO(), prioridad: 'alta', completada: 0, animal_id: animal?.id ?? null, creado_en: nowISO(), actualizado_en: nowISO(),
+    const id = await guardarTarea(usuario.id, null, {
+      titulo: `Llamar al veterinario${animal ? ` por ${animal.nombre_lote || animal.especie}` : ''}`, tipo: 'visita_veterinario', fecha: todayISO(), prioridad: 'alta', animal_id: animal?.id ?? null,
     });
     if (id) agregar({ texto: 'Quedó en tus tareas de hoy, con prioridad alta.', ir: { label: 'Ver agenda', tab: 'Mas', screen: 'Tareas' } });
   };
@@ -132,11 +140,8 @@ export default function FlorScreen({ navigation, route }) {
         saludo: () => ({ texto: '¡Hola! ¿Qué anotamos hoy?', animo: 'feliz', sugerencias: EJEMPLOS }),
         gracias: () => ({ texto: 'Con gusto. Aquí estoy para lo que necesites.', animo: 'feliz' }),
         ayuda: () => AYUDA,
-        salud: () => ({ texto: 'Con la salud de los animales no me arriesgo a aconsejar: ni remedios ni dosis. Eso lo debe decir un veterinario. ¿Te lo dejo como tarea para hoy?', animo: 'pensando', veterinario: { animal: r.animal || null } }),
-        suceso: () => {
-          const [frase1, tab, screen, label] = SUCESOS[r.que];
-          return { texto: frase1, ir: r.que === 'muerte' && r.animal ? { label: 'Ver ficha', tab, screen: 'AnimalDetail', params: { id: r.animal.id } } : { label: label || 'Ver animales', tab, screen } };
-        },
+        salud: () => ({ texto: 'Con la salud de los animales no me arriesgo a aconsejar: ni remedios ni dosis. Eso lo debe decir un veterinario. ¿Te lo dejo como tarea para hoy?', animo: 'preocupada', veterinario: { animal: r.animal || null } }),
+        suceso: () => SUCESOS[r.que],
         editar: () => ({ texto: 'Para cambiar o borrar algo, ábrelo en su lista. Lo que acabo de anotar lo puedes deshacer aquí mismo.', ir: { label: 'Ver cuentas', tab: 'Finanzas' } }),
         sinAnimal: () => ({ texto: r.de === 'huevos' ? 'Primero agrega tus gallinas en Animales y después anoto los huevos.' : 'Primero agrega la vaca en Animales y después anoto el ordeño.', ir: { label: 'Agregar animal', tab: 'Animales', screen: 'AnimalForm' } }),
       }[r.clase];
@@ -157,7 +162,7 @@ export default function FlorScreen({ navigation, route }) {
           ? <View key={m.id} style={styles.mio}><Text style={styles.mioTxt}>{m.texto}</Text></View>
           : (
             <View key={m.id} style={styles.fila}>
-              {mensajes[i - 1]?.de !== 'flor' ? <FlorRedonda size={38} animo={m.animo} /> : <View style={{ width: 38 }} />}
+              {mensajes[i - 1]?.de !== 'flor' ? <FlorRedonda size={44} animo={m.animo} /> : <View style={{ width: 44 }} />}
               <View style={{ flex: 1, alignItems: 'flex-start' }}>
                 <View style={[styles.burbuja, m.propuesta && { alignSelf: 'stretch' }]}>
                   <View style={styles.textoFila}>
@@ -183,11 +188,7 @@ export default function FlorScreen({ navigation, route }) {
                   ))}
                   {m.propuesta && <Propuesta propuesta={m.propuesta} estado={m.estado} ocupada={ocupada}
                     onGuardar={() => guardar({ ...m.propuesta, mensajeId: m.id })} onNo={() => descartar({ mensajeId: m.id })}
-                    onCambiar={FORMULARIO[m.propuesta.clase] && (() => {
-                      const [tab, screen] = FORMULARIO[m.propuesta.clase];
-                      descartar({ mensajeId: m.id });
-                      abrir({ tab, screen, params: { inicial: m.propuesta.datos } });
-                    })} />}
+                    onCambiar={CAMBIAR[m.propuesta.clase] && (() => { descartar({ mensajeId: m.id }); abrir(CAMBIAR[m.propuesta.clase](m.propuesta.datos)); })} />}
                   {m.ir && <TouchableOpacity style={styles.enlace} onPress={() => abrir(m.ir)}><Text style={styles.enlaceTxt}>{m.ir.label}</Text></TouchableOpacity>}
                   {m.veterinario && ultimo.id === m.id && <TouchableOpacity style={styles.enlace} onPress={() => llamarVeterinario(m.veterinario.animal)}><Text style={styles.enlaceTxt}>Sí, dejar la tarea</Text></TouchableOpacity>}
                   {m.deshacer && <TouchableOpacity style={styles.enlace} onPress={() => deshacer(m)}><Text style={styles.enlaceTxt}>Deshacer</Text></TouchableOpacity>}

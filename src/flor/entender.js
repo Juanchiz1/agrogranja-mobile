@@ -1,6 +1,7 @@
 // src/flor/entender.js
 // Convierte lo que la persona escribe o dicta en una intención. No toca la base de datos:
 // recibe el contexto de la finca (nombres de animales, cultivos, productos y personas).
+import { familiaDe } from '../datos/catalogos';
 import { normalizar, borrar, extraerNumeros, extraerFecha, extraerHora, extraerPeriodo, buscarNombres, mayuscula, limpiar } from './texto';
 
 // ─── Vocabulario ──────────────────────────────────────────
@@ -29,7 +30,7 @@ const tipoDeVenta = (norm, cultivos) => {
   return 'venta';
 };
 
-const TIPO_TAREA = [
+const REGLAS_TAREA = [
   ['vacunacion', /\bvacun/], ['riego', /\b(regar|riego|riegue)/], ['fertilizacion', /\b(abonar|fertiliz|urea|abono)/],
   ['fumigacion', /\b(fumig|veneno)/], ['cosecha', /\b(cosech|recoger|arrancar)/], ['poda', /\b(podar|poda|deshoj)/],
   ['visita_veterinario', /\bveterinari/], ['siembra', /\b(sembrar|siembra)/],
@@ -111,8 +112,10 @@ const temaDe = (norm, ctx) => {
   if (/\b(menguante|creciente|luna)\b/.test(norm)) return { tema: 'luna' };
   if (/\b(llueve|llovera|va a llover|clima|pronostico)\b/.test(norm)) return { tema: 'pronostico' };
   if (/\b(lluvias?|llovio|llovido)\b/.test(norm)) return { tema: 'lluvia' };
+  if (/\b(compania|socios?|cuadres?)\b/.test(norm) || buscarNombres(norm, ctx.companias || [], c => c.nombre).length) return { tema: 'companias', compania: buscarNombres(norm, ctx.companias || [], c => c.nombre)[0] || null };
+  if (/\b(jornales|trabajadores|nomina)\b/.test(norm) && !/\b(gast|cuesta)/.test(norm)) return { tema: 'jornales' };
   if (/\b(deb[eo]n?|debemos|fiad\w*|deudas?|prestad\w*)\b/.test(norm)) {
-    return { tema: 'deudas', lado: /\b(debo|debemos|mis deudas)\b/.test(norm) ? 'debo' : /\b(me|nos) deben?\b|\bfiad/.test(norm) ? 'me_deben' : null, persona: buscarNombres(norm, ctx.deudas, d => d.persona)[0]?.persona || null };
+    return { tema: 'deudas', lado: /\b(debo|debemos|mis deudas)\b/.test(norm) ? 'debo' : /\b(me|nos) deben?\b|\bfiad/.test(norm) ? 'me_deben' : null, persona: buscarNombres(norm, ctx.deudas, d => d.persona)[0]?.persona || buscarNombres(norm, ctx.jornales || [], j => j.nombre)[0]?.nombre || null };
   }
   if (/\b(cuesta|cuestan|vale|valen|precio)\b/.test(norm)) return producto ? { tema: 'precio', producto } : null;
   if (/\b(mejor|mas)\b/.test(norm) && /\b(vacas?|leche)\b/.test(norm) && !/\bvend/.test(norm)) return { tema: 'leche' };
@@ -142,6 +145,49 @@ const consulta = (norm, ctx) => {
     cultivo: otro ? null : cultivo || null, animal: otroAnimal ? null : animal || null,
     vendido: norm.match(/\b(leche|huevos|queso|miel)\b/)?.[1] || null,
   };
+};
+
+// ─── Trabajo, ventas de animales, muertes y partos ────────
+const TRABAJO = /\b(trabajo|trabajaron|trabajamos|jornaleo|jornalearon|hizo \S+ (?:dias?|jornal\w*)|echo \S+ (?:dias?|jornal\w*))\b/;
+
+// "José Manuel trabajó 3 días a 60 mil limpiando el potrero"
+const trabajo = (t, n, { numeros, plata, fecha }, ctx) => {
+  const [quien] = buscarNombres(n, ctx.personas, p => p.nombre);
+  if (!quien) return null;
+  const tiempo = numeros.find(x => /^(dias?|jornal|jornales|horas?)$/.test(x.unidad || ''));
+  const dias = !tiempo ? 1 : /^hora/.test(tiempo.unidad) ? Math.round((tiempo.valor / 8) * 100) / 100 : tiempo.valor;
+  const que = t.slice(n.match(TRABAJO).index).match(/\b(?:en|limpi[a-zá]+|sembr[a-zá]+|orde[ñn][a-zá]+|arregl[a-zá]+|recog[a-zá]+|cort[a-zá]+|fumig[a-zá]+|cerc[a-zá]+)\b.*/i)?.[0];
+  const datos = { persona_id: quien.id, persona: quien.nombre, dias, jornal: plata?.valor ?? quien.valor_jornal ?? null, descripcion: que ? descripcion(plata ? que.replace(/\s+a\s+[\d$][\d.,]*(?:\s*mil)?\s*$/i, '') : que) : '', fecha };
+  return { clase: 'labor', datos, falta: datos.jornal ? null : 'jornal' };
+};
+
+const VENDIDO = '(?:vendi|vendimos|se vendio|se vendieron)';
+// Solo si lo vendido es el animal y no algo suyo: "vendí a Canela", pero no "vendí un ternero de Canela"
+const vendeAnimal = (n, animales) => {
+  if (animales.length !== 1) return false;
+  const nombre = normalizar(animales[0].nombre_lote || '').split(/[^a-z]+/).filter(p => p.length >= 3).map(p => p.replace(/e?s$/, '')).join('|');
+  return Boolean(nombre) && new RegExp(`\\b${VENDIDO}\\s+(?:(?:\\d+|[a-z]+)\\s+)?(?:(?:a|al|la|las|el|los|mi|mis|de|vacas?|toros?|novill[oa]s?|cerd[oa]s?|gallinas?|marran[oa]s?|yeguas?|caballos?|terner[oa]s?)\\s+){0,3}(?:${nombre})`).test(n)
+    && !/\b(?:leche|huevos?|queso|cubetas?|crias?|lechones?)\b/.test(n) && !(/\bterner|\bnovill/.test(n) && !/terner|novill/.test(nombre));
+};
+
+const candidatosDe = (n, animales, ctx) => {
+  if (animales.length) return animales;
+  const { clave } = familiaDe(n);
+  return clave === 'otro' ? [] : ctx.animales.filter(a => familiaDe(a).clave === clave);
+};
+
+const suceder = (n, suceso, { numeros, animales, fecha }, ctx) => {
+  const cuantos = numeros.find(x => !x.plata)?.valor ?? null;
+  if (/^mur|^se/.test(suceso)) {
+    const candidatos = candidatosDe(n, animales, ctx);
+    return candidatos.length ? porAnimal('muerte', { cuantos: Math.round(cuantos || 1), fecha }, candidatos) : { clase: 'suceso', que: 'muerte' };
+  }
+  if (/^sem/.test(suceso)) return { clase: 'suceso', que: 'siembra' };
+  const madres = (/^pari/.test(suceso) ? candidatosDe(n, animales, ctx) : animales).filter(a => familiaDe(a).dias);
+  if (!madres.length) return { clase: 'suceso', que: 'nacimiento' };
+  const r = porAnimal('parto', { vivas: cuantos === null ? null : Math.round(cuantos), fecha }, madres);
+  if (r.falta || r.datos.vivas) return r;
+  return familiaDe(madres[0]).camadas ? { ...r, falta: 'vivas' } : { ...r, datos: { ...r.datos, vivas: 1 } };
 };
 
 // ─── Entrada principal ────────────────────────────────────
@@ -178,7 +224,7 @@ export const entender = (texto, ctx) => {
     return {
       clase: 'tarea',
       datos: {
-        titulo, fecha: fecha?.fecha || ctx.hoy, hora: hora?.hora || null, tipo: TIPO_TAREA.find(([, r]) => r.test(norm))?.[0] || 'otro',
+        titulo, fecha: fecha?.fecha || ctx.hoy, hora: hora?.hora || null, tipo: REGLAS_TAREA.find(([, r]) => r.test(norm))?.[0] || 'otro',
         animal_id: otroA ? null : animal?.id ?? null, cultivo_id: otroC ? null : cultivo?.id ?? null,
       },
     };
@@ -213,6 +259,16 @@ export const entender = (texto, ctx) => {
     if (deuda) return { clase: 'abono', datos: { deuda_id: deuda.id, persona: deuda.persona, tipo: deuda.tipo, saldo: deuda.saldo, valor: total, fecha }, falta: total ? null : 'valor' };
   }
 
+  // Pagarle a un trabajador lo que se le debe de jornales
+  if (paga === 'debo') {
+    const [quien] = buscarNombres(n, ctx.jornales || [], j => j.nombre);
+    if (quien) return { clase: 'pago', datos: { persona_id: quien.id, persona: quien.nombre, saldo: quien.saldo, valor: total || quien.saldo, fecha } };
+  }
+  if (TRABAJO.test(n) && !COMPRA.test(n)) {
+    const labor = trabajo(t, n, { numeros, plata, fecha }, ctx);
+    if (labor) return labor;
+  }
+
   const lado = DEBO.test(n) ? 'debo' : ME_DEBEN.test(n) ? 'me_deben' : null;
   if (lado) {
     const sinPlata = plata ? quitarPlata(t, n, plata) : t;
@@ -227,7 +283,7 @@ export const entender = (texto, ctx) => {
   }
 
   const suceso = n.match(/\b(murio|murieron|se me murio|nacio|nacieron|pario|parieron|sembre|sembramos)\b/);
-  if (suceso && !plata) return { clase: 'suceso', que: /^mur|^se/.test(suceso[0]) ? 'muerte' : /^sem/.test(suceso[0]) ? 'siembra' : 'nacimiento', animal: animales[0] || null };
+  if (suceso && !plata) return suceder(n, suceso[0], { numeros, animales, fecha }, ctx);
 
   const vende = VENTA.test(n);
   const compra = COMPRA.test(n);
@@ -265,6 +321,11 @@ export const entender = (texto, ctx) => {
   const limpia = quienPaga ? `Pago de ${quienPaga}` : descripcion(plata ? quitarPlata(t, n, plata) : t);
   const categoria = categoriaDe(n);
 
+  if (vende && vendeAnimal(n, animales)) {
+    const [a] = animales;
+    const cuantos = numeros.find(x => !x.plata && !x.suelto && x.ini !== plata?.ini)?.valor ?? (a.cantidad === 1 ? 1 : null);
+    if (cuantos) return { clase: 'venta', datos: { animal_id: a.id, animal: a.nombre_lote, cantidad: a.cantidad, cuantos, valor: total, comprador: buscarNombres(n, ctx.personas, p => p.nombre)[0]?.nombre || null, fecha }, falta: total ? null : 'valor' };
+  }
   if (vende) {
     return {
       clase: 'ingreso',
@@ -311,7 +372,7 @@ export const continuar = (texto, pendiente, ctx) => {
   const conVerbo = COMPRA.test(norm) || VENTA.test(norm) || RECORDAR.test(norm) || PREGUNTA.test(norm);
   const completa = (cambio, sigue = null) => ({ pendiente: { ...pendiente, datos: { ...datos, ...cambio }, falta: sigue } });
 
-  if (falta === 'titulo' && !PREGUNTA.test(norm)) return completa({ titulo: mayuscula(limpiar(original)), tipo: TIPO_TAREA.find(([, r]) => r.test(norm))?.[0] || 'otro' });
+  if (falta === 'titulo' && !PREGUNTA.test(norm)) return completa({ titulo: mayuscula(limpiar(original)), tipo: REGLAS_TAREA.find(([, r]) => r.test(norm))?.[0] || 'otro' });
   if (falta === 'categoria' && !conVerbo) {
     const c = ctx.categorias.find(x => normalizar(x) === limpiar(norm)) || categoriaDe(norm);
     if (c) return completa({ categoria: c });
@@ -319,12 +380,14 @@ export const continuar = (texto, pendiente, ctx) => {
   if (falta === 'persona' && !conVerbo && original.length <= 40) return completa({ persona: nombrePropio(limpiar(original).replace(/^(?:fue |es )?(?:a la|a el|al|a|la|el)\s+/i, '')) });
   if (falta === 'animal' && !conVerbo) {
     const [a] = buscarNombres(norm, pendiente.opciones, x => x.nombre_lote || x.especie);
-    if (a) return completa({ animal_id: a.id, animal: a.nombre_lote || a.especie, cantidad: a.cantidad });
+    if (a) return completa({ animal_id: a.id, animal: a.nombre_lote || a.especie, cantidad: a.cantidad, ...(clase === 'parto' && !datos.vivas && !familiaDe(a).camadas ? { vivas: 1 } : {}) }, clase === 'parto' && !datos.vivas && familiaDe(a).camadas ? 'vivas' : null);
   }
   const numeros = extraerNumeros(norm);
   if (falta === 'mm' && numeros[0]) return completa({ mm: numeros[0].valor });
+  if (falta === 'vivas' && numeros[0]) return completa({ vivas: Math.round(numeros[0].valor) });
+  if (falta === 'jornal' && elegirPlata(norm, numeros)) return completa({ jornal: elegirPlata(norm, numeros).valor });
 
-  const usaPlata = ['gasto', 'ingreso', 'deuda', 'abono'].includes(clase);
+  const usaPlata = ['gasto', 'ingreso', 'deuda', 'abono', 'venta', 'pago'].includes(clase);
   const corta = norm.split(/\s+/).length <= 5 && (nueva.clase === 'nada' || /^\W*(no|fueron|son|era|eran|fue|mejor)\b/.test(norm) || numeros.some(x => norm.trim().length - (x.fin - x.ini) <= 6));
   if (corta && !PREGUNTA.test(norm)) {
     const plata = elegirPlata(norm, numeros);

@@ -4,12 +4,12 @@ beforeEach(async () => {
   jest.resetModules();
   db = require('../src/database/db');
   demo = require('../src/database/demo');
-  deudas = require('../src/database/deudas');
+  deudas = require('../src/datos/deudas');
   ctxDe = require('../src/flor/contexto').cargarContexto;
   entender = require('../src/flor/entender').entender;
   registrar = require('../src/flor/registrar');
   ({ responder, observar } = require('../src/flor/responder'));
-  hoy = require('../src/utils/helpers').todayISO();
+  hoy = require('../src/utils/fechas').todayISO();
   await db.initDatabase();
 });
 
@@ -24,7 +24,7 @@ test('cada pregunta se contesta sobre una finca vacía y sobre la de ejemplo', a
   const vacia = await db.insertRecord('usuarios', { nombre: 'Ana' });
   const llena = await demo.crearFincaDemo();
   const preguntas = ['cuánto gasté este mes', 'cuánto gasté en abono', 'cuánto vendí de leche', 'cómo voy', 'qué cultivo deja más', 'cuánta leche dio esta semana', 'cuántos huevos van',
-    'quién me debe', 'cuánto debo', 'qué tareas tengo', 'qué se está acabando', 'cuándo pare la vaca', 'qué vacunas tocan', 'cuántos animales tengo', 'cuánto ha llovido', 'va a llover', 'cómo está la luna'];
+    'quién me debe', 'cuánto debo', 'qué tareas tengo', 'qué se está acabando', 'cuándo pare la vaca', 'qué vacunas tocan', 'cuántos animales tengo', 'cuánto ha llovido', 'va a llover', 'cómo está la luna', 'cuánto debo en jornales', 'cómo va la compañía'];
   for (const uid of [vacia, llena]) {
     for (const p of preguntas) {
       const r = await decir(uid, p);
@@ -74,7 +74,7 @@ test('no deja sacar más de lo que hay ni pagar de más', async () => {
 });
 
 test('avisa cuando una vaca baja la leche y calla si no hay historia', async () => {
-  const { sumarDias } = require('../src/utils/helpers');
+  const { sumarDias } = require('../src/utils/fechas');
   const uid = await db.insertRecord('usuarios', { nombre: 'Ana' });
   const vaca = await db.insertRecord('animales', { usuario_id: uid, especie: 'Ganado bovino', nombre_lote: 'Mona' });
   const ordenar = (dias, litros) => db.insertRecord('animal_ordenos', { usuario_id: uid, animal_id: vaca, fecha: sumarDias(hoy, -dias), litros });
@@ -83,4 +83,32 @@ test('avisa cuando una vaca baja la leche y calla si no hay historia', async () 
   expect(await deLeche()).toHaveLength(0);
   for (const d of [5, 6, 7, 8, 9]) await ordenar(d, 10);
   expect((await deLeche())[0].texto).toMatch('Mona está dando menos leche: 5 L por día, antes 10');
+});
+
+test('jornales, ventas, muertes y partos: cambian los animales y se pueden deshacer', async () => {
+  const uid = await demo.crearFincaDemo();
+  const foto = async () => JSON.stringify([
+    await db.dbQuery('SELECT nombre_lote, estado, cantidad, COALESCE(num_partos,0) AS p FROM animales ORDER BY id'), await db.dbQuery('SELECT id, fecha_parto_real FROM animal_reproduccion ORDER BY id'),
+    (await uno('SELECT COUNT(*) AS n FROM animal_eventos')).n, (await uno('SELECT COUNT(*) AS n FROM ingresos')).n, (await uno('SELECT COUNT(*) AS n FROM gastos')).n,
+    await require('../src/datos/personas').jornalesPendientes(uid),
+  ]);
+  const antes = await foto();
+  for (const [frase, sql, valor] of [
+    ['José Manuel trabajó 2 días', 'SELECT SUM(total_pagar) AS v FROM persona_labores', 360000],
+    ['le pagué 50 mil a José Manuel', 'SELECT SUM(valor) AS v FROM persona_pagos', 170000],
+    ['vendí a Canela en 2 millones', "SELECT estado AS v FROM animales WHERE nombre_lote='Canela'", 'vendido'],
+    ['se murieron 3 gallinas', "SELECT cantidad AS v FROM animales WHERE nombre_lote='Ponedoras'", 21],
+    ['parió Mariposa', "SELECT COUNT(*) AS v FROM animales WHERE nombre_lote='Cría de Mariposa'", 1],
+  ]) {
+    const { deshacer } = await decir(uid, frase);
+    expect((await uno(sql)).v).toBe(valor);
+    await deshacer();
+    expect(await foto()).toBe(antes);
+  }
+});
+
+test('lo que se debe incluye los jornales sin pagar', async () => {
+  const uid = await demo.crearFincaDemo();
+  const { filas } = await decir(uid, 'cuánto debo');
+  expect(filas).toContainEqual(['A José Manuel, jornales', '$120.000']);
 });

@@ -8,8 +8,9 @@ const ctx = {
     { id: 3, especie: 'Gallinas', nombre_lote: 'Ponedoras', cantidad: 24 }],
   cultivos: [{ id: 10, nombre: 'Maíz amarillo, lote 1', tipo: 'Maíz' }, { id: 11, nombre: 'Yuca, lote 2', tipo: 'Yuca' }],
   inventario: [{ id: 20, nombre: 'Urea', unidad: 'kg', cantidad_actual: 150 }],
-  personas: [{ id: 30, nombre: 'José Manuel' }, { id: 31, nombre: 'Tienda Don Rubén' }],
+  personas: [{ id: 30, nombre: 'José Manuel', valor_jornal: 60000 }, { id: 31, nombre: 'Tienda Don Rubén' }],
   deudas: [{ id: 40, tipo: 'me_deben', persona: 'Carlos Pérez', saldo: 170000 }, { id: 41, tipo: 'debo', persona: 'Agroveterinaria', saldo: 80000 }],
+  jornales: [], companias: [{ id: 50, nombre: 'Novillos de El Totumo' }],
   categorias: ['Fertilizantes', 'Mano de obra', 'Transporte', 'Otro'],
 };
 const leer = (t) => entender(t, ctx);
@@ -102,7 +103,8 @@ describe('preguntas', () => {
   });
 
   test('una muerte o un nacimiento no se responde con un conteo', () => {
-    expect(leer('murió una gallina')).toMatchObject({ clase: 'suceso', que: 'muerte' });
+    expect(leer('murió una gallina')).toMatchObject({ clase: 'muerte', datos: { animal_id: 3, cuantos: 1 } });
+    expect(leer('se me murió un caballo')).toMatchObject({ clase: 'suceso', que: 'muerte' });
     expect(leer('nació un ternero')).toMatchObject({ clase: 'suceso', que: 'nacimiento' });
     expect(leer('elimina el último gasto').clase).toBe('editar');
     expect(leer('precio del ganado').clase).toBe('nada');
@@ -134,5 +136,40 @@ describe('seguir la conversación', () => {
     const p = leer('compré abono');
     expect(seguir('¿cuánto me queda?', p)).toBeNull();
     expect(seguir('vendí leche por 30 mil', p)).toBeNull();
+  });
+});
+
+describe('jornales, ventas de animales y partos', () => {
+  test.each([
+    ['José Manuel trabajó 3 días a 70 mil limpiando el potrero', 'labor', { persona_id: 30, dias: 3, jornal: 70000, descripcion: 'Limpiando el potrero', fecha: '2026-12-30' }],
+    ['ayer José Manuel trabajó medio día', 'labor', { dias: 0.5, jornal: 60000, fecha: '2026-12-29' }],
+    ['José trabajó hoy', 'labor', { dias: 1, jornal: 60000 }],
+    ['vendí a Mariposa en 3 millones', 'venta', { animal_id: 1, cuantos: 1, valor: 3000000 }],
+    ['vendí 5 Ponedoras a 30 mil cada una', 'venta', { animal_id: 3, cuantos: 5, cantidad: 24, valor: 150000 }],
+    ['vendí un ternero de Mariposa en 900 mil', 'ingreso', { tipo: 'animal', valor: 900000 }],
+    ['vendí 10 litros de leche de Mariposa a 2000', 'ingreso', { tipo: 'produccion_animal' }],
+    ['se murieron 2 gallinas', 'muerte', { animal_id: 3, cuantos: 2 }],
+    ['se me murió Lucero', 'muerte', { animal_id: 2, cuantos: 1 }],
+    ['parió Mariposa', 'parto', { animal_id: 1, vivas: 1 }],
+    ['ayer Lucero parió 2 terneros', 'parto', { animal_id: 2, vivas: 2, fecha: '2026-12-29' }],
+  ])('%s', (texto, clase, datos) => expect(leer(texto)).toMatchObject({ clase, datos }));
+
+  test('con jornales pendientes, pagarle al trabajador los descuenta', () => {
+    const conDeuda = { ...ctx, jornales: [{ id: 30, nombre: 'José Manuel', saldo: 180000 }] };
+    expect(entender('le pagué 100 mil a José Manuel', conDeuda)).toMatchObject({ clase: 'pago', datos: { persona_id: 30, valor: 100000, saldo: 180000 } });
+    expect(entender('le pagué a José Manuel', conDeuda)).toMatchObject({ clase: 'pago', datos: { valor: 180000 } });
+    expect(entender('cuánto le debo a José Manuel', conDeuda)).toMatchObject({ clase: 'consulta', tema: 'deudas', persona: 'José Manuel' });
+  });
+
+  test('pregunta cuántas crías parió la cerda', () => {
+    const conCerda = { ...ctx, animales: [{ id: 9, especie: 'Cerdos', nombre_lote: 'Pancha', cantidad: 1 }] };
+    const r = entender('parió la Pancha', conCerda);
+    expect(r).toMatchObject({ clase: 'parto', falta: 'vivas' });
+    expect(continuar('nueve', r, conCerda).pendiente).toMatchObject({ falta: null, datos: { vivas: 9 } });
+  });
+
+  test('compañías', () => {
+    expect(leer('cómo va la compañía con Ramiro')).toMatchObject({ tema: 'companias', compania: null });
+    expect(leer('cuántos animales hay en El Totumo')).toMatchObject({ tema: 'companias', compania: { id: 50 } });
   });
 });
