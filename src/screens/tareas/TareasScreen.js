@@ -53,7 +53,7 @@ export default function TareasScreen({ navigation }) {
       const p = [usuario.id];
       if (filtro === 'pendiente') q += ' AND completada=0';
       else if (filtro === 'completada') q += ' AND completada=1';
-      q += ' ORDER BY fecha ASC, prioridad DESC';
+      q += ' ORDER BY fecha, hora IS NULL, hora';
       const data = await dbQuery(q, p);
       if (isMounted.current) setTareas(Array.isArray(data) ? data : []);
     } catch (err) {

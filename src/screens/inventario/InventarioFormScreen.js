@@ -1,12 +1,13 @@
 // src/screens/inventario/InventarioFormScreen.js
 import React, { useState, useEffect } from 'react';
-import { Alert, ScrollView, View, KeyboardAvoidingView, Platform } from 'react-native';
+import { Alert, View } from 'react-native';
 import { dbGet, insertRecord, updateRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
+import { PantallaFormulario } from '../../components/common/Registro';
 import { CameraButton } from '../../components/common/CameraModal';
 import { DateField } from '../../components/common/DateField';
-import { Colors, Spacing } from '../../utils/theme';
+import { Spacing } from '../../utils/theme';
 import { nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
 
 const CATEGORIAS = ['Semillas','Fertilizantes','Plaguicidas','Herramientas','Medicamentos veterinarios','Alimento animal','Equipos','Otro'].map(c => ({ value: c, label: c }));
@@ -51,8 +52,7 @@ export default function InventarioFormScreen({ navigation, route }) {
         proveedor: form.proveedor.trim() || null,
         fecha_vencimiento: form.fecha_vencimiento || null,
         notas: form.notas.trim() || null, foto: form.foto,
-        ubicacion: form.ubicacion.trim() || null, uso_principal: form.uso_principal,
-        pendiente_sync: 1, actualizado_en: nowISO(),
+        ubicacion: form.ubicacion.trim() || null, uso_principal: form.uso_principal, actualizado_en: nowISO(),
       };
       if (editId) await updateRecord('inventario', editId, data);
       else await insertRecord('inventario', { ...data, usuario_id: usuario.id, creado_en: nowISO() });
@@ -62,8 +62,7 @@ export default function InventarioFormScreen({ navigation, route }) {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: Colors.background }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={{ padding: Spacing.base }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    <PantallaFormulario>
         <CameraButton currentPhoto={form.foto} onPhotoSelected={set('foto')} label="Foto del producto" />
         <Input label="Nombre del producto *" value={form.nombre} onChangeText={set('nombre')} placeholder="Ej: Semilla de Maíz Híbrido" />
         <SelectField label="Categoría *" value={form.categoria} options={CATEGORIAS} onSelect={set('categoria')} />
@@ -79,8 +78,6 @@ export default function InventarioFormScreen({ navigation, route }) {
         <SelectField label="Uso principal" value={form.uso_principal} options={USOS} onSelect={set('uso_principal')} />
         <Input label="Notas" value={form.notas} onChangeText={set('notas')} multiline numberOfLines={3} />
         <Button title={saving ? 'Guardando...' : 'Guardar producto'} onPress={handleSave} loading={saving} icon="checkmark-circle" style={{ marginTop: Spacing.lg }} />
-        <View style={{ height: 40 }} />
-      </ScrollView>
-    </KeyboardAvoidingView>
+    </PantallaFormulario>
   );
 }

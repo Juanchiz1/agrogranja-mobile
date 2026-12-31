@@ -9,7 +9,7 @@ import { Card, Button, Input, SelectField } from '../../components/common';
 import { DateField } from '../../components/common/DateField';
 import { Icono, ICONO_CATEGORIA } from '../../components/common/Icono';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { formatCurrency, formatDate, formatNumber, todayISO, nowISO, parseNumero } from '../../utils/helpers';
+import { formatCurrency, formatDate, todayISO, nowISO, parseNumero, conUnidad } from '../../utils/helpers';
 
 const MOVIMIENTO = {
   entrada: { label: 'Entrada', icono: 'arrow-up',   color: Colors.success, signo: '+' },
@@ -41,7 +41,7 @@ export default function InventarioDetailScreen({ navigation, route }) {
       return;
     }
     if (movForm.tipo === 'salida' && cant > item.cantidad_actual) {
-      Alert.alert('Stock insuficiente', `Solo quedan ${formatNumber(item.cantidad_actual)} ${item.unidad}.`);
+      Alert.alert('Stock insuficiente', `Solo quedan ${conUnidad(item.cantidad_actual, item.unidad)}.`);
       return;
     }
     // Un ajuste fija la cantidad contada; entrada y salida la modifican
@@ -52,9 +52,9 @@ export default function InventarioDetailScreen({ navigation, route }) {
     await insertRecord('inventario_movimientos', {
       inventario_id: id, usuario_id: usuario.id,
       tipo: movForm.tipo, cantidad: cant, motivo: movForm.motivo || null,
-      fecha: movForm.fecha, pendiente_sync: 1, creado_en: nowISO(),
+      fecha: movForm.fecha, creado_en: nowISO(),
     });
-    await dbRun('UPDATE inventario SET cantidad_actual=?, pendiente_sync=1, actualizado_en=? WHERE id=?',
+    await dbRun('UPDATE inventario SET cantidad_actual=?, actualizado_en=? WHERE id=?',
       [nuevaCantidad, nowISO(), id]);
     setMovForm({ tipo: 'salida', cantidad: '', motivo: '', fecha: todayISO() });
     setShowMov(false);
@@ -76,14 +76,14 @@ export default function InventarioDetailScreen({ navigation, route }) {
         {stockBajo && (
           <View style={styles.alertBox}>
             <Ionicons name="warning" size={18} color={Colors.danger} />
-            <Text style={styles.alertText}>Stock bajo — Quedan {formatNumber(item.cantidad_actual)} {item.unidad}</Text>
+            <Text style={styles.alertText}>Stock bajo — Quedan {conUnidad(item.cantidad_actual, item.unidad)}</Text>
           </View>
         )}
 
         <View style={styles.infoGrid}>
           {[
-            { l: 'Stock actual', v: `${formatNumber(item.cantidad_actual)} ${item.unidad}`, i: 'cube-outline' },
-            { l: 'Stock mínimo', v: `${formatNumber(item.stock_minimo)} ${item.unidad}`, i: 'alert-circle-outline' },
+            { l: 'Stock actual', v: `${conUnidad(item.cantidad_actual, item.unidad)}`, i: 'cube-outline' },
+            { l: 'Stock mínimo', v: `${conUnidad(item.stock_minimo, item.unidad)}`, i: 'alert-circle-outline' },
             { l: 'Precio unitario', v: item.precio_unitario ? formatCurrency(item.precio_unitario) : '—', i: 'cash-outline' },
             { l: 'Proveedor', v: item.proveedor || '—', i: 'person-outline' },
             { l: 'Ubicación', v: item.ubicacion || '—', i: 'location-outline' },
@@ -134,7 +134,7 @@ export default function InventarioDetailScreen({ navigation, route }) {
               <Text style={styles.movFecha}>{formatDate(m.fecha)}</Text>
             </View>
             <Text style={[styles.movCant, { color: mov.color }]}>
-              {mov.signo}{formatNumber(m.cantidad)} {item.unidad}
+              {mov.signo}{conUnidad(m.cantidad, item.unidad)}
             </Text>
           </View>
           );

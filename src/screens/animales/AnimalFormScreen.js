@@ -1,12 +1,13 @@
 // src/screens/animales/AnimalFormScreen.js
 import React, { useState, useEffect } from 'react';
-import { Alert, ScrollView, View, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
+import { Alert, View, StyleSheet } from 'react-native';
 import { dbGet, insertRecord, updateRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
+import { PantallaFormulario } from '../../components/common/Registro';
 import { CameraButton } from '../../components/common/CameraModal';
 import { DateField } from '../../components/common/DateField';
-import { Colors, Spacing } from '../../utils/theme';
+import { Spacing } from '../../utils/theme';
 import { todayISO, nowISO, parseNumero, parseEntero, numeroATexto } from '../../utils/helpers';
 
 const ESTADOS = [
@@ -61,8 +62,7 @@ export default function AnimalFormScreen({ navigation, route }) {
         estado: form.estado, peso_promedio: form.peso_promedio ? parseNumero(form.peso_promedio) : null,
         unidad_peso: form.unidad_peso, ubicacion: form.ubicacion.trim() || null,
         etapa_vida: form.etapa_vida, produccion: form.produccion.trim() || null,
-        notas: form.notas.trim() || null, foto: form.foto,
-        pendiente_sync: 1, actualizado_en: nowISO(),
+        notas: form.notas.trim() || null, foto: form.foto, actualizado_en: nowISO(),
       };
       if (editId) await updateRecord('animales', editId, data);
       else await insertRecord('animales', { ...data, usuario_id: usuario.id, creado_en: nowISO() });
@@ -73,8 +73,7 @@ export default function AnimalFormScreen({ navigation, route }) {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: Colors.background }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    <PantallaFormulario>
         <CameraButton currentPhoto={form.foto} onPhotoSelected={set('foto')} label="Foto del animal" />
 
         <SelectField label="Especie *" value={form.especie} options={ESPECIES.map(e => ({ value: e, label: e }))} onSelect={set('especie')} />
@@ -94,9 +93,7 @@ export default function AnimalFormScreen({ navigation, route }) {
         <Input label="Notas" value={form.notas} onChangeText={set('notas')} multiline numberOfLines={3} placeholder="Observaciones..." />
 
         <Button title={saving ? 'Guardando...' : 'Guardar animal'} onPress={handleSave} loading={saving} icon="checkmark-circle" style={{ marginTop: Spacing.lg }} />
-        <View style={{ height: 40 }} />
-      </ScrollView>
-    </KeyboardAvoidingView>
+    </PantallaFormulario>
   );
 }
 

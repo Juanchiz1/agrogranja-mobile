@@ -8,7 +8,7 @@ import { useAuth } from '../../context/AuthContext';
 import { EmptyState } from '../../components/common';
 import { IconoCaja, ICONO_CATEGORIA } from '../../components/common/Icono';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { formatNumber, formatCurrency, unidadSingular } from '../../utils/helpers';
+import { formatCurrency, unidadSingular, conUnidad } from '../../utils/helpers';
 
 
 export default function InventarioScreen({ navigation }) {
@@ -37,7 +37,7 @@ export default function InventarioScreen({ navigation }) {
           <Text style={styles.cat}>{item.categoria}</Text>
           <View style={styles.stockRow}>
             <Text style={[styles.stock, stockBajo && { color: Colors.danger }]}>
-              {formatNumber(item.cantidad_actual)} {item.unidad}
+              {conUnidad(item.cantidad_actual, item.unidad)}
             </Text>
             {stockBajo && <View style={styles.alertBadge}><Text style={styles.alertBadgeText}>Stock bajo</Text></View>}
           </View>

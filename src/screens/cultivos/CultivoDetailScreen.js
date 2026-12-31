@@ -3,11 +3,11 @@ import React, { useState, useCallback } from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Image, Alert, TextInput } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { dbGet, dbQuery, dbRun, insertRecord } from '../../database/db';
+import { dbGet, dbQuery, insertRecord, eliminarConHistorial } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Card, Button, SelectField } from '../../components/common';
 import { DateField } from '../../components/common/DateField';
-import { Icono, ICONO_EVENTO } from '../../components/common/Icono';
+import { Icono, ICONO_EVENTO, iconoCultivo } from '../../components/common/Icono';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { formatDate, estadoCultivoLabel, unidadCultivoLabel, formatNumber, formatCurrency, nowISO, todayISO, parseNumero } from '../../utils/helpers';
 
@@ -59,7 +59,7 @@ export default function CultivoDetailScreen({ navigation, route }) {
     Alert.alert('Eliminar cultivo', '¿Eliminar este cultivo y todos sus registros?', [
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Eliminar', style: 'destructive', onPress: async () => {
-        await dbRun('DELETE FROM cultivos WHERE id=?', [id]);
+        await eliminarConHistorial('cultivos', id);
         navigation.goBack();
       }},
     ]);
@@ -72,7 +72,7 @@ export default function CultivoDetailScreen({ navigation, route }) {
       cultivo_id: id, usuario_id: usuario.id,
       tipo: evtForm.tipo, titulo: evtForm.titulo.trim(),
       descripcion: evtForm.descripcion.trim() || null,
-      fecha: evtForm.fecha, pendiente_sync: 1, creado_en: nowISO(),
+      fecha: evtForm.fecha, creado_en: nowISO(),
     });
     if (evtForm.genera_gasto && evtForm.valor_gasto) {
       await insertRecord('gastos', {
@@ -84,8 +84,7 @@ export default function CultivoDetailScreen({ navigation, route }) {
         descripcion: `${TIPOS_EVENTO.find(t => t.value === evtForm.tipo)?.label || evtForm.tipo} — ${cultivo?.nombre}`,
         valor: parseNumero(evtForm.valor_gasto),
         fecha: evtForm.fecha,
-        proveedor: evtForm.proveedor || null,
-        pendiente_sync: 1, creado_en: nowISO(),
+        proveedor: evtForm.proveedor || null, creado_en: nowISO(),
       });
     }
     setEvtForm({ tipo: 'nota', titulo: '', descripcion: '', fecha: todayISO(), genera_gasto: false, valor_gasto: '', proveedor: '' });
@@ -104,7 +103,7 @@ export default function CultivoDetailScreen({ navigation, route }) {
         <Image source={{ uri: cultivo.imagen }} style={styles.foto} resizeMode="cover" />
       ) : (
         <View style={styles.banner}>
-          <Icono name="sprout" size={60} color={Colors.white} />
+          <Icono name={iconoCultivo(cultivo.tipo)} size={76} />
         </View>
       )}
 

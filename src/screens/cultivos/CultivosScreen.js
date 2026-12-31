@@ -5,8 +5,9 @@ import {
   Image, TextInput, Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { dbQuery, dbRun } from '../../database/db';
+import { dbQuery, eliminarConHistorial } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
+import { IconoCaja, iconoCultivo } from '../../components/common/Icono';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { formatDate, formatNumber, unidadCultivoLabel } from '../../utils/helpers';
 
@@ -49,7 +50,7 @@ export default function CultivosScreen({ navigation }) {
   const eliminar = (id, nombre) => Alert.alert('Eliminar cultivo', `¿Eliminar "${nombre}"?`, [
     { text: 'Cancelar', style: 'cancel' },
     { text: 'Eliminar', style: 'destructive', onPress: async () => {
-      await dbRun('DELETE FROM cultivos WHERE id=?', [id]);
+      await eliminarConHistorial('cultivos', id);
       load();
     }},
   ]);
@@ -63,7 +64,7 @@ export default function CultivosScreen({ navigation }) {
         activeOpacity={0.8}>
         {item.imagen
           ? <Image source={{ uri: item.imagen }} style={styles.cardImg} />
-          : <View style={[styles.cardAccent, { backgroundColor: ec }]} />
+          : <IconoCaja name={iconoCultivo(item.tipo)} size={48} style={{ alignSelf: 'center', marginLeft: Spacing.md }} />
         }
         <View style={styles.body}>
           <View style={styles.titleRow}>
@@ -165,7 +166,7 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.lg, marginBottom: Spacing.md,
     ...Shadows.small, overflow: 'hidden',
   },
-  cardImg: { width: 8, backgroundColor: Colors.borderLight },
+  cardImg: { width: 76, backgroundColor: Colors.borderLight },
   cardAccent: { width: 5 },
   body: { flex: 1, padding: Spacing.md },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 3 },

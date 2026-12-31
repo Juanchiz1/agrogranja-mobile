@@ -6,7 +6,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { dbGet, dbQuery, dbRun, insertRecord } from '../../database/db';
+import { dbGet, dbQuery, dbRun, insertRecord, eliminarConHistorial } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Card, Button, SelectField } from '../../components/common';
 import { DateField } from '../../components/common/DateField';
@@ -87,15 +87,15 @@ export default function AnimalDetailScreen({ navigation, route }) {
 
   const eliminar = () => Alert.alert('Eliminar animal','¿Confirmar?',[
     {text:'Cancelar',style:'cancel'},
-    {text:'Eliminar',style:'destructive',onPress:async()=>{ await dbRun('DELETE FROM animales WHERE id=?',[id]); navigation.goBack(); }},
+    {text:'Eliminar',style:'destructive',onPress:async()=>{ await eliminarConHistorial('animales', id); navigation.goBack(); }},
   ]);
 
   const guardarEvt = async () => {
     if (!evtF.titulo.trim()) { Alert.alert('Requerido','Escribe un título.'); return; }
     if (evtF.genera_gasto && !(parseNumero(evtF.valor_gasto) > 0)) { Alert.alert('Requerido','Escribe el valor del gasto.'); return; }
-    await insertRecord('animal_eventos',{animal_id:id,usuario_id:usuario.id,tipo:evtF.tipo,titulo:evtF.titulo.trim(),descripcion:evtF.descripcion||null,fecha:evtF.fecha,pendiente_sync:1,creado_en:nowISO()});
+    await insertRecord('animal_eventos',{animal_id:id,usuario_id:usuario.id,tipo:evtF.tipo,titulo:evtF.titulo.trim(),descripcion:evtF.descripcion||null,fecha:evtF.fecha,creado_en:nowISO()});
     if (evtF.genera_gasto && evtF.valor_gasto) {
-      await insertRecord('gastos',{usuario_id:usuario.id,animal_id:id,categoria:'Veterinario',descripcion:`${evtF.tipo} — ${animal?.nombre_lote||animal?.especie}`,valor:parseNumero(evtF.valor_gasto),fecha:evtF.fecha,proveedor:evtF.proveedor||null,pendiente_sync:1,creado_en:nowISO()});
+      await insertRecord('gastos',{usuario_id:usuario.id,animal_id:id,categoria:'Veterinario',descripcion:`${evtF.tipo} — ${animal?.nombre_lote||animal?.especie}`,valor:parseNumero(evtF.valor_gasto),fecha:evtF.fecha,proveedor:evtF.proveedor||null,creado_en:nowISO()});
     }
     setEvtF({tipo:'nota',titulo:'',descripcion:'',fecha:todayISO(),genera_gasto:false,valor_gasto:'',proveedor:''});
     setShowEvtForm(false); load();
@@ -104,7 +104,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
 
   const guardarPeso = async () => {
     if (!(parseNumero(pesoF.peso) > 0)) { Alert.alert('Requerido','Ingresa el peso.'); return; }
-    await insertRecord('animal_pesos',{animal_id:id,usuario_id:usuario.id,peso:parseNumero(pesoF.peso),unidad:animal?.unidad_peso||'kg',fecha:pesoF.fecha,pendiente_sync:1,creado_en:nowISO()});
+    await insertRecord('animal_pesos',{animal_id:id,usuario_id:usuario.id,peso:parseNumero(pesoF.peso),unidad:animal?.unidad_peso||'kg',fecha:pesoF.fecha,creado_en:nowISO()});
     await dbRun('UPDATE animales SET peso_promedio=?,actualizado_en=? WHERE id=?',[parseNumero(pesoF.peso),nowISO(),id]);
     setPesoF({peso:'',fecha:todayISO()}); setShowPesoForm(false); load();
   };
@@ -112,9 +112,9 @@ export default function AnimalDetailScreen({ navigation, route }) {
   const guardarOrdeno = async () => {
     if (!(parseNumero(ordF.litros) > 0)) { Alert.alert('Requerido','Ingresa los litros.'); return; }
     const litros = parseNumero(ordF.litros);
-    await insertRecord('animal_ordenos',{animal_id:id,usuario_id:usuario.id,litros,sesion:ordF.sesion,fecha:ordF.fecha,observaciones:ordF.observaciones||null,pendiente_sync:1,creado_en:nowISO()});
+    await insertRecord('animal_ordenos',{animal_id:id,usuario_id:usuario.id,litros,sesion:ordF.sesion,fecha:ordF.fecha,observaciones:ordF.observaciones||null,creado_en:nowISO()});
     // Crear ingreso automático
-    await insertRecord('ingresos',{usuario_id:usuario.id,animal_id:id,tipo:'produccion_animal',descripcion:`Ordeño ${ordF.sesion.toUpperCase()} — ${animal?.nombre_lote||'bovino'}`,valor_total:0,cantidad:litros,unidad:'litros',fecha:ordF.fecha,pendiente_sync:1,creado_en:nowISO()});
+    await insertRecord('ingresos',{usuario_id:usuario.id,animal_id:id,tipo:'produccion_animal',descripcion:`Ordeño ${ordF.sesion.toUpperCase()} — ${animal?.nombre_lote||'bovino'}`,valor_total:0,cantidad:litros,unidad:'litros',fecha:ordF.fecha,creado_en:nowISO()});
     setOrdF({litros:'',sesion:'am',fecha:todayISO(),observaciones:''}); setShowOrdForm(false); load();
     Alert.alert('Listo','Ordeño registrado.');
   };
@@ -124,7 +124,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
     const total = parseEntero(postF.huevos_total);
     const aves = postF.aves_presentes ? parseEntero(postF.aves_presentes) : animal?.cantidad || null;
     const pct = aves ? Math.round((total/aves)*100*10)/10 : null;
-    await insertRecord('avicola_postura',{animal_id:id,usuario_id:usuario.id,fecha:postF.fecha,huevos_total:total,huevos_rotos:parseEntero(postF.huevos_rotos)||0,aves_presentes:aves,porcentaje_postura:pct,alimento_kg:postF.alimento_kg?parseNumero(postF.alimento_kg):null,pendiente_sync:1,creado_en:nowISO()});
+    await insertRecord('avicola_postura',{animal_id:id,usuario_id:usuario.id,fecha:postF.fecha,huevos_total:total,huevos_rotos:parseEntero(postF.huevos_rotos)||0,aves_presentes:aves,porcentaje_postura:pct,alimento_kg:postF.alimento_kg?parseNumero(postF.alimento_kg):null,creado_en:nowISO()});
     setPostF({huevos_total:'',huevos_rotos:'0',aves_presentes:'',alimento_kg:'',fecha:todayISO()}); setShowPostForm(false); load();
     Alert.alert('Listo',`Postura registrada.${pct?` Postura: ${pct}%`:''}`);
   };
@@ -138,7 +138,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
       d.setDate(d.getDate() + 283);
       fechaParto = d.toISOString().slice(0,10);
     }
-    await insertRecord('animal_reproduccion',{animal_id:id,usuario_id:usuario.id,tipo_servicio:repF.tipo_servicio,fecha_servicio:repF.fecha_servicio,macho_descripcion:repF.macho_descripcion||null,fecha_probable_parto:fechaParto||null,resultado_diagnostico:'pendiente',observaciones:repF.observaciones||null,pendiente_sync:1,creado_en:nowISO(),actualizado_en:nowISO()});
+    await insertRecord('animal_reproduccion',{animal_id:id,usuario_id:usuario.id,tipo_servicio:repF.tipo_servicio,fecha_servicio:repF.fecha_servicio,macho_descripcion:repF.macho_descripcion||null,fecha_probable_parto:fechaParto||null,resultado_diagnostico:'pendiente',observaciones:repF.observaciones||null,creado_en:nowISO(),actualizado_en:nowISO()});
     setRepF({tipo_servicio:'monta_natural',fecha_servicio:todayISO(),macho_descripcion:'',fecha_probable_parto:'',observaciones:''}); setShowRepForm(false); load();
     Alert.alert('Listo',`Reproducción registrada.${fechaParto?` Parto probable: ${formatDate(fechaParto)}`:''}` );
   };
@@ -152,7 +152,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
       parto = d.toISOString().slice(0,10);
     }
     const numCam = (camadas.length || 0) + 1;
-    await insertRecord('porcicola_camadas',{cerda_id:id,usuario_id:usuario.id,numero_camada:numCam,fecha_servicio:camF.fecha_servicio,tipo_servicio:'monta_natural',fecha_probable_parto:parto,fecha_parto_real:camF.fecha_parto_real||null,lechones_nacidos_vivos:camF.lechones_nacidos_vivos?parseEntero(camF.lechones_nacidos_vivos):null,lechones_nacidos_muertos:parseEntero(camF.lechones_nacidos_muertos)||0,observaciones:camF.observaciones||null,pendiente_sync:1,creado_en:nowISO()});
+    await insertRecord('porcicola_camadas',{cerda_id:id,usuario_id:usuario.id,numero_camada:numCam,fecha_servicio:camF.fecha_servicio,tipo_servicio:'monta_natural',fecha_probable_parto:parto,fecha_parto_real:camF.fecha_parto_real||null,lechones_nacidos_vivos:camF.lechones_nacidos_vivos?parseEntero(camF.lechones_nacidos_vivos):null,lechones_nacidos_muertos:parseEntero(camF.lechones_nacidos_muertos)||0,observaciones:camF.observaciones||null,creado_en:nowISO()});
     setCamF({fecha_servicio:todayISO(),fecha_probable_parto:'',fecha_parto_real:'',lechones_nacidos_vivos:'',lechones_nacidos_muertos:'0',observaciones:''}); setShowCamForm(false); load();
     Alert.alert('Listo',`Camada #${numCam} registrada.${parto?` Parto probable: ${formatDate(parto)}`:''}` );
   };
@@ -179,7 +179,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
       {animal.foto
         ? <Image source={{uri:animal.foto}} style={st.foto}/>
         : <View style={st.banner}>
-            <Icono name={iconoEspecie(animal.especie)} size={56} color={Colors.white}/>
+            <Icono name={iconoEspecie(animal.especie)} size={72}/>
             {animal.favorito===1&&<Text style={st.fav}>Favorito</Text>}
           </View>
       }
@@ -294,7 +294,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
             {ordenos.length===0&&<Text style={st.empty}>Sin ordeños registrados</Text>}
             {ordenos.map(o=>(
               <View key={o.id} style={st.ordItem}>
-                <Icono name={o.sesion==='am'?'weather-sunset-up':o.sesion==='pm'?'weather-sunset':'cup-water'}/>
+                <Icono name={o.sesion==='am'?'manana':o.sesion==='pm'?'tarde':'leche'}/>
                 <View style={{flex:1}}>
                   <Text style={st.ordLitros}>{formatNumber(o.litros,1)} L</Text>
                   <Text style={st.ordMeta}>{o.sesion.toUpperCase()} · {formatDate(o.fecha)}</Text>
@@ -380,7 +380,7 @@ export default function AnimalDetailScreen({ navigation, route }) {
             {postura.length===0&&<Text style={st.empty}>Sin registros de postura</Text>}
             {postura.map(p=>(
               <View key={p.id} style={st.postItem}>
-                <Icono name="egg-outline"/>
+                <Icono name="huevo"/>
                 <View style={{flex:1}}>
                   <Text style={st.postTotal}>{p.huevos_total} huevos</Text>
                   <Text style={st.postMeta}>{formatDate(p.fecha)}{p.porcentaje_postura?` · ${p.porcentaje_postura}% postura`:''}</Text>

@@ -6,17 +6,19 @@ import { dbQuery, dbGet, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { DateField } from '../../components/common/DateField';
 import { Icono } from '../../components/common/Icono';
+import { Linea } from '../../components/common/Graficos';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { formatDate, formatNumber, nowISO, todayISO, parseNumero } from '../../utils/helpers';
+import { formatDate, formatNumber, nowISO, todayISO, parseNumero, sumarDias } from '../../utils/helpers';
 
-export default function BovinoScreen({ navigation }) {
+export default function BovinoScreen({ navigation, route }) {
   const { usuario } = useAuth();
   const isMounted = useRef(true);
+  const [porDia, setPorDia] = useState([]);
   const [stats, setStats] = useState({ total:0, gestacion:0 });
   const [ordenos, setOrdenos] = useState([]);
   const [totalLeche, setTotalLeche] = useState({ hoy:0, mes:0 });
   const [vacas, setVacas] = useState([]);
-  const [showOrdForm, setShowOrdForm] = useState(false);
+  const [showOrdForm, setShowOrdForm] = useState(Boolean(route.params?.registrar));
   const [ordF, setOrdF] = useState({ animal_id:'', litros:'', sesion:'am', fecha:todayISO(), observaciones:'' });
 
   useEffect(() => {
@@ -31,18 +33,21 @@ export default function BovinoScreen({ navigation }) {
     const uid = usuario.id;
     const mes = todayISO().slice(0,7);
     try {
-      const [bovinos, gest, listaVacas, ords, leHoy, leMes] = await Promise.all([
+      const [bovinos, gest, listaVacas, ords, leHoy, leMes, dias] = await Promise.all([
         dbGet(`SELECT COALESCE(SUM(cantidad),0) as n FROM animales WHERE usuario_id=? AND estado='activo' AND (especie LIKE '%bovino%' OR especie LIKE '%vaca%' OR especie LIKE '%toro%' OR especie LIKE '%ternero%')`, [uid]),
         dbGet(`SELECT COUNT(*) as n FROM animal_reproduccion WHERE usuario_id=? AND resultado_diagnostico='positivo' AND fecha_parto_real IS NULL`, [uid]),
         dbQuery(`SELECT id,nombre_lote,especie FROM animales WHERE usuario_id=? AND estado='activo' AND (especie LIKE '%bovino%' OR especie LIKE '%vaca%' OR especie LIKE '%toro%') ORDER BY favorito DESC`, [uid]),
         dbQuery(`SELECT o.*,a.nombre_lote FROM animal_ordenos o LEFT JOIN animales a ON a.id=o.animal_id WHERE o.usuario_id=? ORDER BY o.fecha DESC,o.sesion DESC LIMIT 15`, [uid]),
         dbGet(`SELECT COALESCE(SUM(litros),0) as t FROM animal_ordenos WHERE usuario_id=? AND fecha=?`, [uid, todayISO()]),
         dbGet(`SELECT COALESCE(SUM(litros),0) as t FROM animal_ordenos WHERE usuario_id=? AND fecha LIKE '${mes}%'`, [uid]),
+        dbQuery('SELECT fecha, SUM(litros) AS valor FROM animal_ordenos WHERE usuario_id=? AND fecha>? GROUP BY fecha ORDER BY fecha', [uid, sumarDias(todayISO(), -14)]),
       ]);
       if (isMounted.current) {
         setStats({ total:bovinos?.n||0, gestacion:gest?.n||0 });
         setVacas(listaVacas||[]);
+        if(listaVacas.length===1) setOrdF(p=>({...p,animal_id:String(listaVacas[0].id)}));
         setOrdenos(ords||[]);
+        setPorDia(dias.map(d=>({etiqueta:formatDate(d.fecha).slice(0,5),valor:d.valor})));
         setTotalLeche({ hoy:leHoy?.t||0, mes:leMes?.t||0 });
       }
     } catch(e) { console.log('[Bovino]',e.message); }
@@ -56,7 +61,7 @@ export default function BovinoScreen({ navigation }) {
       await insertRecord('animal_ordenos',{
         animal_id:parseInt(ordF.animal_id), usuario_id:usuario.id,
         litros:parseNumero(ordF.litros), sesion:ordF.sesion, fecha:ordF.fecha,
-        observaciones:ordF.observaciones||null, pendiente_sync:1, creado_en:nowISO(),
+        observaciones:ordF.observaciones||null, creado_en:nowISO(),
       });
       setOrdF({animal_id:'',litros:'',sesion:'am',fecha:todayISO(),observaciones:''});
       setShowOrdForm(false); load();
@@ -82,6 +87,13 @@ export default function BovinoScreen({ navigation }) {
           </View>
         ))}
       </View>
+
+      {porDia.length>1&&(
+        <View style={s.grafica}>
+          <Text style={s.graficaTit}>Litros por día, últimas dos semanas</Text>
+          <Linea datos={porDia} unidad="litros por día"/>
+        </View>
+      )}
 
       {/* Registrar ordeño */}
       <View style={s.secRow}>
@@ -147,7 +159,7 @@ export default function BovinoScreen({ navigation }) {
         ? <Text style={s.empty}>Sin ordeños registrados. Toca + para empezar.</Text>
         : ordenos.map(o=>(
           <View key={o.id} style={s.ordRow}>
-            <Icono name={o.sesion==='am'?'weather-sunset-up':o.sesion==='pm'?'weather-sunset':'cup-water'} />
+            <Icono name={o.sesion==='am'?'manana':o.sesion==='pm'?'tarde':'leche'} />
             <View style={{flex:1}}>
               <Text style={s.ordNombre}>{o.nombre_lote||'Animal #'+o.animal_id}</Text>
               <Text style={s.ordFecha}>{formatDate(o.fecha)} · {o.sesion.toUpperCase()}</Text>
@@ -162,7 +174,7 @@ export default function BovinoScreen({ navigation }) {
       <View style={s.modsRow}>
         {[
           {l:'Ver animales',i:'paw-outline',c:Colors.secondary,nav:()=>navigation.navigate('Animales')},
-          {l:'Reportes',i:'bar-chart-outline',c:Colors.secondary,nav:()=>navigation.navigate('Mas',{screen:'ReportesMas'})},
+          {l:'Reportes',i:'bar-chart-outline',c:Colors.secondary,nav:()=>navigation.navigate('Finanzas',{screen:'Reportes'})},
         ].map((m,i)=>(
           <TouchableOpacity key={i} style={[s.modBtn,{borderTopColor:m.c}]} onPress={m.nav}>
             <Ionicons name={m.i} size={22} color={m.c}/>
@@ -176,6 +188,8 @@ export default function BovinoScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
+  grafica:{backgroundColor:Colors.surface,borderRadius:BorderRadius.lg,padding:Spacing.base,marginHorizontal:Spacing.base,marginBottom:Spacing.lg,...Shadows.small},
+  graficaTit:{fontSize:15,fontWeight:'700',color:Colors.textPrimary,marginBottom:Spacing.sm},
   c:{flex:1,backgroundColor:Colors.background},
   statsRow:{flexDirection:'row',flexWrap:'wrap',gap:10,padding:Spacing.base},
   statCard:{width:'47%',backgroundColor:Colors.surface,borderRadius:BorderRadius.lg,padding:Spacing.md,alignItems:'center',...Shadows.small,gap:4},

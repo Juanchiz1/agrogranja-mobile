@@ -1,12 +1,13 @@
 // src/screens/cultivos/CultivoFormScreen.js
 import React, { useState, useEffect } from 'react';
-import { Alert, ScrollView, View, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
+import { Alert, View, StyleSheet } from 'react-native';
 import { dbGet, insertRecord, updateRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
+import { PantallaFormulario } from '../../components/common/Registro';
 import { CameraButton } from '../../components/common/CameraModal';
 import { DateField } from '../../components/common/DateField';
-import { Colors, Spacing } from '../../utils/theme';
+import { Spacing } from '../../utils/theme';
 import { todayISO, nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
 
 const ESTADOS = [
@@ -75,7 +76,6 @@ export default function CultivoFormScreen({ navigation, route }) {
         estado: form.estado,
         notas: form.notas.trim() || null,
         imagen: form.imagen,
-        pendiente_sync: 1,
         actualizado_en: nowISO(),
       };
 
@@ -93,8 +93,7 @@ export default function CultivoFormScreen({ navigation, route }) {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: Colors.background }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    <PantallaFormulario>
 
         <CameraButton
           currentPhoto={form.imagen}
@@ -127,10 +126,7 @@ export default function CultivoFormScreen({ navigation, route }) {
 
         <Button title={saving ? 'Guardando...' : 'Guardar cultivo'} onPress={handleSave}
           loading={saving} icon="checkmark-circle" style={{ marginTop: Spacing.lg }} />
-
-        <View style={{ height: 40 }} />
-      </ScrollView>
-    </KeyboardAvoidingView>
+    </PantallaFormulario>
   );
 }
 

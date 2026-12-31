@@ -55,8 +55,7 @@ export default function PorcicolaScreen({ navigation }) {
         fecha_parto_real:f.fecha_parto_real||null,
         lechones_nacidos_vivos:f.lechones_vivos?parseEntero(f.lechones_vivos):null,
         lechones_nacidos_muertos:parseEntero(f.lechones_muertos)||0,
-        observaciones:f.observaciones||null,
-        pendiente_sync:1, creado_en:nowISO(),
+        observaciones:f.observaciones||null, creado_en:nowISO(),
       });
       setF({cerda_id:'',fecha_servicio:todayISO(),fecha_parto_real:'',lechones_vivos:'',lechones_muertos:'0',observaciones:''});
       setShowForm(false); load();

@@ -5,7 +5,7 @@ import {
   Alert, Linking, Image, TextInput,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { dbGet, dbQuery, dbRun, insertRecord } from '../../database/db';
+import { dbGet, dbQuery, insertRecord, eliminarConHistorial } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Card, Button } from '../../components/common';
 import { DateField } from '../../components/common/DateField';
@@ -66,7 +66,7 @@ export default function PersonaDetailScreen({ navigation, route }) {
   const eliminar = () => Alert.alert('Eliminar persona', '¿Confirmar?', [
     { text: 'Cancelar', style: 'cancel' },
     { text: 'Eliminar', style: 'destructive', onPress: async () => {
-      await dbRun('DELETE FROM personas WHERE id=?', [id]);
+      await eliminarConHistorial('personas', id);
       navigation.goBack();
     }},
   ]);
@@ -81,8 +81,7 @@ export default function PersonaDetailScreen({ navigation, route }) {
         descripcion: laborF.descripcion.trim(), fecha: laborF.fecha,
         horas: laborF.horas ? parseNumero(laborF.horas) : null,
         valor_dia: laborF.valor_dia ? parseNumero(laborF.valor_dia) : null,
-        total_pagar: total,
-        pendiente_sync: 1, creado_en: nowISO(),
+        total_pagar: total, creado_en: nowISO(),
       });
       setLaborF({ descripcion:'', fecha:todayISO(), horas:'', valor_dia:'', total:'' });
       setShowLaborForm(false); load();
@@ -96,8 +95,7 @@ export default function PersonaDetailScreen({ navigation, route }) {
       await insertRecord('persona_pagos', {
         persona_id: id, usuario_id: usuario.id,
         concepto: pagoF.concepto.trim(), valor: parseNumero(pagoF.valor),
-        fecha: pagoF.fecha, metodo_pago: pagoF.metodo,
-        pendiente_sync: 1, creado_en: nowISO(),
+        fecha: pagoF.fecha, metodo_pago: pagoF.metodo, creado_en: nowISO(),
       });
       // Registrar como gasto
       await insertRecord('gastos', {
@@ -105,8 +103,7 @@ export default function PersonaDetailScreen({ navigation, route }) {
         categoria: 'Mano de obra',
         descripcion: `Pago a ${persona?.nombre} — ${pagoF.concepto}`,
         valor: parseNumero(pagoF.valor),
-        fecha: pagoF.fecha, proveedor: persona?.nombre,
-        pendiente_sync: 1, creado_en: nowISO(),
+        fecha: pagoF.fecha, proveedor: persona?.nombre, creado_en: nowISO(),
       });
       setPagoF({ concepto:'', valor:'', fecha:todayISO(), metodo:'efectivo' });
       setShowPagoForm(false); load();

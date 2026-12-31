@@ -33,7 +33,7 @@ export default function LineasScreen({ navigation }) {
     if (!usuario) return;
     try {
       const ul = await dbQuery(
-        `SELECT ul.*,lp.nombre,lp.emoji,lp.descripcion FROM usuario_lineas ul
+        `SELECT ul.*,lp.nombre,lp.descripcion FROM usuario_lineas ul
          JOIN lineas_productivas lp ON lp.codigo=ul.linea_codigo
          WHERE ul.usuario_id=? AND ul.activa=1 ORDER BY lp.orden`,
         [usuario.id]
@@ -54,7 +54,7 @@ export default function LineasScreen({ navigation }) {
   if (lineas.length === 0) {
     return (
       <View style={s.empty}>
-        <Icono name="barn" size={56} />
+        <Icono name="granero" size={64} />
         <Text style={s.emptyTit}>Sin líneas productivas</Text>
         <Text style={s.emptySub}>Entra a Mi perfil y elige tus líneas para configurar tu finca.</Text>
         <TouchableOpacity style={s.emptyBtn} onPress={()=>navigation.navigate('Perfil')}>

@@ -7,17 +7,18 @@ import { IconoCaja } from '../components/common/Icono';
 import { Colors, Spacing, BorderRadius, Shadows } from '../utils/theme';
 
 const SECCIONES = [
-  { titulo: 'Mi finca', modulos: [
-    { label: 'Líneas productivas', desc: 'Ordeños, postura, camadas y más', icono: 'barn', screen: 'LineasMenu' },
-    { label: 'Inventario', desc: 'Insumos, herramientas y stock', icono: 'package-variant-closed', screen: 'Inventario' },
+  { titulo: 'Finca', modulos: [
+    { label: 'Producción', desc: 'Leche, huevos, camadas y más', icono: 'vaca', screen: 'LineasMenu' },
+    { label: 'Inventario', desc: 'Insumos, herramientas y stock', icono: 'caja', screen: 'Inventario' },
   ]},
   { titulo: 'Trabajo', modulos: [
-    { label: 'Tareas', desc: 'Agenda y calendario', icono: 'clipboard-check-outline', screen: 'Tareas' },
-    { label: 'Personas', desc: 'Trabajadores, proveedores y compradores', icono: 'account-group', screen: 'Personas' },
+    { label: 'Tareas', desc: 'Agenda y calendario', icono: 'calendario', screen: 'Tareas' },
+    { label: 'Personas', desc: 'Trabajadores, proveedores y compradores', icono: 'agricultor', screen: 'Personas' },
   ]},
-  { titulo: 'Cuenta', modulos: [
-    { label: 'Mi perfil', desc: 'Datos, finca y copia en la nube', icono: 'cog-outline', screen: 'Perfil' },
-    { label: 'Encuesta', desc: 'Cuéntanos cómo te ha ido', icono: 'clipboard-text-outline', screen: 'Encuesta' },
+  { titulo: 'Ajustes', modulos: [
+    { label: 'Mi finca', desc: 'Nombre, ubicación y lo que produces', icono: 'granero', screen: 'Perfil' },
+    { label: 'Copia y seguridad', desc: 'Guardar, restaurar y bloquear', icono: 'escudo', screen: 'Copia' },
+    { label: 'Privacidad', desc: 'Qué pasa con tus datos', icono: 'impuestos', screen: 'Privacidad' },
   ]},
 ];
 

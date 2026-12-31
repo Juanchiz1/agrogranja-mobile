@@ -1,12 +1,13 @@
 // src/screens/personas/PersonaFormScreen.js
 import React, { useState, useEffect } from 'react';
-import { Alert, ScrollView, View, KeyboardAvoidingView, Platform } from 'react-native';
+import { Alert, View } from 'react-native';
 import { dbGet, insertRecord, updateRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
+import { PantallaFormulario } from '../../components/common/Registro';
 import { CameraButton } from '../../components/common/CameraModal';
 import { DateField } from '../../components/common/DateField';
-import { Colors, Spacing } from '../../utils/theme';
+import { Spacing } from '../../utils/theme';
 import { nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
 
 const TIPOS = [
@@ -61,7 +62,7 @@ export default function PersonaFormScreen({ navigation, route }) {
         valor_mensual: form.valor_mensual ? parseNumero(form.valor_mensual) : null,
         fecha_ingreso: form.fecha_ingreso || null,
         labores: form.labores.trim() || null, notas: form.notas.trim() || null,
-        activo: form.activo, pendiente_sync: 1, actualizado_en: nowISO(),
+        activo: form.activo, actualizado_en: nowISO(),
       };
       if (editId) await updateRecord('personas', editId, data);
       else await insertRecord('personas', { ...data, usuario_id: usuario.id, creado_en: nowISO() });
@@ -71,8 +72,7 @@ export default function PersonaFormScreen({ navigation, route }) {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: Colors.background }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={{ padding: Spacing.base }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    <PantallaFormulario>
         <CameraButton currentPhoto={form.foto} onPhotoSelected={set('foto')} label="Foto de la persona" />
         <SelectField label="Tipo *" value={form.tipo} options={TIPOS} onSelect={set('tipo')} />
         <Input label="Nombre completo *" value={form.nombre} onChangeText={set('nombre')} placeholder="Juan García" />
@@ -94,8 +94,6 @@ export default function PersonaFormScreen({ navigation, route }) {
         )}
         <Input label="Notas" value={form.notas} onChangeText={set('notas')} multiline numberOfLines={3} placeholder="Observaciones..." />
         <Button title={saving ? 'Guardando...' : 'Guardar persona'} onPress={handleSave} loading={saving} icon="checkmark-circle" style={{ marginTop: Spacing.lg }} />
-        <View style={{ height: 40 }} />
-      </ScrollView>
-    </KeyboardAvoidingView>
+    </PantallaFormulario>
   );
 }

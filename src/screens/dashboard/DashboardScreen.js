@@ -2,37 +2,37 @@
 import React, { useState, useCallback } from 'react';
 import {
   View, Text, ScrollView, StyleSheet, TouchableOpacity,
-  Image, RefreshControl, StatusBar,
+  Image, RefreshControl,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
-import { useSync } from '../../context/SyncContext';
-import { dbQuery, dbGet } from '../../database/db';
-import { Icono, IconoCaja, ICONO_LINEA, ICONO_EVENTO } from '../../components/common/Icono';
+import { dbQuery, dbGet, dbRun } from '../../database/db';
+import { Icono, IconoCaja, ICONO_LINEA, ICONO_EVENTO, iconoEspecie } from '../../components/common/Icono';
+import { BarrasMeses } from '../../components/common/Graficos';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { formatCurrency, formatDate, plural, todayISO } from '../../utils/helpers';
+import { diasEntre, formatCurrency, nombreMes, nowISO, plural, primerDiaDelMes, sumarDias, todayISO } from '../../utils/helpers';
 
-const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS_AVISO_PARTO = 30;
+const DIAS_SIN_COPIA = 30;
+const MESES_GRAFICA = 4;
 
-const sumarDias = (fecha, dias) => {
-  const [a, m, d] = fecha.split('-').map(Number);
-  const f = new Date(a, m - 1, d + dias);
-  return `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`;
+const enCuanto = (fecha) => {
+  const n = diasEntre(todayISO(), fecha);
+  return n === 0 ? 'hoy' : n === 1 ? 'mañana' : `en ${n} días`;
 };
 
 const VACIO = { cultivos: 0, animales: 0, vencidas: 0, stockBajo: 0, gastosMes: 0, ingresosMes: 0 };
 
 export default function DashboardScreen({ navigation }) {
   const { usuario } = useAuth();
-  const { pendingCount, syncAll, syncing, refreshPending } = useSync();
   const insets = useSafeAreaInsets();
   const [stats, setStats] = useState(VACIO);
   const [tareasHoy, setTareasHoy] = useState([]);
   const [partos, setPartos] = useState([]);
   const [lineas, setLineas] = useState([]);
+  const [meses, setMeses] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
@@ -42,7 +42,9 @@ export default function DashboardScreen({ navigation }) {
     const mes = `${hoy.slice(0, 7)}%`;
     const limite = sumarDias(hoy, DIAS_AVISO_PARTO);
 
-    const [c, a, v, sb, gm, im, tt, pp, ul] = await Promise.all([
+    const inicioGrafica = primerDiaDelMes(hoy, -(MESES_GRAFICA - 1));
+
+    const [c, a, v, sb, gm, im, tt, pp, ul, pm] = await Promise.all([
       dbGet("SELECT COUNT(*) as n FROM cultivos WHERE usuario_id=? AND estado='activo'", [uid]),
       dbGet("SELECT SUM(cantidad) as n FROM animales WHERE usuario_id=? AND estado='activo'", [uid]),
       dbGet('SELECT COUNT(*) as n FROM tareas WHERE usuario_id=? AND completada=0 AND fecha<?', [uid, hoy]),
@@ -62,6 +64,10 @@ export default function DashboardScreen({ navigation }) {
       dbQuery(`SELECT ul.linea_codigo, lp.nombre FROM usuario_lineas ul
                JOIN lineas_productivas lp ON lp.codigo=ul.linea_codigo
                WHERE ul.usuario_id=? AND ul.activa=1 ORDER BY lp.orden`, [uid]),
+      dbQuery(`SELECT mes, SUM(i) AS ingresos, SUM(g) AS gastos FROM (
+                 SELECT substr(fecha,1,7) AS mes, valor_total AS i, 0 AS g FROM ingresos WHERE usuario_id=? AND fecha>=?
+                 UNION ALL SELECT substr(fecha,1,7), 0, valor FROM gastos WHERE usuario_id=? AND fecha>=?
+               ) GROUP BY mes`, [uid, inicioGrafica, uid, inicioGrafica]),
     ]);
 
     setStats({
@@ -71,8 +77,12 @@ export default function DashboardScreen({ navigation }) {
     setTareasHoy(tt || []);
     setPartos(pp || []);
     setLineas(ul || []);
-    refreshPending();
-  }, [usuario, refreshPending]);
+    setMeses(pm.length < 2 ? [] : Array.from({ length: MESES_GRAFICA }, (_, i) => {
+      const m = primerDiaDelMes(inicioGrafica, i);
+      const fila = pm.find(x => x.mes === m.slice(0, 7));
+      return { etiqueta: nombreMes(m).slice(0, 3), etiquetaLarga: `Te quedó en ${nombreMes(m)}`, ingresos: fila?.ingresos || 0, gastos: fila?.gastos || 0 };
+    }));
+  }, [usuario]);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
@@ -95,39 +105,49 @@ export default function DashboardScreen({ navigation }) {
   const saludo = hora < 12 ? 'Buenos días' : hora < 18 ? 'Buenas tardes' : 'Buenas noches';
   const utilidad = stats.ingresosMes - stats.gastosMes;
 
+  // Se recuerda la copia cuando ya hay información que duela perder
+  const diasDesde = diasEntre(usuario.ultima_copia || usuario.creado_en, todayISO());
+  const sinCopia = !usuario.es_demo && (usuario.ultima_copia ? diasDesde > DIAS_SIN_COPIA : diasDesde >= 7);
+
+  const completar = async (tarea) => {
+    setTareasHoy(p => p.filter(t => t.id !== tarea.id));
+    await dbRun('UPDATE tareas SET completada=1, fecha_completada=?, actualizado_en=? WHERE id=?', [nowISO(), nowISO(), tarea.id]);
+    load();
+  };
+
+  const tiene = (linea) => lineas.some(l => l.linea_codigo === linea);
   const REGISTRAR = [
-    { label: 'Gasto',   icono: 'cash-minus', ir: () => abrir('Finanzas', 'GastoForm') },
-    { label: 'Ingreso', icono: 'cash-plus',  ir: () => abrir('Finanzas', 'IngresoForm') },
-    { label: 'Cosecha', icono: 'barley',     ir: () => abrir('Finanzas', 'CosechaForm') },
-    { label: 'Tarea',   icono: 'clipboard-check-outline', ir: () => abrir('Mas', 'TareaForm') },
-  ];
+    { label: 'Gasto',   icono: 'gasto', ir: () => abrir('Finanzas', 'GastoForm') },
+    { label: 'Ingreso', icono: 'bolsa',  ir: () => abrir('Finanzas', 'IngresoForm') },
+    { label: 'Cosecha', icono: 'canasto',   ir: () => abrir('Finanzas', 'CosechaForm') },
+    { label: 'Tarea',   icono: 'calendario', ir: () => abrir('Mas', 'TareaForm') },
+    tiene('bovino') && { label: 'Leche', icono: 'leche', ir: () => abrir('Mas', 'LineasBovino', { registrar: true }) },
+    tiene('avicola') && { label: 'Huevos', icono: 'huevo', ir: () => abrir('Mas', 'LineasAvicola', { registrar: true }) },
+  ].filter(Boolean);
 
   const AVISOS = [
     stats.vencidas > 0 && {
-      icono: 'clipboard-check-outline', color: Colors.danger,
+      icono: 'alerta', color: Colors.danger,
       texto: plural(stats.vencidas, 'tarea vencida', 'tareas vencidas'), ir: () => abrir('Mas', 'Tareas'),
     },
     stats.stockBajo > 0 && {
-      icono: 'package-variant-closed', color: Colors.warning,
+      icono: 'caja', color: Colors.warning,
       texto: plural(stats.stockBajo, 'producto por agotarse', 'productos por agotarse'), ir: () => abrir('Mas', 'Inventario'),
     },
     ...partos.map(p => ({
-      icono: 'baby-bottle-outline', color: Colors.info,
-      texto: `Parto probable de ${p.nombre_lote || p.especie}: ${formatDate(p.fecha)}`,
+      icono: iconoEspecie(p.especie), color: Colors.info,
+      texto: `${p.nombre_lote || p.especie} tendría cría ${enCuanto(p.fecha)}`,
       ir: () => abrir('Animales', 'AnimalDetail', { id: p.id }),
     })),
-    pendingCount > 0 && {
-      icono: 'cloud-upload-outline', color: Colors.textSecondary,
-      texto: syncing ? 'Guardando en la nube...' : `${plural(pendingCount, 'registro', 'registros')} sin copia en la nube`,
-      ir: () => !syncing && syncAll(usuario),
+    sinCopia && {
+      icono: 'copia', color: Colors.textSecondary,
+      texto: usuario.ultima_copia ? 'Hace más de un mes no guardas una copia' : 'Guarda una copia de tu finca', ir: () => abrir('Mas', 'Copia'),
     },
   ].filter(Boolean);
 
   return (
     <View style={s.container}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.primary} />
-
-      <View style={[s.header, { paddingTop: Math.max(insets.top, 24) + 12 }]}>
+            <View style={[s.header, { paddingTop: Math.max(insets.top, 24) + 12 }]}>
         <View style={{ flex: 1 }}>
           <Text style={s.saludo}>{saludo}, {usuario?.nombre?.split(' ')[0] || 'productor'}</Text>
           <Text style={s.finca} numberOfLines={1}>{usuario?.nombre_finca || 'Mi finca'}</Text>
@@ -146,17 +166,17 @@ export default function DashboardScreen({ navigation }) {
 
         {/* Balance del mes */}
         <TouchableOpacity style={s.balance} activeOpacity={0.9} onPress={() => navigation.navigate('Finanzas', { screen: 'Reportes' })}>
-          <Text style={s.balanceLbl}>Utilidad de {MESES[new Date().getMonth()]}</Text>
+          <Text style={s.balanceLbl}>{utilidad >= 0 ? 'Te va quedando' : 'Te va faltando'} en {nombreMes(todayISO())}</Text>
           <Text style={[s.balanceVal, utilidad < 0 && { color: Colors.negativoOscuro }]} numberOfLines={1} adjustsFontSizeToFit>
-            {formatCurrency(utilidad)}
+            {formatCurrency(Math.abs(utilidad))}
           </Text>
           <View style={s.balanceFila}>
             <View style={{ flex: 1 }}>
-              <Text style={s.balanceSub}>Ingresos</Text>
+              <Text style={s.balanceSub}>Entró</Text>
               <Text style={[s.balanceMonto, { color: Colors.positivoOscuro }]}>{formatCurrency(stats.ingresosMes)}</Text>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={s.balanceSub}>Gastos</Text>
+              <Text style={s.balanceSub}>Salió</Text>
               <Text style={[s.balanceMonto, { color: Colors.negativoOscuro }]}>{formatCurrency(stats.gastosMes)}</Text>
             </View>
           </View>
@@ -167,7 +187,7 @@ export default function DashboardScreen({ navigation }) {
         <View style={s.acciones}>
           {REGISTRAR.map(a => (
             <TouchableOpacity key={a.label} style={s.accion} onPress={a.ir} activeOpacity={0.7}>
-              <Icono name={a.icono} size={26} color={Colors.secondary} />
+              <Icono name={a.icono} size={34} />
               <Text style={s.accionTxt}>{a.label}</Text>
             </TouchableOpacity>
           ))}
@@ -207,9 +227,20 @@ export default function DashboardScreen({ navigation }) {
                 {t.responsable ? <Text style={s.filaSub}>{t.responsable}</Text> : null}
               </View>
               {t.hora ? <Text style={s.filaSub}>{t.hora.slice(0, 5)}</Text> : null}
+              <TouchableOpacity style={s.listo} onPress={() => completar(t)} accessibilityLabel={`Marcar ${t.titulo} como hecha`}>
+                <Ionicons name="checkmark" size={20} color={Colors.secondary} />
+              </TouchableOpacity>
             </TouchableOpacity>
           ))}
         </View>
+
+        {/* Últimos meses */}
+        {meses.length > 0 && (
+          <>
+            <Text style={s.titulo}>Últimos meses</Text>
+            <View style={s.tarjeta}><BarrasMeses datos={meses} alto={120} /></View>
+          </>
+        )}
 
         {/* Producción */}
         <View style={s.tituloFila}>
@@ -263,14 +294,16 @@ const s = StyleSheet.create({
   titulo: { fontSize: 17, fontWeight: '700', color: Colors.textPrimary, marginTop: Spacing.xl, marginBottom: Spacing.sm },
   tituloFila: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   enlace: { fontSize: 14, fontWeight: '600', color: Colors.secondary },
-  acciones: { flexDirection: 'row', gap: Spacing.sm },
-  accion: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 14, backgroundColor: Colors.surface, borderRadius: BorderRadius.lg, ...Shadows.small },
+  acciones: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4 },
+  accion: { flexGrow: 1, flexBasis: '28%', margin: 4, alignItems: 'center', gap: 6, paddingVertical: 14, backgroundColor: Colors.surface, borderRadius: BorderRadius.lg, ...Shadows.small },
   accionTxt: { fontSize: 13, fontWeight: '600', color: Colors.textPrimary },
   lista: { backgroundColor: Colors.surface, borderRadius: BorderRadius.lg, ...Shadows.small },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: Spacing.md, paddingVertical: 10, minHeight: 58 },
   filaBorde: { borderTopWidth: 1, borderTopColor: Colors.borderLight },
   filaTxt: { flex: 1, fontSize: 15, fontWeight: '600', color: Colors.textPrimary },
   filaSub: { fontSize: 13, color: Colors.textMuted },
+  listo: { width: 40, height: 40, borderRadius: 20, borderWidth: 2, borderColor: Colors.secondary, alignItems: 'center', justifyContent: 'center' },
+  tarjeta: { backgroundColor: Colors.surface, borderRadius: BorderRadius.lg, padding: Spacing.base, ...Shadows.small },
   vacio: { fontSize: 14, color: Colors.textMuted, padding: Spacing.base },
   resumen: { flexDirection: 'row', gap: Spacing.md },
   resumenItem: { flex: 1, padding: Spacing.base, backgroundColor: Colors.surface, borderRadius: BorderRadius.lg, ...Shadows.small },

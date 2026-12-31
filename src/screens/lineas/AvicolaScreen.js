@@ -6,16 +6,18 @@ import { dbQuery, dbGet, insertRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { DateField } from '../../components/common/DateField';
 import { Icono } from '../../components/common/Icono';
+import { Linea } from '../../components/common/Graficos';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { formatDate, nowISO, todayISO, parseNumero, parseEntero, plural } from '../../utils/helpers';
+import { formatDate, nowISO, todayISO, parseNumero, parseEntero, plural, sumarDias, formatNumber } from '../../utils/helpers';
 
-export default function AvicolaScreen({ navigation }) {
+export default function AvicolaScreen({ navigation, route }) {
   const { usuario } = useAuth();
   const isMounted = useRef(true);
+  const [porDia, setPorDia] = useState([]);
   const [stats, setStats] = useState({ aves:0, huevosHoy:0, huevosMes:0, posturaPct:0 });
   const [registros, setRegistros] = useState([]);
   const [lotes, setLotes] = useState([]);
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(Boolean(route.params?.registrar));
   const [f, setF] = useState({ animal_id:'', huevos_total:'', huevos_rotos:'0', alimento_kg:'', fecha:todayISO() });
 
   useEffect(() => {
@@ -30,18 +32,21 @@ export default function AvicolaScreen({ navigation }) {
     const uid = usuario.id;
     const mes = todayISO().slice(0,7);
     try {
-      const [aves, listaLotes, regs, hoy, mesTot] = await Promise.all([
+      const [aves, listaLotes, regs, hoy, mesTot, dias] = await Promise.all([
         dbGet(`SELECT COALESCE(SUM(cantidad),0) as n FROM animales WHERE usuario_id=? AND estado='activo' AND (especie LIKE '%gallin%' OR especie LIKE '%pollo%' OR especie LIKE '%pato%' OR especie LIKE '%ave%')`, [uid]),
         dbQuery(`SELECT id,nombre_lote,especie,cantidad FROM animales WHERE usuario_id=? AND estado='activo' AND (especie LIKE '%gallin%' OR especie LIKE '%pollo%' OR especie LIKE '%ave%') ORDER BY nombre_lote`, [uid]),
         dbQuery(`SELECT p.*,a.nombre_lote FROM avicola_postura p LEFT JOIN animales a ON a.id=p.animal_id WHERE p.usuario_id=? ORDER BY p.fecha DESC LIMIT 20`, [uid]),
         dbGet(`SELECT COALESCE(SUM(huevos_total),0) as t FROM avicola_postura WHERE usuario_id=? AND fecha=?`, [uid, todayISO()]),
         dbGet(`SELECT COALESCE(SUM(huevos_total),0) as t FROM avicola_postura WHERE usuario_id=? AND fecha LIKE '${mes}%'`, [uid]),
+        dbQuery('SELECT fecha, SUM(huevos_total) AS valor FROM avicola_postura WHERE usuario_id=? AND fecha>? GROUP BY fecha ORDER BY fecha', [uid, sumarDias(todayISO(), -14)]),
       ]);
       if (isMounted.current) {
         setStats({ aves:aves?.n||0, huevosHoy:hoy?.t||0, huevosMes:mesTot?.t||0,
           posturaPct: aves?.n > 0 ? Math.round(((hoy?.t||0)/aves.n)*100) : 0 });
         setLotes(listaLotes||[]);
+        if(listaLotes.length===1) setF(p=>({...p,animal_id:String(listaLotes[0].id)}));
         setRegistros(regs||[]);
+        setPorDia(dias.map(d=>({etiqueta:formatDate(d.fecha).slice(0,5),valor:d.valor})));
       }
     } catch(e) { console.log('[Avicola]',e.message); }
   };
@@ -57,8 +62,7 @@ export default function AvicolaScreen({ navigation }) {
         animal_id:parseInt(f.animal_id), usuario_id:usuario.id, fecha:f.fecha,
         huevos_total:total, huevos_rotos:parseEntero(f.huevos_rotos)||0,
         aves_presentes:aves, porcentaje_postura:pct,
-        alimento_kg:f.alimento_kg?parseNumero(f.alimento_kg):null,
-        pendiente_sync:1, creado_en:nowISO(),
+        alimento_kg:f.alimento_kg?parseNumero(f.alimento_kg):null, creado_en:nowISO(),
       });
       setF({animal_id:'',huevos_total:'',huevos_rotos:'0',alimento_kg:'',fecha:todayISO()});
       setShowForm(false); load();
@@ -81,6 +85,13 @@ export default function AvicolaScreen({ navigation }) {
           </View>
         ))}
       </View>
+
+      {porDia.length>1&&(
+        <View style={s.grafica}>
+          <Text style={s.graficaTit}>Huevos por día, últimas dos semanas</Text>
+          <Linea datos={porDia} unidad="huevos por día"/>
+        </View>
+      )}
 
       <View style={s.secRow}>
         <Text style={s.secTit}>Registrar postura</Text>
@@ -139,10 +150,10 @@ export default function AvicolaScreen({ navigation }) {
         ? <Text style={s.empty}>Sin registros. Toca + para empezar.</Text>
         : registros.map(r=>(
           <View key={r.id} style={s.regRow}>
-            <Icono name="egg-outline" />
+            <Icono name="huevo" />
             <View style={{flex:1}}>
               <Text style={s.regLote}>{r.nombre_lote||'Lote'}</Text>
-              <Text style={s.regFecha}>{formatDate(r.fecha)}{r.porcentaje_postura?` · ${r.porcentaje_postura}% postura`:''}</Text>
+              <Text style={s.regFecha}>{formatDate(r.fecha)}{r.porcentaje_postura?` · ${formatNumber(r.porcentaje_postura,1)}% postura`:''}</Text>
               {r.huevos_rotos>0&&<Text style={s.regRoto}>{plural(r.huevos_rotos,'roto o sucio','rotos o sucios')}</Text>}
             </View>
             <Text style={s.regTotal}>{plural(r.huevos_total,'huevo','huevos')}</Text>
@@ -155,6 +166,8 @@ export default function AvicolaScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
+  grafica:{backgroundColor:Colors.surface,borderRadius:BorderRadius.lg,padding:Spacing.base,marginHorizontal:Spacing.base,marginBottom:Spacing.lg,...Shadows.small},
+  graficaTit:{fontSize:15,fontWeight:'700',color:Colors.textPrimary,marginBottom:Spacing.sm},
   c:{flex:1,backgroundColor:Colors.background},
   statsRow:{flexDirection:'row',flexWrap:'wrap',gap:10,padding:Spacing.base},
   statCard:{width:'47%',backgroundColor:Colors.surface,borderRadius:BorderRadius.lg,padding:Spacing.md,alignItems:'center',...Shadows.small,gap:4},

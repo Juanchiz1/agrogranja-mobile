@@ -1,11 +1,12 @@
 // src/screens/tareas/TareaFormScreen.js
 import React, { useState, useEffect } from 'react';
-import { Alert, ScrollView, View, KeyboardAvoidingView, Platform } from 'react-native';
+import { Alert, View } from 'react-native';
 import { dbQuery, insertRecord, updateRecord } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button, SelectField } from '../../components/common';
+import { PantallaFormulario } from '../../components/common/Registro';
 import { DateField } from '../../components/common/DateField';
-import { Colors, Spacing } from '../../utils/theme';
+import { Spacing } from '../../utils/theme';
 import { todayISO, nowISO } from '../../utils/helpers';
 
 const TIPOS = [
@@ -47,8 +48,8 @@ export default function TareaFormScreen({ navigation, route }) {
 
   const loadRelaciones = async () => {
     const uid = usuario.id;
-    const c = await dbQuery('SELECT id, nombre FROM cultivos WHERE usuario_id=? AND estado="activo"', [uid]);
-    const a = await dbQuery('SELECT id, especie, nombre_lote FROM animales WHERE usuario_id=? AND estado="activo"', [uid]);
+    const c = await dbQuery("SELECT id, nombre FROM cultivos WHERE usuario_id=? AND estado='activo'", [uid]);
+    const a = await dbQuery("SELECT id, especie, nombre_lote FROM animales WHERE usuario_id=? AND estado='activo'", [uid]);
     setCultivos([{ value: null, label: 'Ninguno' }, ...c.map(x => ({ value: x.id, label: x.nombre }))]);
     setAnimales([{ value: null, label: 'Ninguno' }, ...a.map(x => ({ value: x.id, label: `${x.especie} — ${x.nombre_lote || ''}` }))]);
   };
@@ -63,8 +64,7 @@ export default function TareaFormScreen({ navigation, route }) {
         fecha: form.fecha, hora: form.hora || null,
         prioridad: form.prioridad, notas: form.notas.trim() || null,
         responsable: form.responsable.trim() || null,
-        cultivo_id: form.cultivo_id, animal_id: form.animal_id,
-        pendiente_sync: 1, actualizado_en: nowISO(),
+        cultivo_id: form.cultivo_id, animal_id: form.animal_id, actualizado_en: nowISO(),
       };
       if (tarea?.id) await updateRecord('tareas', tarea.id, data);
       else await insertRecord('tareas', { ...data, usuario_id: usuario.id, completada: 0, creado_en: nowISO() });
@@ -74,8 +74,7 @@ export default function TareaFormScreen({ navigation, route }) {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: Colors.background }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={{ padding: Spacing.base }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    <PantallaFormulario>
         <Input label="Título *" value={form.titulo} onChangeText={set('titulo')} placeholder="Ej: Riego lote maíz" />
         <SelectField label="Tipo de tarea" value={form.tipo} options={TIPOS} onSelect={set('tipo')} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -88,8 +87,6 @@ export default function TareaFormScreen({ navigation, route }) {
         <SelectField label="Animal asociado" value={form.animal_id} options={animales} onSelect={set('animal_id')} />
         <Input label="Notas" value={form.notas} onChangeText={set('notas')} multiline numberOfLines={3} placeholder="Instrucciones adicionales..." />
         <Button title={saving ? 'Guardando...' : 'Guardar tarea'} onPress={handleSave} loading={saving} icon="checkmark-circle" style={{ marginTop: Spacing.lg }} />
-        <View style={{ height: 40 }} />
-      </ScrollView>
-    </KeyboardAvoidingView>
+    </PantallaFormulario>
   );
 }
