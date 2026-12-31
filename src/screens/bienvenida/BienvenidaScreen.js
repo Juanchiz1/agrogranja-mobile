@@ -1,25 +1,25 @@
 // src/screens/bienvenida/BienvenidaScreen.js
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Image, ImageBackground, TouchableOpacity, KeyboardAvoidingView, ScrollView, Platform, Alert } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Alert, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { dbQuery } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button } from '../../components/common';
 import { Icono, IconoCaja } from '../../components/common/Icono';
+import { listarFincas } from '../../datos/finca';
+import { useFormulario } from '../../hooks/useFormulario';
 import { elegirCopia, restaurarCopia } from '../../utils/archivos';
+import { faltaDato } from '../../utils/avisos';
 import { Colors, Spacing, BorderRadius } from '../../utils/theme';
 
 export default function BienvenidaScreen() {
   const { abrirFinca, crearFinca, abrirDemo } = useAuth();
   const insets = useSafeAreaInsets();
   const [fincas, setFincas] = useState([]);
-  const [form, setForm] = useState({ nombre: '', nombre_finca: '' });
+  const { form, set } = useFormulario({ nombre: '', nombre_finca: '' });
   const [ocupado, setOcupado] = useState(null);
 
-  useEffect(() => {
-    dbQuery('SELECT id, nombre, nombre_finca FROM usuarios WHERE es_demo = 0 ORDER BY actualizado_en DESC').then(setFincas).catch(() => {});
-  }, []);
+  useEffect(() => { listarFincas().then(setFincas).catch(e => console.warn('[bienvenida]', e.message)); }, []);
 
   const hacer = async (cual, tarea) => {
     setOcupado(cual);
@@ -31,8 +31,8 @@ export default function BienvenidaScreen() {
   };
 
   const empezar = () => {
-    if (!form.nombre.trim()) { Alert.alert('Falta tu nombre', 'Escríbelo para continuar.'); return; }
-    hacer('crear', () => crearFinca(form));
+    if (!form.nombre.trim()) return faltaDato('Falta tu nombre', 'Escríbelo para continuar.');
+    return hacer('crear', () => crearFinca(form));
   };
 
   const restaurar = () => hacer('copia', async () => {
@@ -44,12 +44,11 @@ export default function BienvenidaScreen() {
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <ImageBackground source={require('../../../assets/finca.jpg')} style={[styles.portada, { paddingTop: insets.top + 40 }]}>
-          <View style={styles.velo} />
-          <Image source={require('../../../assets/logo-marca.png')} style={styles.logo} />
+        <View style={[styles.portada, { paddingTop: insets.top + 28 }]}>
+          <Image source={require('../../../assets/bienvenida.jpg')} style={styles.escena} accessibilityLabel="Flor del Campo saluda desde la finca" />
           <Text style={styles.lema}>Soy Flor y te ayudo con la finca</Text>
           <Text style={styles.sub}>Funciona sin internet y sin crear cuentas.</Text>
-        </ImageBackground>
+        </View>
 
         <View style={[styles.hoja, { paddingBottom: insets.bottom + Spacing.xl }]}>
           {fincas.length > 0 && (
@@ -69,8 +68,8 @@ export default function BienvenidaScreen() {
           )}
 
           <Text style={styles.titulo}>{fincas.length ? 'Agregar otra finca' : 'Empecemos'}</Text>
-          <Input label="¿Cómo te llamas?" value={form.nombre} onChangeText={v => setForm(f => ({ ...f, nombre: v }))} placeholder="Tu nombre" />
-          <Input label="¿Cómo se llama tu finca?" value={form.nombre_finca} onChangeText={v => setForm(f => ({ ...f, nombre_finca: v }))} placeholder="Ej: La Esperanza" />
+          <Input label="¿Cómo te llamas?" value={form.nombre} onChangeText={set('nombre')} placeholder="Tu nombre" />
+          <Input label="¿Cómo se llama tu finca?" value={form.nombre_finca} onChangeText={set('nombre_finca')} placeholder="Ej: La Esperanza" />
           <Button title="Comenzar" onPress={empezar} loading={ocupado === 'crear'} disabled={Boolean(ocupado)} />
 
           <View style={styles.otras}>
@@ -91,11 +90,10 @@ export default function BienvenidaScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.surface },
-  portada: { paddingHorizontal: Spacing.xl, paddingBottom: 48, backgroundColor: Colors.primary },
-  velo: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(10,42,26,0.72)' },
-  logo: { width: 64, height: 64, marginBottom: Spacing.base },
-  lema: { fontSize: 28, lineHeight: 34, fontWeight: '800', color: Colors.white },
-  sub: { fontSize: 15, color: Colors.secondaryLight, marginTop: 6 },
+  portada: { width: '100%', aspectRatio: 1080 / 1155, paddingHorizontal: Spacing.xl, backgroundColor: '#FBD3A0' },
+  escena: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+  lema: { fontSize: 29, lineHeight: 35, fontWeight: '800', color: Colors.primary },
+  sub: { fontSize: 16, color: Colors.primaryLight, marginTop: 6 },
   hoja: { flexGrow: 1, backgroundColor: Colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, marginTop: -24, padding: Spacing.xl },
   titulo: { fontSize: 20, fontWeight: '800', color: Colors.textPrimary, marginBottom: Spacing.md },
   finca: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },

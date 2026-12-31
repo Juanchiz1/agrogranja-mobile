@@ -1,22 +1,27 @@
 // src/components/common/Flor.js
-// Flor del Campo, la asistente. El dibujo sale de scripts/flor.svg.
+// Flor del Campo, la asistente. Las imágenes se generan con scripts/generar-imagenes.py desde arte/.
 import React from 'react';
-import { TouchableOpacity, View } from 'react-native';
-import { SvgXml } from 'react-native-svg';
+import { Image, TouchableOpacity, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { FLOR } from './ilustraciones';
 import { Colors } from '../../utils/theme';
 
-// animo: normal | feliz | pensando
-export const Flor = ({ size = 48, animo = 'normal' }) => (
-  <SvgXml xml={`<svg viewBox="20 20 472 440">${FLOR.base}${FLOR[animo]}</svg>`} width={size} height={size} />
-);
+const ANIMOS = {
+  normal: require('../../../assets/flor/normal.webp'),
+  feliz: require('../../../assets/flor/feliz.webp'),
+  pensando: require('../../../assets/flor/pensando.webp'),
+  preocupada: require('../../../assets/flor/preocupada.webp'),
+  sorprendida: require('../../../assets/flor/sorprendida.webp'),
+  guino: require('../../../assets/flor/guino.webp'),
+};
+const CUERPO = require('../../../assets/flor/cuerpo.webp');
 
-export const FlorRedonda = ({ size = 44, animo, style }) => (
+export const FlorRedonda = ({ size = 44, animo = 'normal', style }) => (
   <View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: Colors.secondaryLight, alignItems: 'center', justifyContent: 'center' }, style]}>
-    <Flor size={size * 0.84} animo={animo} />
+    <Image source={ANIMOS[animo] || ANIMOS.normal} style={{ width: size * 0.88, height: size * 0.88 }} resizeMode="contain" />
   </View>
 );
+
+export const FlorCompleta = ({ alto = 180 }) => <Image source={CUERPO} style={{ height: alto, width: alto * 0.75 }} resizeMode="contain" />;
 
 export const BotonFlor = () => {
   const navigation = useNavigation();
