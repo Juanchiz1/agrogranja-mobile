@@ -1,227 +1,83 @@
-# AgroGranja Mobile 📱🌱
+# AgroGranja
 
-App móvil para **AgroGranja** — gestión completa de finca colombiana. Funciona **100% offline** con SQLite local y sincroniza con el servidor Laravel cuando hay conexión.
+[![CI](https://github.com/Juanchiz1/agrogranja-mobile/actions/workflows/ci.yml/badge.svg)](https://github.com/Juanchiz1/agrogranja-mobile/actions/workflows/ci.yml)
 
----
+App Android para llevar las cuentas, los animales y los cultivos de una finca. Funciona sin internet y sin crear cuentas: todo se guarda en el celular.
 
-## ⚡ Requisitos previos
+<p>
+  <img src="store/capturas/1-inicio.png" width="190" alt="Inicio con el resultado del mes">
+  <img src="store/capturas/3-registrar-gasto.png" width="190" alt="Registro de un gasto">
+  <img src="store/capturas/4-reportes.png" width="190" alt="Reporte de ingresos y gastos por mes">
+  <img src="store/capturas/6-leche.png" width="190" alt="Producción de leche por día">
+</p>
 
-| Herramienta | Versión mínima |
-|---|---|
-| Node.js | 18 o superior |
-| npm | 9 o superior |
-| Expo CLI | Incluido (npx) |
-| Android Studio | Para emulador Android |
-| Xcode (macOS) | Para iOS |
+## Qué hace
 
----
+- **Cuentas:** gastos e ingresos por mes, en qué se va la plata, cuánto deja cada cultivo y reporte en PDF.
+- **Registro rápido:** primero el valor, luego un dibujo para la categoría. Sugiere lo que ya se compró antes y puede sumar la compra al inventario.
+- **Animales:** ordeños, postura, camadas, pesos, vacunas, partos e historial de cada animal.
+- **Cultivos y cosechas:** eventos por cultivo; al vender una cosecha se crea el ingreso.
+- **Finca:** inventario con aviso de existencias bajas, tareas, jornales y pagos.
+- **Copia local:** un archivo con los datos y las fotos, que se restaura en el mismo celular o en otro.
+- **Bloqueo opcional** con la huella o el PIN del celular.
 
-## 🚀 Instalación paso a paso
+## Decisiones técnicas
 
-### 1. Instalar dependencias
+- **Sin servidor.** La versión que se instala bloquea el permiso `INTERNET` en el manifiesto (`app.config.js`), así que Android impide que la app envíe datos. También se desactiva la copia automática de Android.
+- **Migraciones con `PRAGMA user_version`** dentro de una transacción. Una de ellas rehace la tabla de usuarios para eliminar las contraseñas que guardaban las primeras versiones.
+- **La restauración asigna ids nuevos** y reconstruye las relaciones, por lo que una copia nunca pisa los datos que ya existen. El archivo se valida y solo se aceptan columnas conocidas.
+- **Números en formato colombiano.** `85.000` es ochenta y cinco mil y `2,5` es dos y medio; `parseFloat` leería 85 y 2.
+- **Gráficos propios** con `react-native-svg`, sin librería de gráficos.
+
+## Estructura
+
+```
+src/
+  components/common/   Botones, gráficos, íconos y piezas de los formularios
+  context/             Finca abierta y bloqueo
+  database/            Conexión, esquema, migraciones, copia y finca de ejemplo
+  navigation/          Pestañas y pantallas
+  screens/             Una carpeta por módulo
+  utils/               Fechas, números, archivos y PDF
+__tests__/             Pruebas con SQLite real de Node
+scripts/               Generan los dibujos y las imágenes de la marca
+store/                 Textos, capturas y pasos para Google Play
+docs/                  Política de privacidad
+```
+
+Hecho con Expo SDK 58, React Native 0.88, React Navigation 7 y SQLite.
+
+## Ejecutar
+
+Requiere Node 22.13 o superior.
 
 ```bash
+git clone https://github.com/Juanchiz1/agrogranja-mobile.git
 cd agrogranja-mobile
 npm install
-```
-
-### 2. Instalar Expo CLI global (opcional pero recomendado)
-
-```bash
-npm install -g expo-cli eas-cli
-```
-
-### 3. Iniciar el servidor de desarrollo
-
-```bash
 npx expo start
 ```
 
-Se abrirá el **Expo Dev Tools** en el navegador. Desde ahí puedes:
+Abre el proyecto con Expo Go (SDK 58) o presiona `a` con un celular conectado por USB. En la primera pantalla, **Ver finca de ejemplo** carga datos de prueba.
 
-- Presionar `a` → abrir en emulador Android
-- Presionar `i` → abrir en simulador iOS (solo macOS)
-- Escanear el QR con la app **Expo Go** en tu celular real
-
----
-
-## 📱 Probar en celular físico (recomendado)
-
-1. Instala **Expo Go** desde Play Store o App Store
-2. Asegúrate que el celular y el PC estén en la **misma red WiFi**
-3. Ejecuta `npx expo start`
-4. Escanea el código QR con Expo Go (Android) o la cámara (iOS)
-
----
-
-## 🏗️ Compilar APK para Android
-
-### Opción A: Build local (requiere Android Studio)
+## Pruebas
 
 ```bash
-# Instalar EAS CLI
-npm install -g eas-cli
-
-# Iniciar sesión en Expo
-eas login
-
-# Configurar el build (solo primera vez)
-eas build:configure
-
-# Build APK para Android
-eas build --platform android --profile preview
+npm run lint
+npm test
 ```
 
-### Opción B: APK de desarrollo rápido (sin cuenta Expo)
+Las pruebas cubren la lectura de números y fechas, las migraciones, el borrado con historial y la copia completa de una finca. GitHub Actions las corre en cada push y compila el paquete de Android.
+
+## Compilar
 
 ```bash
-npx expo run:android
-```
-> Requiere Android Studio + emulador configurado o dispositivo físico con depuración USB.
-
-### Opción C: Expo prebuild + Gradle
-
-```bash
-npx expo prebuild --platform android
-cd android
-./gradlew assembleRelease
+npx eas-cli build -p android --profile preview      # APK para probar
+npx eas-cli build -p android --profile production   # AAB para Google Play
 ```
 
-El APK quedará en: `android/app/build/outputs/apk/release/app-release.apk`
+Los pasos de publicación están en [store/ficha.md](store/ficha.md).
 
----
+## Créditos
 
-## 🍎 Compilar para iOS
-
-```bash
-eas build --platform ios --profile preview
-```
-> Requiere cuenta Apple Developer ($99/año) y macOS con Xcode.
-
----
-
-## 🔧 Configuración de sincronización
-
-Para conectar la app con tu servidor Laravel:
-
-1. Abre la app → **Más** → **Mi perfil** → **Sincronización**
-2. Ingresa la URL de tu servidor: `http://TU_IP_LOCAL:8000`
-3. Ingresa tu **Token de Sanctum** (obtenido desde el panel web)
-4. Toca **Guardar configuración**
-
-La sincronización ocurre automáticamente al detectar conexión a internet.
-
----
-
-## 🗄️ Base de datos local
-
-La app usa **SQLite** vía `expo-sqlite`. Los datos se almacenan en:
-- Android: `/data/data/com.agrogranja.app/databases/agrogranja.db`
-- iOS: `[Documents]/agrogranja.db`
-
-Tablas incluidas:
-- `usuarios`, `cultivos`, `cultivo_eventos`, `cultivo_fotos`
-- `animales`, `animal_eventos`, `animal_fotos`, `animal_pesos`, `animal_produccion`
-- `cosechas`, `gastos`, `gastos_recurrentes`, `ingresos`
-- `inventario`, `inventario_movimientos`
-- `personas`, `persona_labores`, `persona_pagos`
-- `tareas`, `sync_log`
-
----
-
-## 📷 Cámara y fotos
-
-Las fotos se guardan **localmente** en el dispositivo:
-- Directorio: `[DocumentDirectory]/fotos/`
-- Formato: JPEG comprimido al 80%
-
-Al sincronizar, las fotos se suben al servidor Laravel.
-
----
-
-## 🔄 Flujo offline/online
-
-```
-[Registrar dato] → [Guarda en SQLite local] → [pendiente_sync = 1]
-                                                        ↓
-                                         [Detección de WiFi/internet]
-                                                        ↓
-                                         [syncAll() envía al servidor]
-                                                        ↓
-                                              [pendiente_sync = 0]
-```
-
----
-
-## 📁 Estructura del proyecto
-
-```
-agrogranja-mobile/
-├── App.js                    # Entry point
-├── app.json                  # Configuración Expo
-├── package.json
-├── babel.config.js
-├── assets/
-│   └── logo.png
-└── src/
-    ├── database/
-    │   └── db.js             # SQLite - todas las tablas
-    │   └── sync.js           # Sincronización con Laravel
-    ├── context/
-    │   ├── AuthContext.js    # Sesión de usuario
-    │   └── SyncContext.js    # Estado online/offline
-    ├── navigation/
-    │   ├── AppNavigator.js   # Tabs + stacks
-    │   └── AuthNavigator.js  # Login/Register
-    ├── screens/
-    │   ├── auth/             # Login, Register
-    │   ├── dashboard/        # Pantalla principal
-    │   ├── cultivos/         # Lista, Detalle, Formulario
-    │   ├── animales/         # Lista, Detalle, Formulario
-    │   ├── cosechas/         # Lista, Formulario
-    │   ├── gastos/           # Lista, Formulario
-    │   ├── ingresos/         # Lista, Formulario
-    │   ├── inventario/       # Lista, Detalle, Formulario
-    │   ├── tareas/           # Lista, Formulario
-    │   ├── personas/         # Lista, Detalle, Formulario
-    │   ├── reportes/         # Análisis financiero
-    │   ├── perfil/           # Perfil + Sync config
-    │   └── MasScreen.js      # Menú secundario
-    ├── components/
-    │   └── common/           # Card, Button, Input, etc.
-    └── utils/
-        ├── theme.js          # Colores, tipografía, espaciado
-        └── helpers.js        # Formateadores, helpers
-```
-
----
-
-## 🛠️ Solución de problemas comunes
-
-### "Metro bundler no inicia"
-```bash
-npx expo start --clear
-```
-
-### "No se puede conectar al servidor de desarrollo"
-- Verifica que el celular y PC estén en la misma red WiFi
-- Desactiva el firewall temporalmente
-- Usa `npx expo start --tunnel` (requiere ngrok)
-
-### "Error de módulos nativos"
-```bash
-rm -rf node_modules
-npm install
-npx expo start --clear
-```
-
-### "expo-sqlite error en iOS"
-Agrega en `app.json` bajo `ios.infoPlist`:
-```json
-"NSFaceIDUsageDescription": "AgroGranja uses Face ID"
-```
-
----
-
-## 👨‍💻 Desarrollado para AgroGranja
-Versión móvil complementaria al sistema web en Laravel PHP.
+Dibujos de [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), de Microsoft, con licencia MIT.
