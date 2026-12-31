@@ -4,15 +4,22 @@
 
 **Nombre** (máximo 30): AgroGranja: cuentas de finca
 
-**Descripción corta** (máximo 80): Gastos, ingresos, animales y cultivos de tu finca. Sin internet y sin cuentas.
+**Descripción corta** (máximo 80): Cuéntale a Flor qué pasó en la finca y ella lo anota. Funciona sin internet.
 
 **Descripción completa**
 
-Anota lo que gastas y lo que vendes en la finca y mira cuánto te va quedando cada mes.
+Dile a Flor del Campo "gasté 85 mil en abono" y ella lo anota. Pregúntale "¿cómo voy este mes?" y te responde con tus cuentas. Todo pasa dentro de tu celular, sin internet.
+
+FLOR DEL CAMPO, TU ASISTENTE
+• Escribe o dicta con el teclado: gastos, ventas, leche, huevos, lluvia, tareas
+• Siempre te muestra lo que entendió antes de guardar, y puedes deshacerlo
+• Te avisa si una vaca baja la leche, si un gasto se disparó o si alguien no te ha pagado
+• Lee sus respuestas en voz alta
 
 CUENTAS CLARAS
 • Registra un gasto con el valor y un dibujo: abono, jornales, concentrado, veterinario
 • Mira en qué se va la plata y compara los meses
+• Lleva los fiados: quién te debe, a quién le debes y cuánto han abonado
 • Al vender una cosecha, el ingreso queda anotado de una vez
 • Comparte el reporte en PDF
 
@@ -20,7 +27,8 @@ ANIMALES Y CULTIVOS
 • Leche por ordeño, huevos por día, camadas, pesos, vacunas y partos
 • Historial de cada cultivo, desde la siembra hasta la cosecha
 • Inventario con aviso de lo que se está acabando
-• Tareas, jornales y pagos de los trabajadores
+• Tareas, jornales y pagos de los trabajadores, con recordatorios
+• Lluvia por mes y fases de la luna para programar la siembra
 
 TUS DATOS SON TUYOS
 • Funciona sin internet
@@ -28,6 +36,8 @@ TUS DATOS SON TUYOS
 • Todo se guarda en tu celular
 • Puedes guardar una copia en un archivo y restaurarla en otro celular
 • Puedes bloquear la app con la huella o el PIN del celular
+
+Flor no da diagnósticos ni dosis para los animales: para eso consulta a un veterinario.
 
 Incluye una finca de ejemplo para conocer la app antes de anotar tus datos.
 
