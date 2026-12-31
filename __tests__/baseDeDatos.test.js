@@ -14,7 +14,7 @@ describe('migraciones', () => {
     await db.initDatabase();
     await db.initDatabase();
     expect(await contar('lineas_productivas')).toBe(9);
-    expect((await db.dbGet('PRAGMA user_version')).user_version).toBe(3);
+    expect((await db.dbGet('PRAGMA user_version')).user_version).toBe(4);
   });
 
   test('una base vieja pierde correos y contraseñas, pero conserva las fincas', async () => {
@@ -81,6 +81,11 @@ describe('copia local', () => {
     expect(nuevo).not.toBe(finca.id);
     expect(respaldo.validarRespaldo(await respaldo.armarRespaldo(nuevo)).registros).toBe(antes);
     expect(await contar('animales', `usuario_id = ${nuevo} AND foto = 'file:///nuevas/vaca.jpg'`)).toBe(1);
+
+    // Cada abono restaurado apunta a la deuda y al ingreso de la finca nueva
+    expect(await contar('deuda_abonos', `usuario_id = ${nuevo}`)).toBe(2);
+    expect((await db.dbGet(`SELECT COUNT(*) AS n FROM deuda_abonos b JOIN deudas d ON d.id = b.deuda_id AND d.usuario_id = b.usuario_id
+      JOIN ingresos i ON i.id = b.ingreso_id AND i.usuario_id = b.usuario_id WHERE b.usuario_id = ${nuevo}`)).n).toBe(1);
 
     const cruzados = await db.dbGet(`SELECT COUNT(*) AS n FROM animal_ordenos o
       LEFT JOIN animales a ON a.id = o.animal_id AND a.usuario_id = o.usuario_id WHERE a.id IS NULL`);

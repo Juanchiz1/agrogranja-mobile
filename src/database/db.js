@@ -45,8 +45,9 @@ const DEPENDIENTES = {
       ['animal_reproduccion', 'animal_id'], ['avicola_postura', 'animal_id'], ['porcicola_camadas', 'cerda_id']],
     soltar: [['gastos', 'animal_id'], ['ingresos', 'animal_id'], ['tareas', 'animal_id']],
   },
-  personas: { borrar: [['persona_labores', 'persona_id'], ['persona_pagos', 'persona_id']], soltar: [['gastos', 'persona_id'], ['ingresos', 'persona_id']] },
+  personas: { borrar: [['persona_labores', 'persona_id'], ['persona_pagos', 'persona_id']], soltar: [['gastos', 'persona_id'], ['ingresos', 'persona_id'], ['deudas', 'persona_id']] },
   inventario: { borrar: [['inventario_movimientos', 'inventario_id']], soltar: [] },
+  deudas: { borrar: [['deuda_abonos', 'deuda_id']], soltar: [] },
 };
 
 export const eliminarConHistorial = (tabla, id) => enTransaccion(async () => {

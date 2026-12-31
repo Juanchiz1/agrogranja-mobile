@@ -36,7 +36,7 @@ export const crearFincaDemo = async () => {
 
     const [flor, , , ponedoras, cerda] = await varios('animales',
       ['especie', 'nombre_lote', 'cantidad', 'fecha_ingreso', 'peso_promedio', 'unidad_peso', 'ubicacion', 'etapa_vida', 'produccion', 'favorito'], [
-        ['Ganado bovino', 'Flor del Campo', 1, dia(-700), 410, 'kg', 'Potrero 1', 'adulto', 'Leche', 1],
+        ['Ganado bovino', 'Mariposa', 1, dia(-700), 410, 'kg', 'Potrero 1', 'adulto', 'Leche', 1],
         ['Ganado bovino', 'Lucero', 1, dia(-500), 385, 'kg', 'Potrero 1', 'adulto', 'Leche', 0],
         ['Ganado bovino', 'Canela', 1, dia(-160), 120, 'kg', 'Potrero 2', 'juvenil', 'Cría', 0],
         ['Gallinas', 'Ponedoras', 24, dia(-210), 2, 'kg', 'Gallinero', 'adulto', 'Huevos', 0],
@@ -100,6 +100,17 @@ export const crearFincaDemo = async () => {
       ['proveedor', 'AgroVeterinaria El Campo', '3000000003', 'Montería', null, null],
     ]);
     await crear('persona_labores', { persona_id: jose, descripcion: 'Limpieza del lote de yuca', fecha: dia(-21), horas: 8, valor_dia: 60000, total_pagar: 60000 });
+
+    const [fiado, , tienda] = await varios('deudas', ['tipo', 'persona', 'concepto', 'categoria', 'valor', 'fecha', 'fecha_limite'], [
+      ['me_deben', 'Carlos Pérez', '6 bultos de yuca', null, 270000, dia(-24), dia(-3)],
+      ['me_deben', 'Doña Rosa', 'Huevos', null, 36000, dia(-6), dia(9)],
+      ['debo', 'AgroVeterinaria El Campo', 'Concentrado', 'Alimento animal', 120000, dia(-12), dia(12)],
+    ]);
+    const pago = await crear('ingresos', { tipo: 'venta', descripcion: 'Pago de Carlos Pérez: 6 bultos de yuca', valor_total: 100000, fecha: dia(-10), comprador: 'Carlos Pérez' });
+    await crear('deuda_abonos', { deuda_id: fiado, valor: 100000, fecha: dia(-10), ingreso_id: pago });
+    await crear('deuda_abonos', { deuda_id: tienda, valor: 40000, fecha: dia(-4) });
+    await varios('lluvias', ['fecha', 'mm'], [[dia(-3), 12], [dia(-7), 28], [dia(-11), 6], [dia(-18), 35], [dia(-33), 22], [dia(-37), 41], [dia(-44), 18],
+      [dia(-52), 30], [dia(-66), 55], [dia(-71), 38], [dia(-83), 47], [dia(-97), 60], [dia(-104), 25]]);
 
     for (let d = 13; d >= 1; d--) {
       const base = [8.4, 8.9, 8.1, 9.2, 9.6, 9.0, 8.7][d % 7];

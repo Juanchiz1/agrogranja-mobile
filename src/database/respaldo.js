@@ -4,18 +4,21 @@
 import { dbGet, dbQuery, dbRun, insertRecord, enTransaccion } from './db';
 import { nowISO } from '../utils/helpers';
 
-export const FORMATO = 1;
+// 2: agrega fiados y lluvias. Las copias del formato 1 se siguen leyendo
+export const FORMATO = 2;
 
 // Los padres van antes que los hijos: al restaurar, cada hijo ya encuentra el id nuevo de su padre
 const TABLAS_FINCA = [
   'usuario_lineas', 'cultivos', 'animales', 'personas', 'inventario', 'cosechas', 'animal_lactancia',
   'gastos', 'ingresos', 'tareas', 'cultivo_eventos', 'animal_eventos', 'animal_pesos', 'animal_ordenos',
   'animal_reproduccion', 'avicola_postura', 'porcicola_camadas', 'persona_labores', 'persona_pagos', 'inventario_movimientos',
+  'deudas', 'deuda_abonos', 'lluvias',
 ];
 
 const REFERENCIAS = {
   cultivo_id: 'cultivos', animal_id: 'animales', cerda_id: 'animales', persona_id: 'personas',
   persona_completada_id: 'personas', cosecha_id: 'cosechas', inventario_id: 'inventario', lactancia_id: 'animal_lactancia',
+  deuda_id: 'deudas', ingreso_id: 'ingresos', gasto_id: 'gastos',
 };
 
 const COLUMNAS_FOTO = ['foto', 'imagen', 'foto_factura', 'foto_perfil', 'foto_ruta', 'foto_soporte'];

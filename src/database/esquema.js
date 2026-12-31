@@ -125,6 +125,26 @@ export const TABLAS = {
     tipo TEXT NOT NULL, cantidad REAL NOT NULL,
     motivo TEXT, notas TEXT, fecha TEXT NOT NULL,
     creado_en TEXT DEFAULT (datetime('now','localtime'))`,
+  deudas: `
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    usuario_id INTEGER NOT NULL,
+    tipo TEXT NOT NULL DEFAULT 'me_deben',
+    persona TEXT NOT NULL, persona_id INTEGER,
+    concepto TEXT, categoria TEXT, valor REAL NOT NULL,
+    fecha TEXT NOT NULL, fecha_limite TEXT, notas TEXT,
+    creado_en TEXT DEFAULT (datetime('now','localtime')),
+    actualizado_en TEXT DEFAULT (datetime('now','localtime'))`,
+  deuda_abonos: `
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    deuda_id INTEGER NOT NULL, usuario_id INTEGER NOT NULL,
+    valor REAL NOT NULL, fecha TEXT NOT NULL,
+    ingreso_id INTEGER, gasto_id INTEGER,
+    creado_en TEXT DEFAULT (datetime('now','localtime'))`,
+  lluvias: `
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    usuario_id INTEGER NOT NULL,
+    fecha TEXT NOT NULL, mm REAL NOT NULL, notas TEXT,
+    creado_en TEXT DEFAULT (datetime('now','localtime'))`,
   personas: `
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     usuario_id INTEGER NOT NULL,
@@ -219,6 +239,7 @@ const INDICES = [
   ['gastos', 'usuario_id, fecha'], ['ingresos', 'usuario_id, fecha'], ['cosechas', 'usuario_id, fecha_cosecha'],
   ['tareas', 'usuario_id, fecha'], ['animal_ordenos', 'animal_id, fecha'], ['avicola_postura', 'animal_id, fecha'],
   ['animal_eventos', 'animal_id'], ['cultivo_eventos', 'cultivo_id'], ['inventario_movimientos', 'inventario_id'],
+  ['deudas', 'usuario_id'], ['deuda_abonos', 'deuda_id'], ['lluvias', 'usuario_id, fecha'],
 ];
 
 const columnasDe = async (db, tabla) =>
@@ -265,7 +286,8 @@ const guardarLineas = async (db) => {
   }
 };
 
-const MIGRACIONES = [crearTablas, quitarContrasenas, guardarLineas];
+// v4 repite crearTablas para agregar deudas, deuda_abonos y lluvias
+const MIGRACIONES = [crearTablas, quitarContrasenas, guardarLineas, crearTablas];
 
 export const migrar = async (db) => {
   const { user_version: actual } = await db.getFirstAsync('PRAGMA user_version');
