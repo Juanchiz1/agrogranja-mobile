@@ -3,7 +3,7 @@
     "name": "AgroGranja",
     "slug": "agrogranja-mobile",
     "version": "1.0.0",
-    "description": "Cuentas, animales y cultivos de la finca, sin internet.",
+    "description": "Cuentas, animales y cultivos de la finca, sin internet. Con Flor del Campo, la asistente que anota por ti.",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "ios": {
@@ -26,7 +26,8 @@
         "android.permission.READ_MEDIA_VIDEO",
         "android.permission.READ_MEDIA_AUDIO",
         "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
-        "android.permission.SYSTEM_ALERT_WINDOW"
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "com.google.android.c2dm.permission.RECEIVE"
       ]
     },
     "plugins": [
@@ -50,6 +51,13 @@
         "expo-local-authentication",
         {
           "faceIDPermission": "AgroGranja usa Face ID para abrir la app bloqueada."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notificacion.png",
+          "color": "#1A8449"
         }
       ],
       "expo-sqlite",

@@ -6,6 +6,7 @@ import { dbGet, insertRecord, updateRecord } from '../database/db';
 import { borrarFinca } from '../database/respaldo';
 import { crearFincaDemo } from '../database/demo';
 import { limpiarFotosSinUso } from '../utils/archivos';
+import { cancelarRecordatorios } from '../utils/recordatorios';
 import { nowISO } from '../utils/helpers';
 
 const CLAVE = '@agrogranja_session';
@@ -40,6 +41,7 @@ export const AuthProvider = ({ children }) => {
 
   const cerrarFinca = async () => {
     await AsyncStorage.removeItem(CLAVE).catch(() => {});
+    cancelarRecordatorios();
     setUsuario(null);
   };
 

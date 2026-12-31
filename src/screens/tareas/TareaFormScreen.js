@@ -7,6 +7,7 @@ import { Input, Button, SelectField } from '../../components/common';
 import { PantallaFormulario } from '../../components/common/Registro';
 import { DateField } from '../../components/common/DateField';
 import { Spacing } from '../../utils/theme';
+import { programarRecordatorios } from '../../utils/recordatorios';
 import { todayISO, nowISO } from '../../utils/helpers';
 
 const TIPOS = [
@@ -37,12 +38,13 @@ export default function TareaFormScreen({ navigation, route }) {
 
   useEffect(() => {
     loadRelaciones();
-    if (tarea) setForm({
-      titulo: tarea.titulo || '', tipo: tarea.tipo || 'otro',
-      fecha: tarea.fecha || todayISO(), hora: tarea.hora ? tarea.hora.slice(0, 5) : '',
-      prioridad: tarea.prioridad || 'media', notas: tarea.notas || '',
-      responsable: tarea.responsable || '',
-      cultivo_id: tarea.cultivo_id || null, animal_id: tarea.animal_id || null,
+    const base = tarea || route.params?.inicial; // inicial: lo que entendió Flor
+    if (base) setForm({
+      titulo: base.titulo || '', tipo: base.tipo || 'otro',
+      fecha: base.fecha || todayISO(), hora: base.hora ? base.hora.slice(0, 5) : '',
+      prioridad: base.prioridad || 'media', notas: base.notas || '',
+      responsable: base.responsable || '',
+      cultivo_id: base.cultivo_id || null, animal_id: base.animal_id || null,
     });
   }, []);
 
@@ -57,17 +59,19 @@ export default function TareaFormScreen({ navigation, route }) {
   const handleSave = async () => {
     if (!form.titulo.trim()) { Alert.alert('Requerido', 'El título de la tarea es requerido.'); return; }
     if (!form.fecha) { Alert.alert('Requerido', 'La fecha es requerida.'); return; }
+    if (form.hora && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(form.hora)) { Alert.alert('Revisa la hora', 'Escríbela así: 08:00 o 16:30.'); return; }
     setSaving(true);
     try {
       const data = {
         titulo: form.titulo.trim(), tipo: form.tipo,
-        fecha: form.fecha, hora: form.hora || null,
+        fecha: form.fecha, hora: form.hora ? form.hora.padStart(5, '0') : null,
         prioridad: form.prioridad, notas: form.notas.trim() || null,
         responsable: form.responsable.trim() || null,
         cultivo_id: form.cultivo_id, animal_id: form.animal_id, actualizado_en: nowISO(),
       };
       if (tarea?.id) await updateRecord('tareas', tarea.id, data);
       else await insertRecord('tareas', { ...data, usuario_id: usuario.id, completada: 0, creado_en: nowISO() });
+      programarRecordatorios(usuario.id);
       navigation.goBack();
     } catch { Alert.alert('Error', 'No se pudo guardar.'); }
     finally { setSaving(false); }
