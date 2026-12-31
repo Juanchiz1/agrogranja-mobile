@@ -1,9 +1,8 @@
 // src/components/common/index.js
+// Piezas básicas: tarjeta, botón, campo de texto, lista desplegable y pantalla vacía.
 import React from 'react';
-import {
-  View, Text, TouchableOpacity, TextInput, ActivityIndicator,
-  StyleSheet, Platform, KeyboardAvoidingView, ScrollView,
-} from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, StyleSheet } from 'react-native';
+import { FlorCompleta } from './Flor';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -111,114 +110,15 @@ export const Input = ({
   );
 };
 
-// ─── Badge / Chip ─────────────────────────────────────────
-export const Badge = ({ label, color = Colors.primary, textColor = Colors.white, size = 'sm' }) => {
-  return (
-    <View style={[styles.badge, { backgroundColor: color + '20', borderColor: color + '40' }]}>
-      <Text style={[styles.badgeText, { color }]}>{label}</Text>
-    </View>
-  );
-};
-
 // ─── EmptyState ───────────────────────────────────────────
-export const EmptyState = ({ icon, title, subtitle, action, actionLabel }) => {
-  return (
-    <View style={styles.emptyState}>
-      <View style={styles.emptyIcon}>
-        <Ionicons name={icon || 'leaf-outline'} size={48} color={Colors.secondary} />
-      </View>
-      <Text style={styles.emptyTitle}>{title || 'Sin registros'}</Text>
-      {subtitle && <Text style={styles.emptySubtitle}>{subtitle}</Text>}
-      {action && (
-        <Button
-          title={actionLabel || 'Agregar'}
-          onPress={action}
-          icon="add"
-          style={{ marginTop: Spacing.lg }}
-        />
-      )}
-    </View>
-  );
-};
-
-// ─── LoadingScreen ────────────────────────────────────────
-export const LoadingScreen = ({ message }) => {
-  return (
-    <View style={styles.loadingScreen}>
-      <ActivityIndicator size="large" color={Colors.secondary} />
-      {message && <Text style={styles.loadingText}>{message}</Text>}
-    </View>
-  );
-};
-
-// ─── SectionHeader ────────────────────────────────────────
-export const SectionHeader = ({ title, action, actionLabel, actionIcon }) => {
-  return (
-    <View style={styles.sectionHeader}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-      {action && (
-        <TouchableOpacity onPress={action} style={styles.sectionAction}>
-          {actionIcon && (
-            <Ionicons name={actionIcon} size={16} color={Colors.secondary} />
-          )}
-          {actionLabel && (
-            <Text style={styles.sectionActionText}>{actionLabel}</Text>
-          )}
-        </TouchableOpacity>
-      )}
-    </View>
-  );
-};
-
-// ─── StatBox ──────────────────────────────────────────────
-export const StatBox = ({ label, value, icon, color = Colors.primary, subtitle }) => {
-  return (
-    <View style={[styles.statBox, { borderLeftColor: color }]}>
-      <View style={styles.statRow}>
-        {icon && (
-          <View style={[styles.statIcon, { backgroundColor: color + '20' }]}>
-            <Ionicons name={icon} size={18} color={color} />
-          </View>
-        )}
-        <View style={styles.statContent}>
-          <Text style={styles.statValue}>{value}</Text>
-          <Text style={styles.statLabel}>{label}</Text>
-          {subtitle && <Text style={styles.statSubtitle}>{subtitle}</Text>}
-        </View>
-      </View>
-    </View>
-  );
-};
-
-// ─── ListItem ─────────────────────────────────────────────
-export const ListItem = ({ title, subtitle, badge, badgeColor, icon, onPress, right, meta }) => {
-  return (
-    <TouchableOpacity style={styles.listItem} onPress={onPress} activeOpacity={0.7}>
-      {icon && (
-        <View style={[styles.listIcon, { backgroundColor: (badgeColor || Colors.primary) + '15' }]}>
-          <Text style={styles.listIconText}>{icon}</Text>
-        </View>
-      )}
-      <View style={styles.listContent}>
-        <View style={styles.listTitleRow}>
-          <Text style={styles.listTitle} numberOfLines={1}>{title}</Text>
-          {badge && (
-            <View style={[styles.listBadge, { backgroundColor: (badgeColor || Colors.primary) + '20' }]}>
-              <Text style={[styles.listBadgeText, { color: badgeColor || Colors.primary }]}>
-                {badge}
-              </Text>
-            </View>
-          )}
-        </View>
-        {subtitle && <Text style={styles.listSubtitle} numberOfLines={1}>{subtitle}</Text>}
-        {meta && <Text style={styles.listMeta}>{meta}</Text>}
-      </View>
-      {right ? right : (
-        <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
-      )}
-    </TouchableOpacity>
-  );
-};
+export const EmptyState = ({ title, subtitle, action, actionLabel }) => (
+  <View style={styles.emptyState}>
+    <FlorCompleta alto={170} />
+    <Text style={styles.emptyTitle}>{title}</Text>
+    {subtitle && <Text style={styles.emptySubtitle}>{subtitle}</Text>}
+    {action && <Button title={actionLabel} onPress={action} icon="add" style={{ marginTop: Spacing.lg }} />}
+  </View>
+);
 
 // ─── SelectField ──────────────────────────────────────────
 export const SelectField = ({ label, value, options, onSelect, style }) => {
@@ -269,31 +169,6 @@ export const SelectField = ({ label, value, options, onSelect, style }) => {
   );
 };
 
-// ─── FormScreen wrapper ───────────────────────────────────
-export const FormScreen = ({ children, onSave, saving, title, navigation }) => {
-  return (
-    <KeyboardAvoidingView
-      style={styles.formScreen}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <ScrollView
-        contentContainerStyle={styles.formScroll}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        {children}
-        <Button
-          title={saving ? 'Guardando...' : 'Guardar'}
-          onPress={onSave}
-          loading={saving}
-          icon="checkmark-circle"
-          style={styles.saveBtn}
-        />
-      </ScrollView>
-    </KeyboardAvoidingView>
-  );
-};
-
 // ─── Styles ───────────────────────────────────────────────
 const styles = StyleSheet.create({
   // Card
@@ -332,8 +207,8 @@ const styles = StyleSheet.create({
   btn_disabled: {
     opacity: 0.5,
   },
-  btn_sm: { paddingVertical: 8, paddingHorizontal: 14 },
-  btn_md: { paddingVertical: 13, paddingHorizontal: 20 },
+  btn_sm: { minHeight: 44, paddingVertical: 8, paddingHorizontal: 14 },
+  btn_md: { minHeight: 48, paddingVertical: 12, paddingHorizontal: 20 },
   btn_lg: { paddingVertical: 16, paddingHorizontal: 24 },
   btnInner: {
     flexDirection: 'row',
@@ -354,7 +229,7 @@ const styles = StyleSheet.create({
   // Input
   inputWrapper: { marginBottom: Spacing.md },
   inputLabel: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
     color: Colors.textSecondary,
     marginBottom: 6,
@@ -369,6 +244,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   input: {
+    minWidth: 0,
     flex: 1,
     fontSize: 15,
     color: Colors.textPrimary,
@@ -384,33 +260,15 @@ const styles = StyleSheet.create({
   inputIcon: { padding: 4 },
   inputErrorText: { fontSize: 12, color: Colors.danger, marginTop: 4 },
 
-  // Badge
-  badge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: BorderRadius.full,
-    borderWidth: 1,
-    alignSelf: 'flex-start',
-  },
-  badgeText: { fontSize: 11, fontWeight: '700' },
-
   // Empty state
   emptyState: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: Spacing.xxxl,
-  },
-  emptyIcon: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
-    backgroundColor: Colors.secondary + '15',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: Spacing.lg,
+    padding: Spacing.xl,
   },
   emptyTitle: {
+    marginTop: Spacing.base,
     fontSize: 18,
     fontWeight: '700',
     color: Colors.textPrimary,
@@ -423,106 +281,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 20,
   },
-
-  // Loading
-  loadingScreen: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.background,
-    gap: 14,
-  },
-  loadingText: {
-    fontSize: 15,
-    color: Colors.textMuted,
-    marginTop: 12,
-  },
-
-  // Section header
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: Spacing.md,
-    marginTop: Spacing.sm,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-  },
-  sectionAction: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  sectionActionText: {
-    fontSize: 13,
-    color: Colors.secondary,
-    fontWeight: '600',
-  },
-
-  // StatBox
-  statBox: {
-    backgroundColor: Colors.surface,
-    borderRadius: BorderRadius.md,
-    padding: Spacing.md,
-    borderLeftWidth: 3,
-    flex: 1,
-    ...Shadows.small,
-  },
-  statRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  statIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  statContent: { flex: 1 },
-  statValue: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: Colors.textPrimary,
-  },
-  statLabel: { fontSize: 11, color: Colors.textMuted, marginTop: 1 },
-  statSubtitle: { fontSize: 11, color: Colors.textMuted },
-
-  // ListItem
-  listItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.surface,
-    paddingVertical: 12,
-    paddingHorizontal: Spacing.base,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.borderLight,
-    gap: 12,
-  },
-  listIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  listIconText: { fontSize: 22 },
-  listContent: { flex: 1 },
-  listTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 },
-  listTitle: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: Colors.textPrimary,
-    flex: 1,
-  },
-  listBadge: {
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: BorderRadius.full,
-  },
-  listBadgeText: { fontSize: 11, fontWeight: '700' },
-  listSubtitle: { fontSize: 13, color: Colors.textSecondary, marginTop: 2 },
-  listMeta: { fontSize: 12, color: Colors.textMuted, marginTop: 2 },
 
   // Select
   selectTrigger: {
@@ -554,13 +312,10 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: Colors.borderLight,
+    minHeight: 48,
   },
   selectOptionActive: { backgroundColor: Colors.secondary + '10' },
   selectOptionText: { fontSize: 15, color: Colors.textPrimary },
   selectOptionTextActive: { color: Colors.secondary, fontWeight: '600' },
 
-  // FormScreen
-  formScreen: { flex: 1, backgroundColor: Colors.background },
-  formScroll: { padding: Spacing.base, paddingBottom: Spacing.xxxl },
-  saveBtn: { marginTop: Spacing.lg },
 });

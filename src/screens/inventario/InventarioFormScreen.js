@@ -1,83 +1,64 @@
 // src/screens/inventario/InventarioFormScreen.js
-import React, { useState, useEffect } from 'react';
-import { Alert, View } from 'react-native';
-import { dbGet, insertRecord, updateRecord } from '../../database/db';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { Input, Button, SelectField } from '../../components/common';
-import { PantallaFormulario } from '../../components/common/Registro';
+import { Button, Input } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
 import { DateField } from '../../components/common/DateField';
-import { Spacing } from '../../utils/theme';
-import { nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
+import { Pares } from '../../components/common/Detalle';
+import { ICONO_CATEGORIA } from '../../components/common/Icono';
+import { CampoPlata, Chips, MasDetalles, Opciones, PantallaFormulario } from '../../components/common/Registro';
+import { CATEGORIAS_INVENTARIO, USO_INVENTARIO, opciones } from '../../datos/catalogos';
+import { guardarProducto, leerProducto } from '../../datos/inventario';
+import { useFormulario } from '../../hooks/useFormulario';
+import { faltaDato, intentar } from '../../utils/avisos';
+import { numeroATexto, parseNumero } from '../../utils/numeros';
 
-const CATEGORIAS = ['Semillas','Fertilizantes','Plaguicidas','Herramientas','Medicamentos veterinarios','Alimento animal','Equipos','Otro'].map(c => ({ value: c, label: c }));
-const USOS = [{ value: 'cultivo', label: 'Cultivo' }, { value: 'animal', label: 'Animal' }, { value: 'general', label: 'General' }];
+const TEXTOS = ['nombre', 'unidad', 'proveedor', 'fecha_vencimiento', 'notas', 'ubicacion'];
+const NUMEROS = ['cantidad_actual', 'stock_minimo', 'precio_unitario'];
+const VACIO = { categoria: null, uso_principal: 'cultivo', foto: null, ...Object.fromEntries([...TEXTOS, ...NUMEROS].map(k => [k, ''])) };
 
 export default function InventarioFormScreen({ navigation, route }) {
-  const { usuario } = useAuth();
-  
-  const editId = route.params?.id;
-  const [form, setForm] = useState({
-    nombre: '', categoria: 'Semillas', cantidad_actual: '', stock_minimo: '', unidad: '',
-    precio_unitario: '', proveedor: '', fecha_vencimiento: '', notas: '', foto: null,
-    ubicacion: '', uso_principal: 'cultivo',
-  });
-  const [saving, setSaving] = useState(false);
-  const set = (k) => (v) => setForm(f => ({ ...f, [k]: v }));
+  const { usuario: { id: uid } } = useAuth();
+  const id = route.params?.id;
+  const { form, set, reiniciar } = useFormulario(VACIO);
+  const [guardando, setGuardando] = useState(false);
 
   useEffect(() => {
-    if (editId) dbGet('SELECT * FROM inventario WHERE id=?', [editId]).then(item => {
-      if (item) setForm({
-        nombre: item.nombre || '', categoria: item.categoria || 'Semillas',
-        cantidad_actual: numeroATexto(item.cantidad_actual),
-        stock_minimo: numeroATexto(item.stock_minimo), unidad: item.unidad || '',
-        precio_unitario: item.precio_unitario ? numeroATexto(item.precio_unitario) : '',
-        proveedor: item.proveedor || '', fecha_vencimiento: item.fecha_vencimiento || '',
-        notas: item.notas || '', foto: item.foto || null, ubicacion: item.ubicacion || '',
-        uso_principal: item.uso_principal || 'cultivo',
-      });
-    });
-  }, [editId]);
+    if (id) leerProducto(id).then(p => p && reiniciar({
+      ...Object.fromEntries(Object.keys(VACIO).map(k => [k, p[k] ?? VACIO[k]])), ...Object.fromEntries(NUMEROS.map(k => [k, numeroATexto(p[k])])),
+    })).catch(e => console.warn('[producto]', e.message));
+  }, [id, reiniciar]);
 
-  const handleSave = async () => {
-    if (!form.nombre.trim()) { Alert.alert('Requerido', 'El nombre es requerido.'); return; }
-    if (!form.unidad.trim()) { Alert.alert('Requerido', 'La unidad de medida es requerida.'); return; }
-    setSaving(true);
-    try {
-      const data = {
-        nombre: form.nombre.trim(), categoria: form.categoria,
-        cantidad_actual: parseNumero(form.cantidad_actual) || 0,
-        stock_minimo: parseNumero(form.stock_minimo) || 0, unidad: form.unidad.trim(),
-        precio_unitario: form.precio_unitario ? parseNumero(form.precio_unitario) : null,
-        proveedor: form.proveedor.trim() || null,
-        fecha_vencimiento: form.fecha_vencimiento || null,
-        notas: form.notas.trim() || null, foto: form.foto,
-        ubicacion: form.ubicacion.trim() || null, uso_principal: form.uso_principal, actualizado_en: nowISO(),
-      };
-      if (editId) await updateRecord('inventario', editId, data);
-      else await insertRecord('inventario', { ...data, usuario_id: usuario.id, creado_en: nowISO() });
-      navigation.goBack();
-    } catch { Alert.alert('Error', 'No se pudo guardar.'); }
-    finally { setSaving(false); }
+  const guardar = async () => {
+    if (!form.nombre.trim()) return faltaDato('Falta el nombre', 'Escribe qué producto es.');
+    if (!form.categoria) return faltaDato('Falta la categoría', 'Elige una.');
+    if (!form.unidad.trim()) return faltaDato('Falta la unidad', 'Por ejemplo: kg, bultos o litros.');
+    setGuardando(true);
+    const datos = {
+      ...Object.fromEntries(TEXTOS.map(k => [k, form[k].trim() || null])), categoria: form.categoria, uso_principal: form.uso_principal, foto: form.foto,
+      cantidad_actual: parseNumero(form.cantidad_actual) || 0, stock_minimo: parseNumero(form.stock_minimo) || 0, precio_unitario: parseNumero(form.precio_unitario),
+    };
+    if (await intentar(() => guardarProducto(uid, id, datos))) navigation.goBack(); else setGuardando(false);
   };
 
   return (
-    <PantallaFormulario>
-        <CameraButton currentPhoto={form.foto} onPhotoSelected={set('foto')} label="Foto del producto" />
-        <Input label="Nombre del producto *" value={form.nombre} onChangeText={set('nombre')} placeholder="Ej: Semilla de Maíz Híbrido" />
-        <SelectField label="Categoría *" value={form.categoria} options={CATEGORIAS} onSelect={set('categoria')} />
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Input label="Stock actual *" value={form.cantidad_actual} onChangeText={set('cantidad_actual')} keyboardType="decimal-pad" style={{ flex: 1 }} />
-          <Input label="Stock mínimo" value={form.stock_minimo} onChangeText={set('stock_minimo')} keyboardType="decimal-pad" style={{ flex: 1 }} />
-          <Input label="Unidad *" value={form.unidad} onChangeText={set('unidad')} placeholder="kg" style={{ flex: 1 }} />
-        </View>
-        <Input label="Precio unitario ($)" value={form.precio_unitario} onChangeText={set('precio_unitario')} keyboardType="decimal-pad" placeholder="8500" />
-        <Input label="Proveedor" value={form.proveedor} onChangeText={set('proveedor')} placeholder="AgroSemillas SAS" />
-        <DateField label="Fecha de vencimiento" value={form.fecha_vencimiento} onChange={set('fecha_vencimiento')} opcional />
-        <Input label="Ubicación" value={form.ubicacion} onChangeText={set('ubicacion')} placeholder="Bodega, estante A..." />
-        <SelectField label="Uso principal" value={form.uso_principal} options={USOS} onSelect={set('uso_principal')} />
-        <Input label="Notas" value={form.notas} onChangeText={set('notas')} multiline numberOfLines={3} />
-        <Button title={saving ? 'Guardando...' : 'Guardar producto'} onPress={handleSave} loading={saving} icon="checkmark-circle" style={{ marginTop: Spacing.lg }} />
+    <PantallaFormulario pie={<Button title="Guardar" loading={guardando} onPress={guardar} style={{ flex: 1 }} />}>
+      <Input label="Producto" value={form.nombre} onChangeText={set('nombre')} placeholder="Ej: Urea" />
+      <Opciones label="Categoría" value={form.categoria} onChange={set('categoria')} opciones={CATEGORIAS_INVENTARIO.map(c => ({ value: c, label: c, icono: ICONO_CATEGORIA[c] }))} />
+      <Pares>
+        <Input label="¿Cuánto hay?" value={form.cantidad_actual} onChangeText={set('cantidad_actual')} keyboardType="decimal-pad" style={{ flex: 1 }} />
+        <Input label="Unidad" value={form.unidad} onChangeText={set('unidad')} placeholder="kg, bultos" style={{ flex: 1 }} />
+      </Pares>
+      <Input label="Avisarme cuando queden" value={form.stock_minimo} onChangeText={set('stock_minimo')} keyboardType="decimal-pad" placeholder="0" />
+      <MasDetalles abierto={Boolean(id)} texto="Agregar precio, proveedor o vencimiento">
+        <CampoPlata label="Precio por unidad" value={form.precio_unitario} onChange={set('precio_unitario')} />
+        <Input label="Proveedor" value={form.proveedor} onChangeText={set('proveedor')} />
+        <DateField label="¿Cuándo vence?" value={form.fecha_vencimiento} onChange={set('fecha_vencimiento')} opcional />
+        <Input label="¿Dónde está?" value={form.ubicacion} onChangeText={set('ubicacion')} placeholder="Bodega, estante" />
+        <Chips label="Se usa en" value={form.uso_principal} onChange={set('uso_principal')} opciones={opciones(USO_INVENTARIO)} />
+        <CameraButton currentPhoto={form.foto} onPhotoSelected={set('foto')} label="Foto" />
+        <Input label="Notas" value={form.notas} onChangeText={set('notas')} multiline />
+      </MasDetalles>
     </PantallaFormulario>
   );
 }

@@ -8,7 +8,8 @@ import { Interruptor } from '../../components/common/Registro';
 import { Icono } from '../../components/common/Icono';
 import { guardarCopiaEnCelular, compartirCopia, elegirCopia, restaurarCopia } from '../../utils/archivos';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { diasEntre, formatDate, plural, todayISO } from '../../utils/helpers';
+import { diasEntre, formatDate, todayISO } from '../../utils/fechas';
+import { plural } from '../../utils/numeros';
 
 const cuando = (fecha) => {
   if (!fecha) return 'Todavía no has guardado una copia.';

@@ -3,10 +3,12 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, Switch } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Input } from './index';
 import { DateField } from './DateField';
 import { Icono } from './Icono';
 import { Colors, Spacing, BorderRadius } from '../../utils/theme';
-import { conMiles, sumarDias, todayISO } from '../../utils/helpers';
+import { sumarDias, todayISO } from '../../utils/fechas';
+import { conMiles } from '../../utils/numeros';
 
 export const PantallaFormulario = ({ children, pie }) => (
   <View style={styles.pantalla}>
@@ -27,6 +29,11 @@ export const CampoValor = ({ value, onChange, label = '¿Cuánto fue?', autoFocu
         maxLength={16} accessibilityLabel={label} />
     </View>
   </View>
+);
+
+// Campo de plata de tamaño normal, con puntos de miles
+export const CampoPlata = ({ value, onChange, ...otros }) => (
+  <Input value={conMiles(value)} onChangeText={v => onChange(conMiles(v))} keyboardType="decimal-pad" {...otros} />
 );
 
 // opciones: [{ value, label, icono }]
@@ -139,7 +146,7 @@ const styles = StyleSheet.create({
   verMas: { paddingVertical: 10, alignSelf: 'flex-start' },
   verMasTxt: { fontSize: 14, fontWeight: '600', color: Colors.secondary },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: 42, maxWidth: '100%', justifyContent: 'center', paddingHorizontal: 16, borderRadius: BorderRadius.md, backgroundColor: Colors.surface, borderWidth: 1.5, borderColor: Colors.border },
+  chip: { minHeight: 44, maxWidth: '100%', justifyContent: 'center', paddingHorizontal: 16, borderRadius: BorderRadius.md, backgroundColor: Colors.surface, borderWidth: 1.5, borderColor: Colors.border },
   chipActivo: { backgroundColor: Colors.primary, borderColor: Colors.primary },
   chipTxt: { fontSize: 14, fontWeight: '600', color: Colors.textPrimary },
   chipTxtActivo: { color: Colors.white },

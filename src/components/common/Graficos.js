@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Svg, { Path, Rect, Circle, Line, G, Text as SvgText } from 'react-native-svg';
 import { Colors, Spacing } from '../../utils/theme';
-import { formatCurrency, formatNumber } from '../../utils/helpers';
+import { formatCurrency, formatNumber } from '../../utils/numeros';
 
 // Se distinguen también para quien confunde rojo y verde: cambian en claridad, no solo en tono
 export const COLOR_INGRESO = '#1A8449';

@@ -1,136 +1,52 @@
 // src/screens/cultivos/CultivoFormScreen.js
-import React, { useState, useEffect } from 'react';
-import { Alert, View, StyleSheet } from 'react-native';
-import { dbGet, insertRecord, updateRecord } from '../../database/db';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { Input, Button, SelectField } from '../../components/common';
-import { PantallaFormulario } from '../../components/common/Registro';
+import { Button, Input, SelectField } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
 import { DateField } from '../../components/common/DateField';
-import { Spacing } from '../../utils/theme';
-import { todayISO, nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
+import { Pares } from '../../components/common/Detalle';
+import { iconoCultivo } from '../../components/common/Icono';
+import { Chips, Opciones, PantallaFormulario } from '../../components/common/Registro';
+import { ESTADO_CULTIVO, TIPOS_CULTIVO, UNIDAD_AREA, opciones } from '../../datos/catalogos';
+import { guardarCultivo, leerCultivo } from '../../datos/cultivos';
+import { useFormulario } from '../../hooks/useFormulario';
+import { faltaDato, intentar } from '../../utils/avisos';
+import { todayISO } from '../../utils/fechas';
+import { numeroATexto, parseNumero } from '../../utils/numeros';
 
-const ESTADOS = [
-  { value: 'activo', label: 'Activo' },
-  { value: 'cosechado', label: 'Cosechado' },
-  { value: 'vendido', label: 'Vendido' },
-];
-
-const UNIDADES = [
-  { value: 'hectareas', label: 'Hectáreas' },
-  { value: 'metros2', label: 'Metros cuadrados (m²)' },
-  { value: 'fanegadas', label: 'Fanegadas' },
-  { value: 'lotes', label: 'Lotes' },
-];
-
-const TIPOS = ['Maíz','Yuca','Plátano','Arroz','Cebolla','Tomate','Papa','Frijol','Café','Caña','Otro'];
+const VACIO = { tipo: '', nombre: '', fecha_siembra: '', area: '', unidad: 'hectareas', estado: 'activo', notas: '', imagen: null };
 
 export default function CultivoFormScreen({ navigation, route }) {
-  const { usuario } = useAuth();
-  
-  const editId = route.params?.cultivo?.id || route.params?.id;
-
-  const [form, setForm] = useState({
-    tipo: '', nombre: '', fecha_siembra: todayISO(),
-    area: '', unidad: 'hectareas', estado: 'activo', notas: '', imagen: null,
-  });
-  const [saving, setSaving] = useState(false);
+  const { usuario: { id: uid } } = useAuth();
+  const id = route.params?.id;
+  const { form, set, reiniciar } = useFormulario({ ...VACIO, fecha_siembra: todayISO() });
+  const [guardando, setGuardando] = useState(false);
+  const tipos = form.tipo && !TIPOS_CULTIVO.includes(form.tipo) ? [form.tipo, ...TIPOS_CULTIVO] : TIPOS_CULTIVO;
 
   useEffect(() => {
-    if (editId) loadCultivo();
-  }, [editId]);
+    if (id) leerCultivo(id).then(c => c && reiniciar({ ...Object.fromEntries(Object.keys(VACIO).map(k => [k, c[k] ?? VACIO[k]])), area: numeroATexto(c.area) })).catch(e => console.warn('[cultivo]', e.message));
+  }, [id, reiniciar]);
 
-  const loadCultivo = async () => {
-    const c = await dbGet('SELECT * FROM cultivos WHERE id=?', [editId]);
-    if (c) setForm({
-      tipo: c.tipo || '', nombre: c.nombre || '',
-      fecha_siembra: c.fecha_siembra || todayISO(),
-      area: c.area ? numeroATexto(c.area) : '',
-      unidad: c.unidad || 'hectareas',
-      estado: c.estado || 'activo',
-      notas: c.notas || '',
-      imagen: c.imagen || null,
-    });
-  };
-
-  const set = (key) => (val) => setForm(f => ({ ...f, [key]: val }));
-
-  const validate = () => {
-    if (!form.tipo.trim()) return 'El tipo de cultivo es requerido.';
-    if (!form.nombre.trim()) return 'El nombre es requerido.';
-    if (!form.fecha_siembra) return 'La fecha de siembra es requerida.';
-    return null;
-  };
-
-  const handleSave = async () => {
-    const err = validate();
-    if (err) { Alert.alert('Validación', err); return; }
-    setSaving(true);
-    try {
-      const data = {
-        tipo: form.tipo.trim(),
-        nombre: form.nombre.trim(),
-        fecha_siembra: form.fecha_siembra,
-        area: form.area ? parseNumero(form.area) : null,
-        unidad: form.unidad,
-        estado: form.estado,
-        notas: form.notas.trim() || null,
-        imagen: form.imagen,
-        actualizado_en: nowISO(),
-      };
-
-      if (editId) {
-        await updateRecord('cultivos', editId, data);
-      } else {
-        await insertRecord('cultivos', { ...data, usuario_id: usuario.id, creado_en: nowISO() });
-      }
-      navigation.goBack();
-    } catch (err) {
-      Alert.alert('Error', 'No se pudo guardar el cultivo.');
-    } finally {
-      setSaving(false);
-    }
+  const guardar = async () => {
+    if (!form.tipo) return faltaDato('Falta el cultivo', 'Elige qué sembraste.');
+    if (!form.fecha_siembra) return faltaDato('Falta la fecha', 'Elige cuándo lo sembraste.');
+    setGuardando(true);
+    const datos = { ...form, nombre: form.nombre.trim() || form.tipo, area: parseNumero(form.area), notas: form.notas.trim() || null };
+    if (await intentar(() => guardarCultivo(uid, id, datos))) navigation.goBack(); else setGuardando(false);
   };
 
   return (
-    <PantallaFormulario>
-
-        <CameraButton
-          currentPhoto={form.imagen}
-          onPhotoSelected={set('imagen')}
-          label="Foto del cultivo"
-        />
-
-        <SelectField
-          label="Tipo de cultivo *"
-          value={form.tipo}
-          options={TIPOS.map(t => ({ value: t, label: t }))}
-          onSelect={set('tipo')}
-        />
-
-        <Input label="Nombre / Lote *" value={form.nombre} onChangeText={set('nombre')}
-          placeholder="Ej: Maíz Amarillo Lote 1" />
-
-        <DateField label="Fecha de siembra *" value={form.fecha_siembra} onChange={set('fecha_siembra')} />
-
-        <View style={styles.row}>
-          <Input label="Área" value={form.area} onChangeText={set('area')}
-            placeholder="2.5" keyboardType="decimal-pad" style={{ flex: 1 }} />
-          <SelectField label="Unidad" value={form.unidad} options={UNIDADES} onSelect={set('unidad')} style={{ flex: 1, marginLeft: 8 }} />
-        </View>
-
-        <SelectField label="Estado" value={form.estado} options={ESTADOS} onSelect={set('estado')} />
-
-        <Input label="Notas" value={form.notas} onChangeText={set('notas')}
-          placeholder="Observaciones del cultivo..." multiline numberOfLines={3} />
-
-        <Button title={saving ? 'Guardando...' : 'Guardar cultivo'} onPress={handleSave}
-          loading={saving} icon="checkmark-circle" style={{ marginTop: Spacing.lg }} />
+    <PantallaFormulario pie={<Button title="Guardar" loading={guardando} onPress={guardar} style={{ flex: 1 }} />}>
+      <Opciones label="¿Qué sembraste?" value={form.tipo} onChange={set('tipo')} visibles={6} opciones={tipos.map(t => ({ value: t, label: t, icono: iconoCultivo(t) }))} />
+      <Input label="Nombre o lote" value={form.nombre} onChangeText={set('nombre')} placeholder={form.tipo ? `Ej: ${form.tipo}, lote 1` : 'Ej: Maíz, lote 1'} />
+      <DateField label="¿Cuándo?" value={form.fecha_siembra} onChange={set('fecha_siembra')} />
+      <Pares>
+        <Input label="Área" value={form.area} onChangeText={set('area')} placeholder="2,5" keyboardType="decimal-pad" style={{ flex: 1 }} />
+        <SelectField label="Unidad" value={form.unidad} options={opciones(UNIDAD_AREA)} onSelect={set('unidad')} style={{ flex: 1.4 }} />
+      </Pares>
+      {id && <Chips label="Estado" value={form.estado} onChange={set('estado')} opciones={opciones(ESTADO_CULTIVO)} />}
+      <CameraButton currentPhoto={form.imagen} onPhotoSelected={set('imagen')} label="Foto" />
+      <Input label="Notas" value={form.notas} onChangeText={set('notas')} multiline />
     </PantallaFormulario>
   );
 }
-
-const styles = StyleSheet.create({
-  scroll: { padding: Spacing.base },
-  row: { flexDirection: 'row', alignItems: 'flex-start' },
-});

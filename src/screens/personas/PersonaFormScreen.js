@@ -1,99 +1,69 @@
 // src/screens/personas/PersonaFormScreen.js
-import React, { useState, useEffect } from 'react';
-import { Alert, View } from 'react-native';
-import { dbGet, insertRecord, updateRecord } from '../../database/db';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { Input, Button, SelectField } from '../../components/common';
-import { PantallaFormulario } from '../../components/common/Registro';
+import { Button, Input, SelectField } from '../../components/common';
 import { CameraButton } from '../../components/common/CameraModal';
 import { DateField } from '../../components/common/DateField';
-import { Spacing } from '../../utils/theme';
-import { nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
+import { Pares } from '../../components/common/Detalle';
+import { CampoPlata, Chips, MasDetalles, PantallaFormulario } from '../../components/common/Registro';
+import { CONTRATO, TIPO_PERSONA, opciones } from '../../datos/catalogos';
+import { guardarPersona, leerPersona } from '../../datos/personas';
+import { useFormulario } from '../../hooks/useFormulario';
+import { faltaDato, intentar } from '../../utils/avisos';
+import { numeroATexto, parseNumero } from '../../utils/numeros';
 
-const TIPOS = [
-  { value: 'trabajador', label: 'Trabajador' }, { value: 'proveedor', label: 'Proveedor' },
-  { value: 'comprador', label: 'Comprador' }, { value: 'vecino', label: 'Vecino' },
-  { value: 'familiar', label: 'Familiar' }, { value: 'contacto', label: 'Contacto' },
-  { value: 'otro', label: 'Otro' },
-];
-const CONTRATOS = [
-  { value: null, label: 'Sin contrato' }, { value: 'jornal', label: 'Jornal' },
-  { value: 'mensual', label: 'Mensual' }, { value: 'destajo', label: 'Destajo' },
-  { value: 'temporal', label: 'Temporal' }, { value: 'otro', label: 'Otro' },
-];
+const TEXTOS = ['nombre', 'telefono', 'email', 'documento', 'direccion', 'cargo', 'fecha_ingreso', 'labores', 'notas'];
+const VACIO = { tipo: 'trabajador', ...Object.fromEntries(TEXTOS.map(t => [t, ''])), foto: null, tipo_contrato: null, valor_jornal: '', valor_mensual: '' };
 
 export default function PersonaFormScreen({ navigation, route }) {
-  const { usuario } = useAuth();
-  
-  const editId = route.params?.id;
-  const [form, setForm] = useState({
-    tipo: 'contacto', nombre: '', telefono: '', email: '',
-    documento: '', direccion: '', foto: null, cargo: '',
-    tipo_contrato: null, valor_jornal: '', valor_mensual: '',
-    fecha_ingreso: '', labores: '', notas: '', activo: 1,
-  });
-  const [saving, setSaving] = useState(false);
-  const set = (k) => (v) => setForm(f => ({ ...f, [k]: v }));
+  const { usuario: { id: uid } } = useAuth();
+  const id = route.params?.id;
+  const { form, set, reiniciar } = useFormulario(VACIO);
+  const [guardando, setGuardando] = useState(false);
+  const trabaja = form.tipo === 'trabajador';
 
   useEffect(() => {
-    if (editId) dbGet('SELECT * FROM personas WHERE id=?', [editId]).then(p => {
-      if (p) setForm({
-        tipo: p.tipo || 'contacto', nombre: p.nombre || '', telefono: p.telefono || '',
-        email: p.email || '', documento: p.documento || '', direccion: p.direccion || '',
-        foto: p.foto || null, cargo: p.cargo || '', tipo_contrato: p.tipo_contrato || null,
-        valor_jornal: p.valor_jornal ? numeroATexto(p.valor_jornal) : '',
-        valor_mensual: p.valor_mensual ? numeroATexto(p.valor_mensual) : '',
-        fecha_ingreso: p.fecha_ingreso || '', labores: p.labores || '',
-        notas: p.notas || '', activo: p.activo ?? 1,
-      });
-    });
-  }, [editId]);
+    if (id) leerPersona(id).then(p => p && reiniciar({
+      ...Object.fromEntries(Object.keys(VACIO).map(k => [k, p[k] ?? VACIO[k]])), valor_jornal: numeroATexto(p.valor_jornal), valor_mensual: numeroATexto(p.valor_mensual),
+    })).catch(e => console.warn('[persona]', e.message));
+  }, [id, reiniciar]);
 
-  const handleSave = async () => {
-    if (!form.nombre.trim()) { Alert.alert('Requerido', 'El nombre es requerido.'); return; }
-    setSaving(true);
-    try {
-      const data = {
-        tipo: form.tipo, nombre: form.nombre.trim(), telefono: form.telefono.trim() || null,
-        email: form.email.trim() || null, documento: form.documento.trim() || null,
-        direccion: form.direccion.trim() || null, foto: form.foto, cargo: form.cargo.trim() || null,
-        tipo_contrato: form.tipo_contrato || null,
-        valor_jornal: form.valor_jornal ? parseNumero(form.valor_jornal) : null,
-        valor_mensual: form.valor_mensual ? parseNumero(form.valor_mensual) : null,
-        fecha_ingreso: form.fecha_ingreso || null,
-        labores: form.labores.trim() || null, notas: form.notas.trim() || null,
-        activo: form.activo, actualizado_en: nowISO(),
-      };
-      if (editId) await updateRecord('personas', editId, data);
-      else await insertRecord('personas', { ...data, usuario_id: usuario.id, creado_en: nowISO() });
-      navigation.goBack();
-    } catch { Alert.alert('Error', 'No se pudo guardar.'); }
-    finally { setSaving(false); }
+  const guardar = async () => {
+    if (!form.nombre.trim()) return faltaDato('Falta el nombre', 'Escribe cómo se llama.');
+    setGuardando(true);
+    const datos = {
+      ...Object.fromEntries(TEXTOS.map(t => [t, form[t].trim() || null])), tipo: form.tipo, foto: form.foto, tipo_contrato: form.tipo_contrato,
+      valor_jornal: parseNumero(form.valor_jornal), valor_mensual: parseNumero(form.valor_mensual),
+    };
+    if (await intentar(() => guardarPersona(uid, id, datos))) navigation.goBack(); else setGuardando(false);
   };
 
   return (
-    <PantallaFormulario>
-        <CameraButton currentPhoto={form.foto} onPhotoSelected={set('foto')} label="Foto de la persona" />
-        <SelectField label="Tipo *" value={form.tipo} options={TIPOS} onSelect={set('tipo')} />
-        <Input label="Nombre completo *" value={form.nombre} onChangeText={set('nombre')} placeholder="Juan García" />
-        <Input label="Teléfono" value={form.telefono} onChangeText={set('telefono')} keyboardType="phone-pad" placeholder="3001234567" />
-        <Input label="Email" value={form.email} onChangeText={set('email')} keyboardType="email-address" placeholder="correo@ejemplo.com" />
-        <Input label="Documento (CC/NIT)" value={form.documento} onChangeText={set('documento')} keyboardType="numeric" />
-        <Input label="Dirección" value={form.direccion} onChangeText={set('direccion')} placeholder="Vereda El Progreso" />
-        {form.tipo === 'trabajador' && (
+    <PantallaFormulario pie={<Button title="Guardar" loading={guardando} onPress={guardar} style={{ flex: 1 }} />}>
+      <Input label="Nombre" value={form.nombre} onChangeText={set('nombre')} />
+      <Input label="Teléfono" value={form.telefono} onChangeText={set('telefono')} keyboardType="phone-pad" placeholder="300 123 4567" />
+      <Chips label="¿Quién es?" value={form.tipo} onChange={set('tipo')} opciones={opciones(TIPO_PERSONA)} />
+      {trabaja && (
+        <Pares>
+          <Input label="Cargo" value={form.cargo} onChangeText={set('cargo')} placeholder="Ej: Ordeñador" style={{ flex: 1 }} />
+          <CampoPlata label="Jornal" value={form.valor_jornal} onChange={set('valor_jornal')} placeholder="60.000" style={{ flex: 1 }} />
+        </Pares>
+      )}
+      <CameraButton currentPhoto={form.foto} onPhotoSelected={set('foto')} label="Foto" />
+      <MasDetalles abierto={Boolean(id)}>
+        {trabaja && (
           <>
-            <Input label="Cargo" value={form.cargo} onChangeText={set('cargo')} placeholder="Jornalero, Ordeñador..." />
-            <SelectField label="Tipo de contrato" value={form.tipo_contrato} options={CONTRATOS} onSelect={set('tipo_contrato')} />
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Input label="Valor jornal ($)" value={form.valor_jornal} onChangeText={set('valor_jornal')} keyboardType="decimal-pad" style={{ flex: 1 }} />
-              <Input label="Salario mensual ($)" value={form.valor_mensual} onChangeText={set('valor_mensual')} keyboardType="decimal-pad" style={{ flex: 1 }} />
-            </View>
-            <DateField label="Fecha de ingreso" value={form.fecha_ingreso} onChange={set('fecha_ingreso')} opcional />
-            <Input label="Labores que realiza" value={form.labores} onChangeText={set('labores')} placeholder="Siembra, fumigación, ordeño..." />
+            <SelectField label="Contrato" value={form.tipo_contrato} options={CONTRATO} onSelect={set('tipo_contrato')} />
+            <CampoPlata label="Sueldo al mes" value={form.valor_mensual} onChange={set('valor_mensual')} />
+            <DateField label="¿Cuándo entró?" value={form.fecha_ingreso} onChange={set('fecha_ingreso')} opcional />
+            <Input label="Labores" value={form.labores} onChangeText={set('labores')} placeholder="Siembra, ordeño, cercas" />
           </>
         )}
-        <Input label="Notas" value={form.notas} onChangeText={set('notas')} multiline numberOfLines={3} placeholder="Observaciones..." />
-        <Button title={saving ? 'Guardando...' : 'Guardar persona'} onPress={handleSave} loading={saving} icon="checkmark-circle" style={{ marginTop: Spacing.lg }} />
+        <Input label="Documento" value={form.documento} onChangeText={set('documento')} keyboardType="number-pad" />
+        <Input label="Correo" value={form.email} onChangeText={set('email')} keyboardType="email-address" />
+        <Input label="Dirección" value={form.direccion} onChangeText={set('direccion')} />
+        <Input label="Notas" value={form.notas} onChangeText={set('notas')} multiline />
+      </MasDetalles>
     </PantallaFormulario>
   );
 }

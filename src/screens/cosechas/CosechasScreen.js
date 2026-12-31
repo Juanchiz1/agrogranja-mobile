@@ -1,82 +1,25 @@
 // src/screens/cosechas/CosechasScreen.js
-import React, { useState, useCallback } from 'react';
-import { View, Text, FlatList, StyleSheet, TouchableOpacity, Image } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import { Ionicons } from '@expo/vector-icons';
-import { dbQuery } from '../../database/db';
+import React, { useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { EmptyState } from '../../components/common';
 import { FinanzasTabs } from '../../components/common/FinanzasTabs';
-import { IconoCaja, iconoCultivo } from '../../components/common/Icono';
-import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
-import { formatCurrency, formatDate, formatNumber, destinoCosechaLabel } from '../../utils/helpers';
-
-const CAL_COLORS = { excelente: Colors.success, buena: Colors.info, regular: Colors.warning, mala: Colors.danger };
+import { iconoCultivo } from '../../components/common/Icono';
+import { PantallaLista, Tarjeta } from '../../components/common/Lista';
+import { DESTINO_COSECHA } from '../../datos/catalogos';
+import { listarCosechas } from '../../datos/cultivos';
+import { useDatos } from '../../hooks/useDatos';
+import { fechaCercana } from '../../utils/fechas';
+import { conUnidad, formatCurrency } from '../../utils/numeros';
 
 export default function CosechasScreen({ navigation }) {
-  const { usuario } = useAuth();
-  const [cosechas, setCosechas] = useState([]);
-
-  useFocusEffect(useCallback(() => {
-    if (!usuario) return;
-    dbQuery('SELECT * FROM cosechas WHERE usuario_id=? ORDER BY fecha_cosecha DESC', [usuario.id])
-      .then(setCosechas).catch(() => setCosechas([]));
-  }, [usuario]));
-
-  const renderItem = ({ item }) => {
-    const cc = CAL_COLORS[item.calidad] || Colors.info;
-    return (
-      <TouchableOpacity style={styles.card}
-        onPress={() => navigation.navigate('CosechaForm', { cosecha: item })} activeOpacity={0.8}>
-        {item.foto ? (
-          <Image source={{ uri: item.foto }} style={styles.foto} />
-        ) : (
-          <IconoCaja name={iconoCultivo(item.producto)} size={48} style={{ margin: Spacing.md, marginRight: 0 }} />
-        )}
-        <View style={styles.body}>
-          <Text style={styles.producto} numberOfLines={1}>{item.producto}</Text>
-          <Text style={styles.meta}>{formatNumber(item.cantidad)} {item.unidad} · {formatDate(item.fecha_cosecha)}</Text>
-          {(item.destino || item.comprador) ? <Text style={styles.sub}>{[destinoCosechaLabel[item.destino] || item.destino, item.comprador].filter(Boolean).join(' · ')}</Text> : null}
-          {item.valor_estimado ? <Text style={styles.valor}>{formatCurrency(item.valor_estimado)}</Text> : null}
-        </View>
-        <View style={styles.right}>
-          <View style={[styles.calBadge, { backgroundColor: cc + '20' }]}>
-            <Text style={[styles.calTxt, { color: cc }]}>{item.calidad}</Text>
-          </View>
-        </View>
-      </TouchableOpacity>
-    );
-  };
-
+  const { usuario: { id: uid } } = useAuth();
+  const [cosechas] = useDatos(useCallback(() => listarCosechas(uid), [uid]));
   return (
-    <View style={styles.container}>
-      <FinanzasTabs />
-      <FlatList data={cosechas} keyExtractor={i => String(i.id)} renderItem={renderItem}
-        contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}
-        ListEmptyComponent={<EmptyState icon="leaf-outline" title="Sin cosechas"
-          subtitle="Registra tu primera cosecha."
-          action={() => navigation.navigate('CosechaForm')} actionLabel="Nueva cosecha" />}
-      />
-      <TouchableOpacity style={styles.fab} onPress={() => navigation.navigate('CosechaForm')}>
-        <Ionicons name="add" size={28} color={Colors.white} />
-      </TouchableOpacity>
-    </View>
+    <PantallaLista items={cosechas} arriba={<FinanzasTabs />} agregar={{ label: 'Registrar cosecha', onPress: () => navigation.navigate('CosechaForm') }}
+      tarjeta={c => (
+        <Tarjeta foto={c.foto} icono={iconoCultivo(c.producto)} titulo={c.producto} detalle={`${conUnidad(c.cantidad, c.unidad)} · ${fechaCercana(c.fecha_cosecha)}`}
+          nota={[DESTINO_COSECHA[c.destino], c.comprador].filter(Boolean).join(' · ')} valor={c.valor_estimado ? formatCurrency(c.valor_estimado) : null} onPress={() => navigation.navigate('CosechaForm', { cosecha: c })} />
+      )}
+      vacio={<EmptyState title="Aún no hay cosechas" subtitle="Anota lo que recoges. Si lo vendes, el ingreso queda de una vez." actionLabel="Registrar cosecha" action={() => navigation.navigate('CosechaForm')} />} />
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
-  list: { padding: Spacing.base, paddingBottom: 100 },
-  card: { flexDirection: 'row', backgroundColor: Colors.surface, borderRadius: BorderRadius.lg, marginBottom: Spacing.md, overflow: 'hidden', ...Shadows.small },
-  foto: { width: 72, height: 80, backgroundColor: Colors.borderLight },
-  accent: { width: 5 },
-  body: { flex: 1, padding: Spacing.md },
-  producto: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
-  meta: { fontSize: 13, color: Colors.textMuted, marginTop: 3 },
-  sub: { fontSize: 13, color: Colors.textSecondary, marginTop: 2 },
-  valor: { fontSize: 15, fontWeight: '800', color: Colors.textPrimary, marginTop: 4 },
-  right: { padding: Spacing.md, alignItems: 'flex-end', justifyContent: 'center' },
-  calBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
-  calTxt: { fontSize: 11, fontWeight: '700', textTransform: 'capitalize' },
-  fab: { position: 'absolute', right: Spacing.base, bottom: Spacing.xl, width: 56, height: 56, borderRadius: 28, backgroundColor: Colors.secondary, alignItems: 'center', justifyContent: 'center', ...Shadows.large },
-});

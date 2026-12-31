@@ -1,16 +1,19 @@
 // src/screens/clima/LluviaLunaScreen.js
-import React, { useCallback, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useCallback } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { useFocusEffect } from '@react-navigation/native';
-import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
-import { dbQuery, deleteRecord, insertRecord } from '../../database/db';
 import { Button, Input } from '../../components/common';
+import { Fila, Registros } from '../../components/common/Detalle';
 import { FechaRapida } from '../../components/common/Registro';
-import { BorderRadius, Colors, Shadows, Spacing } from '../../utils/theme';
+import { borrarLluvia, listarLluvias, registrarLluvia } from '../../datos/finca';
+import { useDatos } from '../../hooks/useDatos';
+import { useFormulario } from '../../hooks/useFormulario';
+import { confirmar, faltaDato, intentar } from '../../utils/avisos';
+import { fechaCercana, nombreMes, primerDiaDelMes, todayISO } from '../../utils/fechas';
 import { costumbreLunar, lunaDe, proximasFases } from '../../utils/luna';
-import { fechaCercana, formatNumber, nombreMes, nowISO, parseNumero, primerDiaDelMes, todayISO } from '../../utils/helpers';
+import { formatNumber, parseNumero } from '../../utils/numeros';
+import { BorderRadius, Colors, Shadows, Spacing } from '../../utils/theme';
 
 const MESES = 6;
 
@@ -30,29 +33,28 @@ const DibujoLuna = ({ iluminada, creciente, size = 84 }) => {
 
 const diaMes = (d) => `${d.getDate()} de ${nombreMes(`2000-${String(d.getMonth() + 1).padStart(2, '0')}`)}`;
 
-export default function LluviaLunaScreen() {
-  const { usuario } = useAuth();
-  const [lluvias, setLluvias] = useState([]);
-  const [form, setForm] = useState({ mm: '', fecha: todayISO() });
-  const luna = lunaDe();
-  const hoy = todayISO();
-  const inicio = primerDiaDelMes(hoy, -(MESES - 1));
-
-  const cargar = useCallback(() => dbQuery('SELECT * FROM lluvias WHERE usuario_id=? AND fecha>=? ORDER BY fecha DESC, id DESC', [usuario.id, inicio])
-    .then(setLluvias).catch(e => console.warn('[lluvia]', e.message)), [usuario.id, inicio]);
-  useFocusEffect(useCallback(() => { cargar(); }, [cargar]));
-
+const FormLluvia = ({ uid, onListo }) => {
+  const { form, set } = useFormulario({ mm: '', fecha: todayISO() });
   const guardar = async () => {
     const mm = parseNumero(form.mm);
-    if (!(mm > 0)) { Alert.alert('Faltan los milímetros', 'Escribe lo que marcó el pluviómetro.'); return; }
-    if (mm > 500) { Alert.alert('Revisa el número', 'Más de 500 mm en un día es muy raro.'); return; }
-    await insertRecord('lluvias', { usuario_id: usuario.id, mm, fecha: form.fecha, creado_en: nowISO() });
-    setForm({ mm: '', fecha: todayISO() });
-    cargar();
+    if (!(mm > 0)) return faltaDato('Faltan los milímetros', 'Escribe lo que marcó el pluviómetro.');
+    if (mm > 500) return faltaDato('Revisa el número', 'Más de 500 mm en un día es muy raro.');
+    return await intentar(() => registrarLluvia(uid, { mm, fecha: form.fecha })) && onListo();
   };
-  const quitar = (l) => Alert.alert('Borrar lluvia', `${formatNumber(l.mm)} mm, ${fechaCercana(l.fecha).toLowerCase()}.`, [
-    { text: 'Cancelar', style: 'cancel' }, { text: 'Borrar', style: 'destructive', onPress: async () => { await deleteRecord('lluvias', l.id); cargar(); } },
-  ]);
+  return (
+    <>
+      <Input label="Milímetros" value={form.mm} onChangeText={set('mm')} keyboardType="decimal-pad" placeholder="Ej: 20" />
+      <FechaRapida value={form.fecha} onChange={set('fecha')} />
+      <Button title="Guardar lluvia" onPress={guardar} />
+    </>
+  );
+};
+
+export default function LluviaLunaScreen() {
+  const { usuario: { id: uid } } = useAuth();
+  const luna = lunaDe();
+  const inicio = primerDiaDelMes(todayISO(), -(MESES - 1));
+  const [lluvias, recargar] = useDatos(useCallback(() => listarLluvias(uid, inicio), [uid, inicio]), []);
 
   const meses = Array.from({ length: MESES }, (_, i) => {
     const mes = primerDiaDelMes(inicio, i).slice(0, 7);
@@ -80,32 +82,21 @@ export default function LluviaLunaScreen() {
       </View>
       <Text style={styles.nota}>Son costumbres del campo. Guíate también por el agrónomo y el estado del tiempo.</Text>
 
-      <Text style={styles.titulo}>Anotar lluvia</Text>
-      <View style={styles.tarjeta}>
-        <Input label="Milímetros" value={form.mm} onChangeText={mm => setForm(f => ({ ...f, mm }))} keyboardType="decimal-pad" placeholder="Ej: 20" />
-        <FechaRapida value={form.fecha} onChange={fecha => setForm(f => ({ ...f, fecha }))} />
-        <Button title="Guardar lluvia" onPress={guardar} />
+      <View style={{ marginTop: Spacing.xl }}>
+        <Registros titulo="Lluvias" vacio="Anota lo que marque el pluviómetro para ver cuánto llueve cada mes." items={lluvias.slice(0, 10)} formulario={(cerrar) => <FormLluvia uid={uid} onListo={() => { cerrar(); recargar(); }} />}>
+          {l => <Fila icono="lluvia" titulo={fechaCercana(l.fecha)} valor={`${formatNumber(l.mm, 1)} mm`}
+            onBorrar={() => confirmar('Borrar lluvia', `${formatNumber(l.mm)} mm, ${fechaCercana(l.fecha).toLowerCase()}.`, 'Borrar', async () => { await borrarLluvia(l.id); recargar(); })} />}
+        </Registros>
       </View>
-
       {lluvias.length > 0 && (
         <>
-          <Text style={styles.titulo}>Lluvia por mes</Text>
-          <View style={[styles.tarjeta, styles.barras]}>
+          <Text style={styles.titulo}>Lluvia por mes, en milímetros</Text>
+          <View style={styles.barras}>
             {meses.map(m => (
               <View key={m.mes} style={styles.columna}>
                 <Text style={styles.barraVal}>{m.total ? formatNumber(m.total, 0) : ''}</Text>
                 <View style={[styles.barra, { height: Math.max(2, (m.total / maximo) * 100) }]} />
                 <Text style={styles.barraMes}>{nombreMes(m.mes).slice(0, 3)}</Text>
-              </View>
-            ))}
-          </View>
-          <Text style={styles.titulo}>Últimas lluvias</Text>
-          <View style={[styles.tarjeta, { paddingVertical: 0 }]}>
-            {lluvias.slice(0, 10).map((l, i) => (
-              <View key={l.id} style={[styles.fila, i > 0 && styles.borde]}>
-                <Text style={styles.filaFecha}>{fechaCercana(l.fecha)}</Text>
-                <Text style={styles.filaMm}>{formatNumber(l.mm, 1)} mm</Text>
-                <TouchableOpacity onPress={() => quitar(l)} style={styles.quitar} accessibilityLabel="Borrar lluvia"><Ionicons name="trash-outline" size={19} color={Colors.danger} /></TouchableOpacity>
               </View>
             ))}
           </View>
@@ -127,15 +118,9 @@ const styles = StyleSheet.create({
   faseFecha: { fontSize: 13, color: Colors.textMuted },
   nota: { fontSize: 13, lineHeight: 19, color: Colors.textMuted, marginTop: Spacing.sm },
   titulo: { fontSize: 17, fontWeight: '700', color: Colors.textPrimary, marginTop: Spacing.xl, marginBottom: Spacing.sm },
-  tarjeta: { padding: Spacing.base, backgroundColor: Colors.surface, borderRadius: BorderRadius.lg, ...Shadows.small },
-  barras: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
+  barras: { flexDirection: 'row', alignItems: 'flex-end', gap: 10, padding: Spacing.base, backgroundColor: Colors.surface, borderRadius: BorderRadius.lg, ...Shadows.small },
   columna: { flex: 1, alignItems: 'center' },
   barra: { alignSelf: 'stretch', maxWidth: 40, borderTopLeftRadius: 5, borderTopRightRadius: 5, backgroundColor: '#3B7EA1' },
   barraVal: { fontSize: 13, fontWeight: '700', color: Colors.textPrimary, marginBottom: 4 },
   barraMes: { fontSize: 13, color: Colors.textMuted, marginTop: 6 },
-  fila: { flexDirection: 'row', alignItems: 'center', minHeight: 50 },
-  borde: { borderTopWidth: 1, borderTopColor: Colors.borderLight },
-  filaFecha: { flex: 1, fontSize: 15, color: Colors.textPrimary },
-  filaMm: { fontSize: 15, fontWeight: '700', color: Colors.textPrimary },
-  quitar: { width: 44, height: 44, alignItems: 'flex-end', justifyContent: 'center' },
 });
