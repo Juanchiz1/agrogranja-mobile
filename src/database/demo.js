@@ -1,0 +1,132 @@
+// src/database/demo.js
+// Finca de ejemplo. Se crea solo si la persona la pide y se puede borrar completa.
+import { dbGet, insertRecord, enTransaccion } from './db';
+import { sumarDias, todayISO } from '../utils/helpers';
+
+const dia = (n) => sumarDias(todayISO(), n);
+
+export const crearFincaDemo = async () => {
+  const existente = await dbGet('SELECT id FROM usuarios WHERE es_demo = 1');
+  if (existente) return existente.id;
+
+  let uid;
+  await enTransaccion(async () => {
+    uid = await insertRecord('usuarios', {
+      nombre: 'Productor de ejemplo', nombre_finca: 'Finca El Progreso', departamento: 'Córdoba', municipio: 'Montería',
+      tipo_produccion: 'Agrícola y ganadera', hectareas_total: 5.5, es_demo: 1, onboarding_completado: 1,
+    });
+    const crear = (tabla, datos) => insertRecord(tabla, { usuario_id: uid, ...datos });
+    const varios = async (tabla, columnas, filas) => {
+      const ids = [];
+      for (const fila of filas) {
+        ids.push(await crear(tabla, Object.fromEntries(columnas.map((c, i) => [c, fila[i]]))));
+      }
+      return ids;
+    };
+
+    await varios('usuario_lineas', ['linea_codigo', 'cantidad_aprox'], [['cultivos', 5], ['bovino', 3], ['avicola', 24], ['porcino', 2]]);
+
+    const [maiz, yuca, platano, , cebolla] = await varios('cultivos', ['tipo', 'nombre', 'fecha_siembra', 'area', 'unidad', 'estado', 'notas'], [
+      ['Maíz', 'Maíz amarillo, lote 1', dia(-48), 2, 'hectareas', 'activo', 'Sembrado en temporada de lluvias'],
+      ['Yuca', 'Yuca, lote 2', dia(-120), 1.5, 'hectareas', 'activo', 'Variedad criolla'],
+      ['Plátano', 'Plátano dominico, lote 3', dia(-300), 1, 'hectareas', 'activo', null],
+      ['Arroz', 'Arroz de cañuelar', dia(-27), 1, 'hectareas', 'activo', 'Cuidar de los pájaros'],
+      ['Cebolla', 'Cebolla de la huerta', dia(-95), 200, 'metros2', 'cosechado', null],
+    ]);
+
+    const [flor, , , ponedoras, cerda] = await varios('animales',
+      ['especie', 'nombre_lote', 'cantidad', 'fecha_ingreso', 'peso_promedio', 'unidad_peso', 'ubicacion', 'etapa_vida', 'produccion', 'favorito'], [
+        ['Ganado bovino', 'Flor del Campo', 1, dia(-700), 410, 'kg', 'Potrero 1', 'adulto', 'Leche', 1],
+        ['Ganado bovino', 'Lucero', 1, dia(-500), 385, 'kg', 'Potrero 1', 'adulto', 'Leche', 0],
+        ['Ganado bovino', 'Canela', 1, dia(-160), 120, 'kg', 'Potrero 2', 'juvenil', 'Cría', 0],
+        ['Gallinas', 'Ponedoras', 24, dia(-210), 2, 'kg', 'Gallinero', 'adulto', 'Huevos', 0],
+        ['Cerdos', 'Pancha', 1, dia(-420), 160, 'kg', 'Corral', 'adulto', 'Cría', 0],
+      ]);
+
+    await varios('gastos', ['categoria', 'descripcion', 'valor', 'fecha', 'proveedor', 'cultivo_id', 'animal_id'], [
+      ['Alimento animal', 'Concentrado para ponedoras', 145000, dia(-2), 'AgroVeterinaria El Campo', null, ponedoras],
+      ['Transporte', 'Flete a la plaza', 60000, dia(-5), null, null, null],
+      ['Fertilizantes', 'Urea, 2 bultos', 236000, dia(-9), 'Fertilizantes del Sinú', maiz, null],
+      ['Veterinario', 'Visita y vacunas', 80000, dia(-16), null, null, flor],
+      ['Mano de obra', 'Limpieza de lotes', 200000, dia(-21), null, yuca, null],
+      ['Semillas', 'Semilla de maíz híbrido', 185000, dia(-47), 'AgroSemillas', maiz, null],
+      ['Alimento animal', 'Concentrado y sal', 190000, dia(-38), 'AgroVeterinaria El Campo', null, null],
+      ['Mano de obra', 'Jornales de siembra', 300000, dia(-46), null, maiz, null],
+      ['Plaguicidas', 'Herbicida', 65000, dia(-66), null, yuca, null],
+      ['Alimento animal', 'Concentrado', 175000, dia(-72), null, null, null],
+      ['Servicios', 'Energía y agua', 88000, dia(-80), null, null, null],
+      ['Mano de obra', 'Arreglo de cercas', 260000, dia(-101), null, null, null],
+      ['Fertilizantes', 'Abono orgánico', 120000, dia(-108), null, platano, null],
+      ['Alimento animal', 'Concentrado', 168000, dia(-131), null, null, null],
+      ['Herramientas', 'Machetes y limas', 74000, dia(-139), null, null, null],
+      ['Mano de obra', 'Siembra de yuca', 280000, dia(-119), null, yuca, null],
+    ]);
+    await varios('ingresos', ['tipo', 'descripcion', 'valor_total', 'cantidad', 'unidad', 'fecha', 'comprador', 'cultivo_id', 'animal_id'], [
+      ['produccion_animal', 'Leche de la semana', 224000, 112, 'litros', dia(-1), 'Quesera La Fe', null, flor],
+      ['cosecha_propia', 'Plátano dominico', 420000, 350, 'kg', dia(-6), 'Tienda Don Rubén', platano, null],
+      ['produccion_animal', 'Huevos, 12 cubetas', 192000, 12, 'cubetas', dia(-12), 'Doña Liliana', null, ponedoras],
+      ['produccion_animal', 'Leche de la quincena', 410000, 205, 'litros', dia(-19), 'Quesera La Fe', null, flor],
+      ['cosecha_propia', 'Cebolla', 427500, 30, 'bultos', dia(-34), 'Plaza de mercado', cebolla, null],
+      ['produccion_animal', 'Leche del mes', 690000, 345, 'litros', dia(-41), 'Quesera La Fe', null, flor],
+      ['animal', 'Venta de 4 lechones', 720000, 4, 'unidades', dia(-68), 'Carlos Pérez', null, cerda],
+      ['produccion_animal', 'Leche del mes', 640000, 320, 'litros', dia(-75), 'Quesera La Fe', null, flor],
+      ['cosecha_propia', 'Plátano dominico', 600000, 500, 'kg', dia(-104), 'Comerciante local', platano, null],
+      ['produccion_animal', 'Leche del mes', 580000, 290, 'litros', dia(-112), 'Quesera La Fe', null, flor],
+      ['produccion_animal', 'Leche del mes', 560000, 280, 'litros', dia(-136), 'Quesera La Fe', null, flor],
+    ]);
+    await varios('cosechas', ['cultivo_id', 'producto', 'cantidad', 'unidad', 'precio_unitario', 'valor_estimado', 'fecha_cosecha', 'calidad', 'destino', 'comprador', 'ingreso_creado'], [
+      [platano, 'Plátano dominico', 350, 'kg', 1200, 420000, dia(-6), 'buena', 'venta', 'Tienda Don Rubén', 1],
+      [cebolla, 'Cebolla', 30, 'bultos', 14250, 427500, dia(-34), 'buena', 'plaza_mercado', null, 1],
+    ]);
+
+    await varios('inventario', ['nombre', 'categoria', 'cantidad_actual', 'stock_minimo', 'unidad', 'precio_unitario', 'proveedor', 'uso_principal'], [
+      ['Semilla de maíz híbrido', 'Semillas', 40, 10, 'kg', 8500, 'AgroSemillas', 'cultivo'],
+      ['Urea', 'Fertilizantes', 150, 50, 'kg', 2360, 'Fertilizantes del Sinú', 'cultivo'],
+      ['Herbicida', 'Plaguicidas', 2, 4, 'litros', 38000, 'Agroproveedora', 'cultivo'],
+      ['Vacuna fiebre aftosa', 'Medicamentos veterinarios', 12, 5, 'dosis', 2500, 'Veterinaria Central', 'animal'],
+      ['Fumigadora de espalda', 'Herramientas', 1, 0, 'unidades', 185000, null, 'cultivo'],
+    ]);
+    await varios('tareas', ['titulo', 'tipo', 'fecha', 'hora', 'prioridad', 'responsable', 'completada', 'cultivo_id', 'animal_id'], [
+      ['Alimentar gallinas', 'otro', dia(0), '06:30', 'alta', 'José Manuel', 0, null, ponedoras],
+      ['Riego del maíz', 'riego', dia(0), '16:00', 'media', null, 0, maiz, null],
+      ['Fertilizar la yuca', 'fertilizacion', dia(-1), null, 'media', null, 0, yuca, null],
+      ['Vacunar el ganado', 'vacunacion', dia(3), '08:00', 'alta', null, 0, null, flor],
+      ['Limpiar canales', 'otro', dia(-8), null, 'baja', null, 1, null, null],
+    ]);
+
+    const [jose] = await varios('personas', ['tipo', 'nombre', 'telefono', 'direccion', 'cargo', 'valor_jornal'], [
+      ['trabajador', 'José Manuel', '3000000001', 'Las Flores', 'Oficios varios', 60000],
+      ['comprador', 'Carlos Pérez', '3000000002', 'Las Flores', null, null],
+      ['proveedor', 'AgroVeterinaria El Campo', '3000000003', 'Montería', null, null],
+    ]);
+    await crear('persona_labores', { persona_id: jose, descripcion: 'Limpieza del lote de yuca', fecha: dia(-21), horas: 8, valor_dia: 60000, total_pagar: 60000 });
+
+    for (let d = 13; d >= 1; d--) {
+      const base = [8.4, 8.9, 8.1, 9.2, 9.6, 9.0, 8.7][d % 7];
+      await crear('animal_ordenos', { animal_id: flor, litros: base, sesion: 'am', fecha: dia(-d) });
+      await crear('animal_ordenos', { animal_id: flor, litros: Math.round((base - 2.3) * 10) / 10, sesion: 'pm', fecha: dia(-d) });
+      const huevos = [19, 21, 20, 22, 18, 21, 20][d % 7];
+      await crear('avicola_postura', {
+        animal_id: ponedoras, fecha: dia(-d), huevos_total: huevos, huevos_rotos: d % 5 === 0 ? 1 : 0,
+        aves_presentes: 24, porcentaje_postura: Math.round(huevos / 24 * 1000) / 10, alimento_kg: 2.6,
+      });
+    }
+    await varios('animal_pesos', ['animal_id', 'peso', 'fecha'], [[flor, 392, dia(-120)], [flor, 401, dia(-60)], [flor, 410, dia(-10)]]);
+    await crear('animal_reproduccion', { animal_id: flor, fecha_servicio: dia(-265), resultado_diagnostico: 'positivo', fecha_probable_parto: dia(18) });
+    await crear('porcicola_camadas', {
+      cerda_id: cerda, numero_camada: 1, fecha_servicio: dia(-230), fecha_probable_parto: dia(-116), fecha_parto_real: dia(-115),
+      lechones_nacidos_vivos: 9, lechones_nacidos_muertos: 1,
+    });
+    await varios('cultivo_eventos', ['cultivo_id', 'tipo', 'titulo', 'descripcion', 'fecha'], [
+      [maiz, 'fertilizacion', 'Aplicación de urea', '50 kg por hectárea', dia(-9)],
+      [maiz, 'plaga', 'Gusano cogollero', 'Pocas plantas en el lado norte', dia(-14)],
+      [yuca, 'fumigacion', 'Control de hormiga', null, dia(-30)],
+    ]);
+    await varios('animal_eventos', ['animal_id', 'tipo', 'titulo', 'descripcion', 'fecha'], [
+      [flor, 'vacunacion', 'Vacuna contra fiebre aftosa', null, dia(-16)],
+      [flor, 'desparasitacion', 'Desparasitación interna', null, dia(-40)],
+      [ponedoras, 'tratamiento', 'Vitaminas en el agua', 'Tres días seguidos', dia(-16)],
+    ]);
+  });
+  return uid;
+};

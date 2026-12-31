@@ -1,102 +1,59 @@
+// App.js
 import React, { useEffect, useState } from 'react';
-import { View, ActivityIndicator } from 'react-native';
+import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
-import { SyncProvider } from './src/context/SyncContext';
-import { AuthNavigator } from './src/navigation/AuthNavigator';
+import { BloqueoProvider } from './src/context/BloqueoContext';
 import { AppNavigator } from './src/navigation/AppNavigator';
-import { initDatabase, initDatabaseV2, seedDemoData } from './src/database/db';
+import { initDatabase } from './src/database/db';
+import BienvenidaScreen from './src/screens/bienvenida/BienvenidaScreen';
 import OnboardingScreen from './src/screens/onboarding/OnboardingScreen';
-import DiagnosticoScreen from './src/screens/onboarding/DiagnosticoScreen';
+import { Colors } from './src/utils/theme';
 
-const Spinner = () => (
-  <View style={{ flex: 1, backgroundColor: '#0D3320', alignItems: 'center', justifyContent: 'center' }}>
-    <ActivityIndicator size="large" color="#2ECC71" />
-  </View>
+const Cargando = () => (
+  <View style={styles.centro}><ActivityIndicator size="large" color={Colors.white} /></View>
 );
 
-function RootNavigator() {
-  const { usuario, loading, updateProfile } = useAuth();
-  const [showOnboarding, setShowOnboarding] = useState(false);
-  const [showDiagnostico, setShowDiagnostico] = useState(false);
-
-  useEffect(() => {
-    if (!loading && usuario) {
-      const needsOnboarding = !usuario.onboarding_completado;
-      const needsDiagnostico = usuario.onboarding_completado && !usuario.diagnostico_completado;
-      setShowOnboarding(needsOnboarding);
-      setShowDiagnostico(needsDiagnostico);
-    }
-  }, [loading, usuario?.id, usuario?.onboarding_completado, usuario?.diagnostico_completado]);
-
-  if (loading) return <Spinner />;
-  if (!usuario) return <AuthNavigator />;
-
-  if (showOnboarding) {
-    return (
-      <OnboardingScreen
-        onComplete={async () => {
-          await updateProfile({ onboarding_completado: 1 });
-          setShowOnboarding(false);
-          setShowDiagnostico(true);
-        }}
-        onSkip={async () => {
-          await updateProfile({ onboarding_completado: 1, diagnostico_completado: 1 });
-          setShowOnboarding(false);
-        }}
-      />
-    );
-  }
-
-  if (showDiagnostico) {
-    return (
-      <DiagnosticoScreen
-        onComplete={async () => {
-          await updateProfile({ diagnostico_completado: 1 });
-          setShowDiagnostico(false);
-        }}
-        onSkip={async () => {
-          await updateProfile({ diagnostico_completado: 1 });
-          setShowDiagnostico(false);
-        }}
-      />
-    );
-  }
-
-  return (
-    <SyncProvider>
-      <AppNavigator />
-    </SyncProvider>
-  );
-}
+const Raiz = () => {
+  const { usuario, loading } = useAuth();
+  if (loading) return <Cargando />;
+  if (!usuario) return <BienvenidaScreen />;
+  if (!usuario.onboarding_completado) return <OnboardingScreen />;
+  // La clave reinicia la navegación al cambiar de finca
+  return <NavigationContainer key={usuario.id}><AppNavigator /></NavigationContainer>;
+};
 
 export default function App() {
-  const [dbReady, setDbReady] = useState(false);
+  const [estado, setEstado] = useState('cargando');
 
   useEffect(() => {
-    const setup = async () => {
-      try {
-        await initDatabase();
-        await initDatabaseV2();
-        await seedDemoData();
-      } catch (e) {
-        console.error('[App setup]', e.message);
-      } finally {
-        setDbReady(true);
-      }
-    };
-    setup();
+    initDatabase().then(() => setEstado('lista')).catch(e => {
+      console.error('[base de datos]', e.message);
+      setEstado('error');
+    });
   }, []);
 
-  if (!dbReady) return <Spinner />;
-
   return (
-    <AuthProvider>
-      <NavigationContainer>
-        <StatusBar style="light" />
-        <RootNavigator />
-      </NavigationContainer>
-    </AuthProvider>
+    <SafeAreaProvider>
+      <StatusBar style="light" />
+      {estado === 'cargando' && <Cargando />}
+      {estado === 'error' && (
+        <View style={styles.centro}>
+          <Text style={styles.error}>No pudimos abrir tus datos. Cierra la app y vuelve a abrirla. No la desinstales: se borraría la información.</Text>
+        </View>
+      )}
+      {estado === 'lista' && (
+        <BloqueoProvider>
+          <AuthProvider><Raiz /></AuthProvider>
+        </BloqueoProvider>
+      )}
+    </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  centro: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: Colors.primary },
+  error: { fontSize: 17, lineHeight: 25, textAlign: 'center', color: Colors.white },
+});

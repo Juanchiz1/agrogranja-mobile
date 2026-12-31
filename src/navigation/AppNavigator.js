@@ -2,7 +2,9 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { ConTeclado } from '../components/common/ConTeclado';
 import { Colors } from '../utils/theme';
 
 import DashboardScreen from '../screens/dashboard/DashboardScreen';
@@ -12,9 +14,8 @@ import CultivoFormScreen from '../screens/cultivos/CultivoFormScreen';
 import AnimalesScreen from '../screens/animales/AnimalesScreen';
 import AnimalDetailScreen from '../screens/animales/AnimalDetailScreen';
 import AnimalFormScreen from '../screens/animales/AnimalFormScreen';
-import GastosScreen from '../screens/gastos/GastosScreen';
+import { GastosScreen, IngresosScreen } from '../screens/finanzas/MovimientosScreen';
 import GastoFormScreen from '../screens/gastos/GastoFormScreen';
-import IngresosScreen from '../screens/ingresos/IngresosScreen';
 import IngresoFormScreen from '../screens/ingresos/IngresoFormScreen';
 import CosechasScreen from '../screens/cosechas/CosechasScreen';
 import CosechaFormScreen from '../screens/cosechas/CosechaFormScreen';
@@ -29,7 +30,8 @@ import PersonaFormScreen from '../screens/personas/PersonaFormScreen';
 import ReportesScreen from '../screens/reportes/ReportesScreen';
 import PerfilScreen from '../screens/perfil/PerfilScreen';
 import MasScreen from '../screens/MasScreen';
-import EncuestaScreen from '../screens/encuesta/EncuestaScreen';
+import CopiaScreen from '../screens/ajustes/CopiaScreen';
+import PrivacidadScreen from '../screens/ajustes/PrivacidadScreen';
 import LineasScreen from '../screens/lineas/LineasScreen';
 import BovinoScreen from '../screens/lineas/BovinoScreen';
 import AvicolaScreen from '../screens/lineas/AvicolaScreen';
@@ -50,7 +52,7 @@ const HF = (title) => ({ ...H(title), animation: 'none', headerBackVisible: fals
 
 // ── Inicio ────────────────────────────────────────────────
 const InicioStack = () => (
-  <Stack.Navigator>
+  <Stack.Navigator screenLayout={ConTeclado}>
     <Stack.Screen name="DashboardHome" component={DashboardScreen}
       options={{ headerShown: false }} />
   </Stack.Navigator>
@@ -58,11 +60,11 @@ const InicioStack = () => (
 
 // ── Cultivos (tab dedicado) ───────────────────────────────
 const CultivosStack = () => (
-  <Stack.Navigator>
+  <Stack.Navigator screenLayout={ConTeclado}>
     <Stack.Screen name="CultivosList" component={CultivosScreen}
       options={H('Cultivos')} />
     <Stack.Screen name="CultivoDetail" component={CultivoDetailScreen}
-      options={H('Detalle del cultivo')} />
+      options={H('Cultivo')} />
     <Stack.Screen name="CultivoForm" component={CultivoFormScreen}
       options={({ route }) => H(route.params?.id ? 'Editar cultivo' : 'Nuevo cultivo')} />
   </Stack.Navigator>
@@ -70,11 +72,11 @@ const CultivosStack = () => (
 
 // ── Animales ──────────────────────────────────────────────
 const AnimalesStack = () => (
-  <Stack.Navigator>
+  <Stack.Navigator screenLayout={ConTeclado}>
     <Stack.Screen name="AnimalesList" component={AnimalesScreen}
       options={H('Animales')} />
     <Stack.Screen name="AnimalDetail" component={AnimalDetailScreen}
-      options={H('Detalle del animal')} />
+      options={H('Animal')} />
     <Stack.Screen name="AnimalForm" component={AnimalFormScreen}
       options={({ route }) => H(route.params?.id ? 'Editar animal' : 'Nuevo animal')} />
   </Stack.Navigator>
@@ -82,7 +84,7 @@ const AnimalesStack = () => (
 
 // ── Finanzas ──────────────────────────────────────────────
 const FinanzasStack = () => (
-  <Stack.Navigator>
+  <Stack.Navigator screenLayout={ConTeclado}>
     <Stack.Screen name="Gastos" component={GastosScreen} options={HF('Gastos')} />
     <Stack.Screen name="GastoForm" component={GastoFormScreen}
       options={({ route }) => H(route.params?.gasto ? 'Editar gasto' : 'Nuevo gasto')} />
@@ -98,11 +100,11 @@ const FinanzasStack = () => (
 
 // ── Más (módulos secundarios) ─────────────────────────────
 const MasStack = () => (
-  <Stack.Navigator>
+  <Stack.Navigator screenLayout={ConTeclado}>
     <Stack.Screen name="MasMenu" component={MasScreen} options={H('Más')} />
     {/* Inventario */}
     <Stack.Screen name="Inventario" component={InventarioScreen} options={H('Inventario')} />
-    <Stack.Screen name="InventarioDetail" component={InventarioDetailScreen} options={H('Detalle del producto')} />
+    <Stack.Screen name="InventarioDetail" component={InventarioDetailScreen} options={H('Producto')} />
     <Stack.Screen name="InventarioForm" component={InventarioFormScreen}
       options={({ route }) => H(route.params?.id ? 'Editar producto' : 'Nuevo producto')} />
     {/* Tareas */}
@@ -111,43 +113,39 @@ const MasStack = () => (
       options={({ route }) => H(route.params?.tarea ? 'Editar tarea' : 'Nueva tarea')} />
     {/* Personas */}
     <Stack.Screen name="Personas" component={PersonasScreen} options={H('Personas')} />
-    <Stack.Screen name="PersonaDetail" component={PersonaDetailScreen} options={H('Detalle de la persona')} />
+    <Stack.Screen name="PersonaDetail" component={PersonaDetailScreen} options={H('Persona')} />
     <Stack.Screen name="PersonaForm" component={PersonaFormScreen}
       options={({ route }) => H(route.params?.id ? 'Editar persona' : 'Nueva persona')} />
-    {/* Duplicados para acceso desde Más */}
-    <Stack.Screen name="CosechasMas" component={CosechasScreen} options={H('Cosechas')} />
-    <Stack.Screen name="CosechaFormMas" component={CosechaFormScreen}
-      options={({ route }) => H(route.params?.cosecha ? 'Editar cosecha' : 'Nueva cosecha')} />
-    <Stack.Screen name="IngresosMas" component={IngresosScreen} options={H('Ingresos')} />
-    <Stack.Screen name="IngresoFormMas" component={IngresoFormScreen}
-      options={({ route }) => H(route.params?.ingreso ? 'Editar ingreso' : 'Nuevo ingreso')} />
-    <Stack.Screen name="ReportesMas" component={ReportesScreen} options={H('Reportes')} />
     {/* Líneas productivas */}
-    <Stack.Screen name="LineasMenu" component={LineasScreen} options={H('Mis líneas productivas')} />
-    <Stack.Screen name="LineasBovino" component={BovinoScreen} options={H('Módulo Bovino')} />
-    <Stack.Screen name="LineasAvicola" component={AvicolaScreen} options={H('Módulo Avícola')} />
-    <Stack.Screen name="LineasPorcino" component={PorcicolaScreen} options={H('Módulo Porcícola')} />
-    {/* Perfil y encuesta */}
-    <Stack.Screen name="Perfil" component={PerfilScreen} options={H('Mi perfil')} />
-    <Stack.Screen name="Encuesta" component={EncuestaScreen} options={H('Encuesta de impacto')} />
+    <Stack.Screen name="LineasMenu" component={LineasScreen} options={H('Producción')} />
+    <Stack.Screen name="LineasBovino" component={BovinoScreen} options={H('Ganado y leche')} />
+    <Stack.Screen name="LineasAvicola" component={AvicolaScreen} options={H('Gallinas y huevos')} />
+    <Stack.Screen name="LineasPorcino" component={PorcicolaScreen} options={H('Cerdos y camadas')} />
+    {/* Ajustes */}
+    <Stack.Screen name="Perfil" component={PerfilScreen} options={H('Mi finca')} />
+    <Stack.Screen name="Copia" component={CopiaScreen} options={H('Copia y seguridad')} />
+    <Stack.Screen name="Privacidad" component={PrivacidadScreen} options={H('Privacidad')} />
   </Stack.Navigator>
 );
 
 // ── Tabs principales ──────────────────────────────────────
-export const AppNavigator = () => (
+export const AppNavigator = () => {
+  const { bottom } = useSafeAreaInsets();
+  return (
   <Tab.Navigator
     screenOptions={{
       headerShown: false,
       tabBarStyle: {
         backgroundColor: Colors.white,
         borderTopColor: Colors.borderLight,
-        height: 58,
-        paddingBottom: 8,
-        paddingTop: 4,
+        height: 68 + bottom,
+        paddingTop: 5,
+        paddingBottom: bottom + 6,
       },
+      tabBarHideOnKeyboard: true,
       tabBarActiveTintColor: Colors.secondary,
       tabBarInactiveTintColor: Colors.textMuted,
-      tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+      tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
     }}
   >
     <Tab.Screen name="Inicio" component={InicioStack}
@@ -170,4 +168,5 @@ export const AppNavigator = () => (
       options={{ tabBarLabel: 'Más', tabBarIcon: ({ focused, color }) =>
         <Ionicons name={focused ? 'menu' : 'menu-outline'} size={24} color={color} /> }} />
   </Tab.Navigator>
-);
+  );
+};

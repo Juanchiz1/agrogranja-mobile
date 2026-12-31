@@ -1,87 +1,65 @@
 // src/context/AuthContext.js
-import React, { createContext, useContext, useState, useEffect } from 'react';
+// Finca abierta en este momento. No hay cuentas ni contraseñas: los datos viven en el celular.
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { dbGet, dbRun, insertRecord } from '../database/db';
+import { dbGet, insertRecord, updateRecord } from '../database/db';
+import { borrarFinca } from '../database/respaldo';
+import { crearFincaDemo } from '../database/demo';
+import { limpiarFotosSinUso } from '../utils/archivos';
+import { nowISO } from '../utils/helpers';
 
-const AUTH_KEY = '@agrogranja_session';
+const CLAVE = '@agrogranja_session';
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [usuario, setUsuario] = useState(null);
-  const [loading, setLoading]  = useState(true);
+  const [loading, setLoading] = useState(true);
 
-  // ── Restaurar sesión al abrir la app ───────────────
-  useEffect(() => {
-    const restore = async () => {
-      try {
-        const stored = await AsyncStorage.getItem(AUTH_KEY);
-        if (stored) {
-          const { userId } = JSON.parse(stored);
-          const u = await dbGet('SELECT * FROM usuarios WHERE id=? AND activo=1', [userId]);
-          if (u) setUsuario(u);
-        }
-      } catch {}
-      setLoading(false);
-    };
-    restore();
+  const abrirFinca = useCallback(async (id) => {
+    const finca = await dbGet('SELECT * FROM usuarios WHERE id = ?', [id]);
+    if (!finca) return false;
+    await AsyncStorage.setItem(CLAVE, JSON.stringify({ userId: id })).catch(() => {});
+    setUsuario(finca);
+    return true;
   }, []);
 
-  const saveSession = async (userId) => {
-    try { await AsyncStorage.setItem(AUTH_KEY, JSON.stringify({ userId })); } catch {}
-  };
-  const clearSession = async () => {
-    try { await AsyncStorage.removeItem(AUTH_KEY); } catch {}
-  };
+  useEffect(() => {
+    (async () => {
+      try {
+        const guardada = await AsyncStorage.getItem(CLAVE);
+        if (guardada) await abrirFinca(JSON.parse(guardada).userId);
+      } catch (e) { console.warn('[sesión]', e.message); }
+      setLoading(false);
+    })();
+  }, [abrirFinca]);
 
-  const login = async ({ email, password }) => {
-    const u = await dbGet(
-      'SELECT * FROM usuarios WHERE email=? AND password_hash=?',
-      [email.toLowerCase().trim(), password]
-    );
-    if (!u) throw new Error('Correo o contraseña incorrectos.');
-    if (!u.activo) throw new Error('Esta cuenta está desactivada.');
-    await saveSession(u.id);
-    setUsuario(u);
-  };
+  const crearFinca = async ({ nombre, nombre_finca }) =>
+    abrirFinca(await insertRecord('usuarios', { nombre: nombre.trim(), nombre_finca: nombre_finca.trim() || null }));
 
-  const register = async ({ nombre, email, password, nombre_finca }) => {
-    const existe = await dbGet('SELECT id FROM usuarios WHERE email=?', [email.toLowerCase().trim()]);
-    if (existe) throw new Error('Ya existe una cuenta con ese correo.');
-    const id = await insertRecord('usuarios', {
-      nombre: nombre.trim(),
-      email: email.toLowerCase().trim(),
-      password_hash: password,
-      nombre_finca: nombre_finca?.trim() || null,
-      onboarding_completado: 0,
-      diagnostico_completado: 0,
-      moneda: 'COP', activo: 1,
-      creado_en: new Date().toISOString(),
-      actualizado_en: new Date().toISOString(),
-    });
-    const u = await dbGet('SELECT * FROM usuarios WHERE id=?', [id]);
-    await saveSession(u.id);
-    setUsuario(u);
-  };
+  const abrirDemo = async () => abrirFinca(await crearFincaDemo());
 
-  const logout = async () => {
-    await clearSession();
+  const cerrarFinca = async () => {
+    await AsyncStorage.removeItem(CLAVE).catch(() => {});
     setUsuario(null);
   };
 
-  const updateProfile = async (data) => {
-    if (!usuario) return;
-    const sets = Object.keys(data).map(k => `${k}=?`).join(',');
-    const vals = [...Object.values(data), usuario.id];
-    await dbRun(
-      `UPDATE usuarios SET ${sets},actualizado_en=datetime('now','localtime') WHERE id=?`,
-      vals
-    );
-    const u = await dbGet('SELECT * FROM usuarios WHERE id=?', [usuario.id]);
-    setUsuario(u);
+  const eliminarFinca = async () => {
+    await borrarFinca(usuario.id);
+    await limpiarFotosSinUso();
+    await cerrarFinca();
   };
 
+  const updateProfile = async (datos) => {
+    await updateRecord('usuarios', usuario.id, { ...datos, actualizado_en: nowISO() });
+    setUsuario(await dbGet('SELECT * FROM usuarios WHERE id = ?', [usuario.id]));
+  };
+
+  const recargar = async () => setUsuario(await dbGet('SELECT * FROM usuarios WHERE id = ?', [usuario.id]));
+
   return (
-    <AuthContext.Provider value={{ usuario, loading, login, register, logout, updateProfile }}>
+    <AuthContext.Provider value={{
+      usuario, loading, abrirFinca, crearFinca, abrirDemo, cerrarFinca, eliminarFinca, updateProfile, recargar,
+    }}>
       {children}
     </AuthContext.Provider>
   );
