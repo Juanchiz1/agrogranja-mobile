@@ -11,7 +11,7 @@
 Dile a Flor del Campo "gasté 85 mil en abono" y ella lo anota. Pregúntale "¿cómo voy este mes?" y te responde con tus cuentas. Todo pasa dentro de tu celular, sin internet.
 
 FLOR DEL CAMPO, TU ASISTENTE
-• Escribe o dicta con el teclado: gastos, ventas, leche, huevos, lluvia, tareas
+• Escribe o dicta con el teclado: gastos, ventas, leche, huevos, partos, jornales, lluvia, tareas
 • Siempre te muestra lo que entendió antes de guardar, y puedes deshacerlo
 • Te avisa si una vaca baja la leche, si un gasto se disparó o si alguien no te ha pagado
 • Lee sus respuestas en voz alta
@@ -23,11 +23,20 @@ CUENTAS CLARAS
 • Al vender una cosecha, el ingreso queda anotado de una vez
 • Comparte el reporte en PDF
 
+GANADO EN COMPAÑÍA
+• Para lotes con un socio que pone la plata y otro que cuida los animales
+• Anota compras por kilo, fletes, sal, muertes, conteos y traslados
+• Mira cuánto va costando cada animal
+• Al vender, la app saca la utilidad y lo que le toca a cada uno
+• Comparte el cuadre con tu socio en PDF
+
 ANIMALES Y CULTIVOS
-• Leche por ordeño, huevos por día, camadas, pesos, vacunas y partos
+• Leche por ordeño, huevos por día y pesos
+• Montas, preñez y partos, con aviso cuando se acerca la fecha
+• Vacunas y purgas con recordatorio de la próxima dosis
 • Historial de cada cultivo, desde la siembra hasta la cosecha
 • Inventario con aviso de lo que se está acabando
-• Tareas, jornales y pagos de los trabajadores, con recordatorios
+• Tareas con recordatorios, y lo que le debes a cada trabajador
 • Lluvia por mes y fases de la luna para programar la siembra
 
 TUS DATOS SON TUYOS
