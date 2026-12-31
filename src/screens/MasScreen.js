@@ -11,6 +11,7 @@ const SECCIONES = [
   { titulo: 'Finca', modulos: [
     { label: 'Flor del Campo', desc: 'Tu asistente: anota y responde', flor: true, screen: 'Flor' },
     { label: 'Fiados y deudas', desc: 'Quién te debe y a quién le debes', icono: 'fiado', screen: 'Deudas' },
+    { label: 'Ganado en compañía', desc: 'Compras, costos y cuadre con el socio', icono: 'trato', screen: 'Companias' },
     { label: 'Producción', desc: 'Leche, huevos, camadas y más', icono: 'vaca', screen: 'LineasMenu' },
     { label: 'Inventario', desc: 'Insumos, herramientas y stock', icono: 'caja', screen: 'Inventario' },
     { label: 'Lluvia y luna', desc: 'Milímetros por mes y fases de la luna', icono: 'lluvia', screen: 'LluviaLuna' },

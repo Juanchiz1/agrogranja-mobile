@@ -19,8 +19,8 @@ import AnimalesScreen from '../screens/animales/AnimalesScreen';
 import AnimalDetailScreen from '../screens/animales/AnimalDetailScreen';
 import AnimalFormScreen from '../screens/animales/AnimalFormScreen';
 import { GastosScreen, IngresosScreen } from '../screens/finanzas/MovimientosScreen';
-import GastoFormScreen from '../screens/gastos/GastoFormScreen';
-import IngresoFormScreen from '../screens/ingresos/IngresoFormScreen';
+import GastoFormScreen from '../screens/finanzas/GastoFormScreen';
+import IngresoFormScreen from '../screens/finanzas/IngresoFormScreen';
 import CosechasScreen from '../screens/cosechas/CosechasScreen';
 import CosechaFormScreen from '../screens/cosechas/CosechaFormScreen';
 import InventarioScreen from '../screens/inventario/InventarioScreen';
@@ -31,7 +31,7 @@ import TareaFormScreen from '../screens/tareas/TareaFormScreen';
 import PersonasScreen from '../screens/personas/PersonasScreen';
 import PersonaDetailScreen from '../screens/personas/PersonaDetailScreen';
 import PersonaFormScreen from '../screens/personas/PersonaFormScreen';
-import ReportesScreen from '../screens/reportes/ReportesScreen';
+import ReportesScreen from '../screens/finanzas/ReportesScreen';
 import PerfilScreen from '../screens/perfil/PerfilScreen';
 import MasScreen from '../screens/MasScreen';
 import CopiaScreen from '../screens/ajustes/CopiaScreen';
@@ -41,6 +41,9 @@ import FlorScreen from '../screens/flor/FlorScreen';
 import DeudasScreen from '../screens/deudas/DeudasScreen';
 import DeudaFormScreen from '../screens/deudas/DeudaFormScreen';
 import DeudaDetailScreen from '../screens/deudas/DeudaDetailScreen';
+import CompaniasScreen from '../screens/companias/CompaniasScreen';
+import CompaniaDetailScreen from '../screens/companias/CompaniaDetailScreen';
+import CompaniaFormScreen from '../screens/companias/CompaniaFormScreen';
 import LluviaLunaScreen from '../screens/clima/LluviaLunaScreen';
 import LineasScreen from '../screens/lineas/LineasScreen';
 import BovinoScreen from '../screens/lineas/BovinoScreen';
@@ -133,6 +136,11 @@ const MasStack = () => (
     <Stack.Screen name="DeudaDetail" component={DeudaDetailScreen} options={H('Fiado')} />
     <Stack.Screen name="DeudaForm" component={DeudaFormScreen}
       options={({ route }) => H(route.params?.deuda ? 'Editar fiado' : 'Anotar fiado')} />
+    {/* Ganado en compañía */}
+    <Stack.Screen name="Companias" component={CompaniasScreen} options={H('Ganado en compañía')} />
+    <Stack.Screen name="CompaniaDetail" component={CompaniaDetailScreen} options={H('Compañía')} />
+    <Stack.Screen name="CompaniaForm" component={CompaniaFormScreen}
+      options={({ route }) => H(route.params?.compania ? 'Editar compañía' : 'Nueva compañía')} />
     <Stack.Screen name="LluviaLuna" component={LluviaLunaScreen} options={H('Lluvia y luna')} />
     {/* Líneas productivas */}
     <Stack.Screen name="LineasMenu" component={LineasScreen} options={H('Producción')} />
