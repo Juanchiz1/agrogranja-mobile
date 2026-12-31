@@ -66,6 +66,39 @@ export const nowISO = () => {
   return `${todayISO()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 };
 
+const aISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+// Fechas 'AAAA-MM-DD' en hora local: new Date('2026-01-31') sería UTC y en Colombia daría el día anterior
+export const sumarDias = (fecha, dias) => {
+  const [a, m, d] = fecha.split('-').map(Number);
+  return aISO(new Date(a, m - 1, d + dias));
+};
+
+export const primerDiaDelMes = (fecha, meses = 0) => {
+  const [a, m] = fecha.split('-').map(Number);
+  return aISO(new Date(a, m - 1 + meses, 1));
+};
+
+export const diasEntre = (desde, hasta) => {
+  const n = (f) => { const [a, m, d] = f.slice(0, 10).split('-').map(Number); return Date.UTC(a, m - 1, d); };
+  return Math.round((n(hasta) - n(desde)) / 86400000);
+};
+
+export const nombreMes = (mes) => MESES_LARGO[Number(mes.slice(5, 7)) - 1];
+
+// "Hoy", "Ayer" o la fecha
+export const fechaCercana = (fecha) => {
+  const n = diasEntre(fecha, todayISO());
+  return n === 0 ? 'Hoy' : n === 1 ? 'Ayer' : n === -1 ? 'Mañana' : formatDate(fecha);
+};
+
+// Puntos de miles mientras se escribe: "85000" -> "85.000". Conserva la coma decimal.
+export const conMiles = (texto) => {
+  const [entero, ...resto] = String(texto).replace(/[^\d,]/g, '').split(',');
+  const miles = entero.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return resto.length ? `${miles || '0'},${resto.join('').slice(0, 2)}` : miles;
+};
+
 // ─── Formateo de números ──────────────────────────────────
 export const formatNumber = (num, decimals = 2) => {
   if (num === null || num === undefined) return '0';
@@ -128,6 +161,10 @@ export const tipoTareaLabel = {
   visita_veterinario: 'Veterinario', siembra: 'Siembra', otro: 'Otro',
 };
 
+export const tipoIngresoLabel = {
+  cosecha_propia: 'Cosecha', produccion_animal: 'Leche, huevos, miel', animal: 'Venta de animal', venta: 'Otra venta', otro: 'Otro ingreso',
+};
+
 export const destinoCosechaLabel = {
   venta: 'Venta', plaza_mercado: 'Plaza de mercado', autoconsumo: 'Autoconsumo',
   almacenamiento: 'Almacenamiento', exportacion: 'Exportación', otro: 'Otro',
@@ -139,15 +176,8 @@ export const unidadSingular = (u) => ({
   huevos: 'huevo', cajas: 'caja', libras: 'libra', arrobas: 'arroba',
 }[u] || u);
 
+export const conUnidad = (n, u) => `${formatNumber(n)} ${Number(n) === 1 ? unidadSingular(u) : u}`;
+
 export const unidadCultivoLabel = {
   hectareas: 'ha', metros2: 'm²', fanegadas: 'fan.', lotes: 'lotes',
 };
-
-export const generateLocalId = () =>
-  `local_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-
-export const isValidEmail = (email) =>
-  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
-export const isEmpty = (val) =>
-  val === null || val === undefined || String(val).trim() === '';

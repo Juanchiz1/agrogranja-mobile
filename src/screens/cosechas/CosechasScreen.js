@@ -1,12 +1,13 @@
 // src/screens/cosechas/CosechasScreen.js
 import React, { useState, useCallback } from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity, Image } from 'react-native';
-import { useFocusEffect, useRoute } from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { dbQuery } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
 import { EmptyState } from '../../components/common';
 import { FinanzasTabs } from '../../components/common/FinanzasTabs';
+import { IconoCaja, iconoCultivo } from '../../components/common/Icono';
 import { Colors, Spacing, BorderRadius, Shadows } from '../../utils/theme';
 import { formatCurrency, formatDate, formatNumber, destinoCosechaLabel } from '../../utils/helpers';
 
@@ -15,9 +16,6 @@ const CAL_COLORS = { excelente: Colors.success, buena: Colors.info, regular: Col
 export default function CosechasScreen({ navigation }) {
   const { usuario } = useAuth();
   const [cosechas, setCosechas] = useState([]);
-  const route = useRoute();
-  // Detectar si estamos dentro de MasStack
-  const formScreen = route.name === 'CosechasMas' ? 'CosechaFormMas' : 'CosechaForm';
 
   useFocusEffect(useCallback(() => {
     if (!usuario) return;
@@ -29,11 +27,11 @@ export default function CosechasScreen({ navigation }) {
     const cc = CAL_COLORS[item.calidad] || Colors.info;
     return (
       <TouchableOpacity style={styles.card}
-        onPress={() => navigation.navigate(formScreen, { cosecha: item })} activeOpacity={0.8}>
+        onPress={() => navigation.navigate('CosechaForm', { cosecha: item })} activeOpacity={0.8}>
         {item.foto ? (
           <Image source={{ uri: item.foto }} style={styles.foto} />
         ) : (
-          <View style={[styles.accent, { backgroundColor: cc }]} />
+          <IconoCaja name={iconoCultivo(item.producto)} size={48} style={{ margin: Spacing.md, marginRight: 0 }} />
         )}
         <View style={styles.body}>
           <Text style={styles.producto} numberOfLines={1}>{item.producto}</Text>
@@ -57,9 +55,9 @@ export default function CosechasScreen({ navigation }) {
         contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}
         ListEmptyComponent={<EmptyState icon="leaf-outline" title="Sin cosechas"
           subtitle="Registra tu primera cosecha."
-          action={() => navigation.navigate(formScreen)} actionLabel="Nueva cosecha" />}
+          action={() => navigation.navigate('CosechaForm')} actionLabel="Nueva cosecha" />}
       />
-      <TouchableOpacity style={styles.fab} onPress={() => navigation.navigate(formScreen)}>
+      <TouchableOpacity style={styles.fab} onPress={() => navigation.navigate('CosechaForm')}>
         <Ionicons name="add" size={28} color={Colors.white} />
       </TouchableOpacity>
     </View>
@@ -76,7 +74,7 @@ const styles = StyleSheet.create({
   producto: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
   meta: { fontSize: 13, color: Colors.textMuted, marginTop: 3 },
   sub: { fontSize: 13, color: Colors.textSecondary, marginTop: 2 },
-  valor: { fontSize: 15, fontWeight: '800', color: Colors.cosechas, marginTop: 4 },
+  valor: { fontSize: 15, fontWeight: '800', color: Colors.textPrimary, marginTop: 4 },
   right: { padding: Spacing.md, alignItems: 'flex-end', justifyContent: 'center' },
   calBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
   calTxt: { fontSize: 11, fontWeight: '700', textTransform: 'capitalize' },

@@ -1,13 +1,14 @@
 // src/screens/cosechas/CosechaFormScreen.js
 import React, { useState, useEffect } from 'react';
-import { Alert, ScrollView, View, KeyboardAvoidingView, Platform } from 'react-native';
-import { dbQuery, insertRecord, updateRecord } from '../../database/db';
+import { Alert, View } from 'react-native';
+import { dbQuery, insertRecord, updateRecord, enTransaccion } from '../../database/db';
 import { useAuth } from '../../context/AuthContext';
-import { Input, Button, SelectField } from '../../components/common';
+import { Input, Button } from '../../components/common';
+import { PantallaFormulario, Chips, FechaRapida, Interruptor, MasDetalles } from '../../components/common/Registro';
 import { CameraButton } from '../../components/common/CameraModal';
 import { DateField } from '../../components/common/DateField';
-import { Colors, Spacing } from '../../utils/theme';
-import { todayISO, nowISO, parseNumero, numeroATexto } from '../../utils/helpers';
+import { Spacing } from '../../utils/theme';
+import { todayISO, nowISO, parseNumero, numeroATexto, conMiles, formatCurrency, unidadSingular } from '../../utils/helpers';
 
 const CALIDADES = ['excelente','buena','regular','mala'].map(c => ({ value: c, label: c.charAt(0).toUpperCase() + c.slice(1) }));
 const DESTINOS = [
@@ -27,6 +28,7 @@ export default function CosechaFormScreen({ navigation, route }) {
     merma_porcentaje: '', almacen_ubicacion: '', almacen_hasta: '',
   });
   const [cultivos, setCultivos] = useState([]);
+  const [comoIngreso, setComoIngreso] = useState(true);
   const [saving, setSaving] = useState(false);
   const set = (k) => (v) => setForm(f => ({ ...f, [k]: v }));
 
@@ -44,9 +46,19 @@ export default function CosechaFormScreen({ navigation, route }) {
   }, []);
 
   const loadCultivos = async () => {
-    const c = await dbQuery('SELECT id, nombre FROM cultivos WHERE usuario_id=?', [usuario.id]);
-    setCultivos([{ value: null, label: 'Ninguno (cosecha libre)' }, ...c.map(x => ({ value: x.id, label: x.nombre }))]);
+    const c = await dbQuery('SELECT id, nombre, tipo FROM cultivos WHERE usuario_id=? ORDER BY estado, nombre', [usuario.id]);
+    setCultivos([{ value: null, label: 'Ninguno' }, ...c.map(x => ({ value: x.id, label: x.nombre, tipo: x.tipo }))]);
   };
+
+  const elegirCultivo = (id) => {
+    const cultivo = cultivos.find(c => c.value === id);
+    setForm(f => ({ ...f, cultivo_id: id, producto: f.producto.trim() && !cultivos.some(c => c.tipo === f.producto) ? f.producto : cultivo?.tipo || '' }));
+  };
+
+  const seVende = form.destino === 'venta' || form.destino === 'plaza_mercado';
+  const total = (parseNumero(form.cantidad) || 0) * (parseNumero(form.precio_unitario) || 0);
+  const puedeSerIngreso = seVende && total > 0 && !cosecha?.ingreso_creado;
+  const crearIngreso = puedeSerIngreso && comoIngreso;
 
   const handleSave = async () => {
     if (!form.producto.trim()) { Alert.alert('Requerido', 'El producto es requerido.'); return; }
@@ -63,39 +75,58 @@ export default function CosechaFormScreen({ navigation, route }) {
         foto: form.foto, cultivo_id: form.cultivo_id,
         merma_porcentaje: form.merma_porcentaje ? parseNumero(form.merma_porcentaje) : null,
         almacen_ubicacion: form.almacen_ubicacion.trim() || null,
-        almacen_hasta: form.almacen_hasta || null, pendiente_sync: 1,
+        almacen_hasta: form.almacen_hasta || null,
       };
-      if (cosecha?.id) await updateRecord('cosechas', cosecha.id, { ...data, actualizado_en: nowISO() });
-      else await insertRecord('cosechas', { ...data, usuario_id: usuario.id, creado_en: nowISO(), actualizado_en: nowISO() });
+      await enTransaccion(async () => {
+        const id = cosecha?.id ?? await insertRecord('cosechas', { ...data, usuario_id: usuario.id });
+        if (cosecha?.id) await updateRecord('cosechas', id, { ...data, actualizado_en: nowISO() });
+        if (!crearIngreso) return;
+        await insertRecord('ingresos', {
+          usuario_id: usuario.id, tipo: 'cosecha_propia', descripcion: data.producto, valor_total: data.valor_estimado,
+          cantidad: cant, unidad: data.unidad, precio_unitario: precio, fecha: data.fecha_cosecha, comprador: data.comprador,
+          cultivo_id: data.cultivo_id, cosecha_id: id,
+        });
+        await updateRecord('cosechas', id, { ingreso_creado: 1 });
+      });
       navigation.goBack();
     } catch { Alert.alert('Error', 'No se pudo guardar.'); }
     finally { setSaving(false); }
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: Colors.background }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={{ padding: Spacing.base }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <CameraButton currentPhoto={form.foto} onPhotoSelected={set('foto')} label="Foto de cosecha" />
-        <Input label="Producto *" value={form.producto} onChangeText={set('producto')} placeholder="Ej: Plátano Dominico" />
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Input label="Cantidad *" value={form.cantidad} onChangeText={set('cantidad')} keyboardType="decimal-pad" style={{ flex: 1 }} />
-          <Input label="Unidad" value={form.unidad} onChangeText={set('unidad')} placeholder="kg" style={{ flex: 1 }} />
-        </View>
-        <Input label="Precio unitario ($)" value={form.precio_unitario} onChangeText={set('precio_unitario')} keyboardType="decimal-pad" placeholder="1200" />
-        <DateField label="Fecha de cosecha *" value={form.fecha_cosecha} onChange={set('fecha_cosecha')} />
-        <SelectField label="Calidad" value={form.calidad} options={CALIDADES} onSelect={set('calidad')} />
-        <SelectField label="Destino" value={form.destino} options={DESTINOS} onSelect={set('destino')} />
-        {(form.destino === 'venta' || form.destino === 'plaza_mercado') && (
-          <Input label="Comprador" value={form.comprador} onChangeText={set('comprador')} placeholder="Nombre del comprador" />
+    <PantallaFormulario>
+      {cultivos.length > 1 && (
+        <Chips label="¿De cuál cultivo?" value={form.cultivo_id} onChange={elegirCultivo} opciones={cultivos} />
+      )}
+      <Input label="Producto" value={form.producto} onChangeText={set('producto')} placeholder="Ej: Plátano dominico" />
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Input label="Cantidad" value={form.cantidad} onChangeText={set('cantidad')} keyboardType="decimal-pad" placeholder="100" style={{ flex: 1 }} />
+        <Input label="Unidad" value={form.unidad} onChangeText={set('unidad')} placeholder="kg" style={{ flex: 1 }} />
+      </View>
+      <FechaRapida value={form.fecha_cosecha} onChange={set('fecha_cosecha')} />
+      <Chips label="¿Para dónde va?" value={form.destino} onChange={set('destino')} opciones={DESTINOS} />
+      {seVende && (
+        <>
+          <Input label={`Precio por ${unidadSingular(form.unidad.trim()) || 'unidad'} ($)`} value={conMiles(form.precio_unitario)} onChangeText={set('precio_unitario')} keyboardType="decimal-pad" placeholder="1.200" />
+          {puedeSerIngreso && (
+            <Interruptor titulo={`Anotar ingreso de ${formatCurrency(total)}`} detalle="Así no tienes que registrarlo dos veces" value={comoIngreso} onChange={setComoIngreso} />
+          )}
+        </>
+      )}
+      <MasDetalles abierto={Boolean(cosecha)} texto="Agregar comprador, calidad o foto">
+        {seVende && <Input label="Comprador" value={form.comprador} onChangeText={set('comprador')} placeholder="¿A quién le vendiste?" />}
+        <Chips label="Calidad" value={form.calidad} onChange={set('calidad')} opciones={CALIDADES} />
+        <Input label="Pérdida (%)" value={form.merma_porcentaje} onChangeText={set('merma_porcentaje')} keyboardType="decimal-pad" placeholder="5" />
+        {form.destino === 'almacenamiento' && (
+          <>
+            <Input label="¿Dónde se guarda?" value={form.almacen_ubicacion} onChangeText={set('almacen_ubicacion')} placeholder="Bodega, silo" />
+            <DateField label="Guardado hasta" value={form.almacen_hasta} onChange={set('almacen_hasta')} opcional />
+          </>
         )}
-        <SelectField label="Cultivo asociado" value={form.cultivo_id} options={cultivos} onSelect={set('cultivo_id')} />
-        <Input label="% Merma/pérdida" value={form.merma_porcentaje} onChangeText={set('merma_porcentaje')} keyboardType="decimal-pad" placeholder="5" />
-        <Input label="Ubicación de almacén" value={form.almacen_ubicacion} onChangeText={set('almacen_ubicacion')} placeholder="Bodega, silo..." />
-        <DateField label="Almacenado hasta" value={form.almacen_hasta} onChange={set('almacen_hasta')} opcional />
-        <Input label="Observaciones" value={form.observaciones} onChangeText={set('observaciones')} multiline numberOfLines={3} />
+        <Input label="Notas" value={form.observaciones} onChangeText={set('observaciones')} multiline numberOfLines={3} />
+        <CameraButton currentPhoto={form.foto} onPhotoSelected={set('foto')} label="Foto de la cosecha" />
+      </MasDetalles>
         <Button title={saving ? 'Guardando...' : 'Guardar cosecha'} onPress={handleSave} loading={saving} icon="checkmark-circle" style={{ marginTop: Spacing.lg }} />
-        <View style={{ height: 40 }} />
-      </ScrollView>
-    </KeyboardAvoidingView>
+    </PantallaFormulario>
   );
 }
